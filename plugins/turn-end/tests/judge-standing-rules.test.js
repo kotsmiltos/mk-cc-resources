@@ -149,6 +149,33 @@ check('a Markdown file holding a "C0" heading counts as a logic map, whatever it
   const r = logic.logicFirstOf(ctxAt(proj), [mut(1, 'design/plan.md'), mut(2, 'src/a.js')]);
   assert.strictEqual(r.logicFirst, true);
 });
+/*
+ * 2026-10-13 (docs/logic-map.md R6). The reviewer was told "no logic map changed" when twin-game's
+ * "docs/game/logic-2-camera-look.md" was the request's first change: its maps are named
+ * "logic-<n>-<topic>.md" and headed "What we need — his words" / "The logic, by component", and the
+ * 8 Oct rule knew only the name "logic-map" and a "C0" heading. A map is known by its form.
+ */
+check('twin-game\'s real map names count: logic-1-maps-and-laps.md, logic-2-camera-look.md', () => {
+  write(at('docs/game/logic-1-maps-and-laps.md'), '# Game logic 1 — maps and laps\n');
+  write(at('docs/game/logic-2-camera-look.md'), '# Game logic 2 — looking around the bike\n');
+  for (const name of ['docs/game/logic-1-maps-and-laps.md', 'docs/game/logic-2-camera-look.md']) {
+    const r = logic.logicFirstOf(ctxAt(proj), [mut(1, name), mut(2, 'src/a.cs')]);
+    assert.strictEqual(r.logicFirst, true, name);
+  }
+});
+check('a Markdown file headed with the map form\'s own sections counts, whatever its name', () => {
+  write(at('design/camera.md'), '# Camera\n\n## What we need — his words\n- "look around"\n\n## The logic, by component (one job each)\n');
+  assert.strictEqual(logic.logicFirstOf(ctxAt(proj), [mut(1, 'design/camera.md'), mut(2, 'src/a.cs')]).logicFirst, true);
+  write(at('design/ride.md'), '# Ride\n\n### The logic, in order\n1. read the lean\n');
+  assert.strictEqual(logic.logicFirstOf(ctxAt(proj), [mut(1, 'design/ride.md'), mut(2, 'src/a.cs')]).logicFirst, true);
+});
+check('"logic" inside another word, or in a code file, is not a map', () => {
+  write(at('docs/biology.md'), '# Biology notes\n');
+  write(at('docs/logical-errors.md'), '# Logical errors seen\n');
+  assert.strictEqual(logic.logicFirstOf(ctxAt(proj), [mut(1, 'docs/biology.md'), mut(2, 'src/a.cs')]).map, 'none');
+  assert.strictEqual(logic.logicFirstOf(ctxAt(proj), [mut(1, 'docs/logical-errors.md'), mut(2, 'src/a.cs')]).map, 'none');
+  assert.strictEqual(logic.isLogicMap(ctxAt(proj), at('src/logic.js'), []), false);
+});
 check('a path the project names in duties.quality-lens.logicMaps counts (twin-game\'s ride map spec)', () => {
   const dir = fresh('ride');
   const ctx = ctxAt(dir, { duties: { 'quality-lens': { logicMaps: ['docs/ride-feel/map/'] } } });
@@ -187,44 +214,48 @@ const span = J.reviewSpan();
 check('the section names: HIS STANDING RULES sits right after OWNER WORDS, before PLAN ITEMS', () => {
   assert.deepStrictEqual(ql.SECTION_NAMES.slice(0, 3), ['OWNER WORDS', SECTION, 'PLAN ITEMS']);
 });
-check('with his rules on the machine: the section is in the ask, after his words and before the plan', () => {
-  const ask = ql.ask(ctxFor(span, HIS_FILE));
+check('with his rules on the machine: the section is in the brief, after his words and before the plan', () => {
+  const ask = ql.brief(ctxFor(span, HIS_FILE));
   const i = lineIndex(ask, SECTION);
   assert.ok(i > lineIndex(ask, 'OWNER WORDS') && i < lineIndex(ask, 'PLAN ITEMS'), ask);
 });
 check('each rule by name, pointing at its heading in the reviewer\'s instructions', () => {
-  const s = sectionOf(ql.ask(ctxFor(span, HIS_FILE)));
+  const s = sectionOf(ql.brief(ctxFor(span, HIS_FILE)));
   assert.ok(s.includes('Tests before code') && s.includes('"### Tests before code (his words)"'), s);
   assert.ok(s.includes('Logic before code') && s.includes('"### Logic before code (his words)"'), s);
 });
 check('the section tells the reviewer to judge each one, and that a broken rule is not done', () => {
-  const s = sectionOf(ql.ask(ctxFor(span, HIS_FILE)));
+  const s = sectionOf(ql.brief(ctxFor(span, HIS_FILE)));
   assert.ok(/kept/.test(s) && /broken/.test(s) && /cannot tell/.test(s) && /not done/.test(s), s);
 });
 check('tests before code carries the test record\'s facts', () => {
-  const s = sectionOf(ql.ask(ctxFor(span, HIS_FILE)));
+  const s = sectionOf(ql.brief(ctxFor(span, HIS_FILE)));
   const line = s.split('\n').find((l) => l.startsWith('- Tests before code'));
   assert.ok(line && line.includes('tests first (written before the code): yes'), s);
 });
 check('logic before code carries the logic-first fact (this span changed code and no map)', () => {
-  const s = sectionOf(ql.ask(ctxFor(span, HIS_FILE)));
+  const s = sectionOf(ql.brief(ctxFor(span, HIS_FILE)));
   const line = s.split('\n').find((l) => l.startsWith('- Logic before code'));
   assert.ok(line && /before the first code change: no/.test(line) && /no logic map changed/.test(line), s);
 });
 check('a rule with no facts the record knows is still named, for the reviewer to judge from the work', () => {
-  const s = sectionOf(ql.ask(ctxFor(span, `${HIS_FILE}\n### Plain words (his words)\n- "short answers"\n`)));
+  const s = sectionOf(ql.brief(ctxFor(span, `${HIS_FILE}\n### Plain words (his words)\n- "short answers"\n`)));
   assert.ok(s && s.includes('- Plain words'), s);
 });
 check('no personal instructions, or none with "(his words)" sections: the section is left out', () => {
-  assert.strictEqual(lineIndex(ql.ask(ctxFor(span, null)), SECTION), -1);
-  assert.strictEqual(lineIndex(ql.ask(ctxFor(span, '# Mine\n\n## Rules\n- x\n')), SECTION), -1);
+  assert.strictEqual(lineIndex(ql.brief(ctxFor(span, null)), SECTION), -1);
+  assert.strictEqual(lineIndex(ql.brief(ctxFor(span, '# Mine\n\n## Rules\n- x\n')), SECTION), -1);
 });
-check('thirty-two rules: the ask stays inside its bound, and the section says how many it left out', () => {
+// Changed 2026-10-13: this checked that the ASK stayed under its 6,000-character bound; the rules
+// now ride in the brief file, so it checks that the rules section keeps its own budget there (and
+// says how many it left out), and that the ask stays short whatever the brief holds.
+check('thirty-two rules: the rules section keeps its budget in the brief and says how many it left out', () => {
   const many = HIS_FILE + Array.from({ length: 30 }, (_, i) => `\n### Rule number ${i} with a long name (his words)\n- "x"\n`).join('');
-  const ask = ql.ask(ctxFor(span, many));
-  assert.ok(ask.length <= ql.MAX_ASK_CHARS, `ask is ${ask.length} chars`);
-  const s = sectionOf(ask);
+  const s = sectionOf(ql.brief(ctxFor(span, many)));
   assert.ok(s && s.includes('Tests before code') && /more rule\(s\)/.test(s), s);
+  assert.ok(s.length <= 1000, `rules section is ${s.length} chars`);
+  const ask = ql.ask(ctxFor(span, many));
+  assert.ok(ask.length <= 2000 && !ask.includes('Rule number'), `ask is ${ask.length} chars and carries no rules`);
 });
 
 fs.rmSync(TMP, { recursive: true, force: true });

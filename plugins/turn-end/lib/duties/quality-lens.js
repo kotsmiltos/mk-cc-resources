@@ -38,13 +38,17 @@
  * reason for the session span — the review's own completion arriving as a new prompt and
  * re-arming the ask — is answered by the key, and by satisfaction reading the review itself.
  *
- * THE ASK IS ASSEMBLED FROM PLUMBING, not from what the session remembers: OWNER WORDS (his
- * messages in the span, verbatim but for pasted secrets, mid-turn ones marked, one pool served
- * newest first), PLAN ITEMS (a kickoff's numbered items, else `none`), WHAT CHANGED (the files),
- * RUNS (the run record, lib/evidence.js, after the last change), TEST CHANGES (test-integrity's
- * record, this message's changes). Those are the reviewer's own section names (agents/verifiability-lens.md,
- * "What the dispatcher hands you"): `none` is a fact; a section left out is a gap the reviewer
- * names in his terms — so a section whose record does not exist is LEFT OUT, never invented.
+ * THE BRIEF IS ASSEMBLED FROM PLUMBING, not from what the session remembers, and since 2026-10-13 it
+ * is a FILE the reviewer reads whole (lib/brief.js; the adapter writes what files() returns), the
+ * ask only pointing at it: OWNER WORDS (every message of his in the window since the request the
+ * last review judged, verbatim but for pasted secrets, each marked with its time and whether it is
+ * this request's, an earlier one's or typed mid-turn), HIS STANDING RULES, PLAN ITEMS (a kickoff's
+ * numbered items, else `none`), WHAT CHANGED (the files), RUNS (the run record, lib/evidence.js,
+ * after the last change), TEST CHANGES (test-integrity's record, this message's changes). Those are
+ * the reviewer's own section names (agents/verifiability-lens.md, "What the dispatcher hands you"):
+ * `none` is a fact; a section left out is a gap the reviewer names in his terms — so a section
+ * whose record does not exist is LEFT OUT, never invented. Carrying the report's findings to him
+ * is the relay's job (request-closure), not this duty's. The logic: docs/logic-map.md, R0-R12.
  *
  * SEVERITY IS `advise`. The stop-on-facts part lives in self-check and test-integrity; this one
  * costs minutes and money per pass, so it asks and trusts, bounded by the runner's fire budget
@@ -61,6 +65,7 @@ const evidence = require('../evidence');
 const { agentsInFlight, whileAgentsRun } = require('../deferral');
 const standingRules = require('../standing-rules');
 const logicFirst = require('../logic-first');
+const brief = require('../brief');
 
 const DUTY_ID = 'quality-lens';
 const CONFIG_REL = path.join('.claude', 'verifiability-lens.json');
@@ -652,30 +657,14 @@ function askedSince(ctx, dutyId, since) {
 // ---------------------------------------------------------------- the reviewer's sections
 
 /*
- * SIZES (Claude's numbers). The ask rides the Stop hook's tail, and the platform replaces a hook
- * output past ~10 KB with a 2 KB preview (measured 2026-09-06; the runner bounds the tail at 9,000
- * chars but never cuts a demand). The whole ask stays under MAX_ASK_CHARS so it can sit beside
- * self-check's and the digest's asks. Every cut is SAID, with where the rest is.
- *
- * HIS WORDS ARE ONE POOL, NEWEST FIRST (adversarial review, 2026-10-02). They used to be clipped
- * per message — 600 characters for the opener, 160 for a message typed mid-turn — so the NEWER
- * words, the ones the ask says win, got the least room: over every transcript since 2026-09-01,
- * 15 of 45 mid-turn messages ran past 160 characters (median 110, p90 491, longest 5,277) and 46 of
- * 418 openers past 600. Now: the opener keeps a floor, the newest message he typed while Claude
- * worked is served first and whole if the pool allows, then the older ones, and whatever is left
- * tops the opener up. The other sections shrink first when the ask runs long (assembleAsk).
+ * SIZES (Claude's numbers). Since 2026-10-13 the reviewer's material is a FILE the reviewer reads
+ * whole (lib/brief.js, written by the adapter through files() below); the ask only points at it.
+ * Until then the material rode inside the ask under a 6,000-character bound and was copied into the
+ * reviewer's prompt by hand, so his words had one 2,400-character pool and every other section shrank
+ * to fit. His words now have the brief's own bounds (brief.WORDS_FILE_CHARS, PER_MESSAGE_CHARS); the
+ * other sections keep the budgets below — each says what it left out. Every cut is SAID.
  */
-const MAX_ASK_CHARS = 6000;
-const OWNER_WORDS_CHARS = 2400;
-const OPENER_FLOOR_CHARS = 600;
-// An older message gets shown only with at least this much room; below it, it is counted instead.
-const MIN_SHOWN_CHARS = 160;
 const BUDGET = Object.freeze({ rules: 450, plan: 550, changed: 350, runs: 450, tests: 700 });
-const BUDGET_TOTAL = Object.values(BUDGET).reduce((a, b) => a + b, 0);
-// How many times the sections are rebuilt smaller before the last-resort cut (each pass shrinks by
-// the overshoot plus FIT_MARGIN of the budgets, so two passes settle every case measured).
-const MAX_FIT_PASSES = 4;
-const FIT_MARGIN = 0.05;
 const MAX_ITEM_CHARS = 120;
 const MAX_HEADING_CHARS = 60;
 const MAX_PATH_CHARS = 120;
@@ -688,12 +677,8 @@ const MAX_LOCKED_LINE_CHARS = 300;
 
 const SECTION_NAMES = Object.freeze(['OWNER WORDS', 'HIS STANDING RULES', 'PLAN ITEMS', 'WHAT CHANGED', 'RUNS', 'TEST CHANGES']);
 const MAX_RULE_LINE_CHARS = 300;
-const BRIEF_BEGIN = 'BEGIN REVIEWER SECTIONS — copy everything down to the END line into its prompt';
-const BRIEF_END = 'END REVIEWER SECTIONS';
-const MESSAGE_CUT = 'copy the rest of this message verbatim from the conversation';
+const MESSAGE_CUT = 'the rest of this message is left out here for size';
 const PASTED_KICKOFF_CUT = 'the rest is the kickoff he pasted; its numbered items are under PLAN ITEMS';
-// His rule for contradictions, verbatim (2026-09-17) — rides with his words when he spoke twice.
-const NEWER_WINS = 'if we have contradictions we keep the latest input on them.';
 
 /** His text, verbatim, cut at `max` with the cut said; `more` counts characters already left out. */
 function clipWords(text, max, cutNote, more = 0) {
@@ -807,16 +792,16 @@ const REDACTED = '[redacted]';
 const mixesClasses = (t) => /[0-9]/.test(t) && /[a-z]/.test(t) && /[A-Z]/.test(t);
 
 /*
- * ONLY THE SHOWABLE WINDOW IS REDACTED. No message ever shows more than OWNER_WORDS_CHARS of
+ * ONLY THE SHOWABLE WINDOW IS REDACTED. No message ever shows more than brief.PER_MESSAGE_CHARS of
  * itself, and the run record's redaction is quadratic on one long word: measured 2026-10-02, a
- * 1 MB pasted word took 107 s through it — past the Stop hook's 90 s budget, where the platform
+ * 1 MB pasted word took 107 s through it — past the Stop hook's budget, where the platform
  * kills the whole hook and every duty's output is lost. So the head that can be shown, plus a
  * margin longer than any key (Claude's number), is redacted, and the rest is only ever COUNTED in
  * the cut note — never kept as text: redaction SHRINKS the head (a 40-character key becomes 10),
  * so a raw tail kept beside it could slide into the shown slice.
  */
 const REDACT_MARGIN_CHARS = 256;
-const REDACT_WINDOW_CHARS = OWNER_WORDS_CHARS + REDACT_MARGIN_CHARS;
+const REDACT_WINDOW_CHARS = brief.PER_MESSAGE_CHARS + REDACT_MARGIN_CHARS;
 
 /**
  * { text: the redacted showable head (trimmed), more: characters beyond it, counted only }. A cut
@@ -834,71 +819,53 @@ function redactOwnerText(text) {
   return { text: red.trim(), more: Math.max(0, t.length - REDACT_WINDOW_CHARS) };
 }
 
-/**
- * How many characters each of his messages gets from the pool: Map(message -> chars), 0 = not
- * shown. The opener keeps min(its length, OPENER_FLOOR_CHARS); the later messages are served
- * newest first, each whole if it fits, and once one does not fit at MIN_SHOWN_CHARS the older ones
- * are counted instead of shown; the rest of the pool tops the opener up.
+/*
+ * HIS WORDS FOR THE BRIEF (2026-10-13, docs/logic-map.md R3): every message of his in the window
+ * from the cut on — the start of the request the last earlier review judged (lib/brief.js
+ * wordsForBrief) — each marked with when he said it, and whether it belongs to this request, an
+ * earlier one, or was typed while Claude worked. A snapshot without the window record (an old
+ * fixture) carries this request's words, all marked as this request's.
  */
-function allotOwnerWords(opener, later, lengthOf) {
-  const out = new Map();
-  const reserve = opener ? Math.min(lengthOf(opener), OPENER_FLOOR_CHARS) : 0;
-  let left = OWNER_WORDS_CHARS - reserve;
-  let stopped = false;
-  for (let i = later.length - 1; i >= 0; i--) {
-    const m = later[i];
-    const len = lengthOf(m);
-    const newest = i === later.length - 1;
-    if (stopped || (!newest && left < Math.min(len, MIN_SHOWN_CHARS))) {
-      stopped = true;
-      out.set(m, 0);
-      continue;
-    }
-    const give = Math.min(len, Math.max(left, MIN_SHOWN_CHARS));
-    out.set(m, give);
-    left -= give;
-  }
-  if (opener) out.set(opener, Math.min(lengthOf(opener), reserve + Math.max(left, 0)));
-  return out;
+const isReviewerHelper = (h) => Boolean(h && typeof h.target === 'string' && AGENT_RX.test(h.target));
+const WHEN_FORMAT_CHARS = 16; // "YYYY-MM-DDTHH:MM" of an ISO time
+
+function whenOf(at) {
+  return isTime(at) ? `${new Date(at).toISOString().slice(0, WHEN_FORMAT_CHARS).replace('T', ' ')} UTC` : null;
+}
+
+/** His words with their marks: from the window record, else the request's own (all current). */
+function wordsOf(ctx) {
+  const t = turnOf(ctx);
+  const fromWindow = brief.wordsForBrief(t.window, { userRequestAt: isTime(t.userRequestAt) ? t.userRequestAt : null, isReviewer: isReviewerHelper });
+  if (fromWindow) return fromWindow;
+  const msgs = ownerMessagesOf(ctx);
+  if (!msgs.length) return null;
+  return brief.wordsForBrief({ ownerMessages: msgs, helpers: [] }, { userRequestAt: null, isReviewer: isReviewerHelper });
 }
 
 function ownerWordsSection(ctx, kickoff) {
-  const msgs = ownerMessagesOf(ctx);
-  if (!msgs.length) return null; // never handed: the reviewer says, in his terms, it could not see his words
-  // Redacted before anything is measured or cut (redactOwnerText above); the length that budgets a
-  // message counts what lies beyond the redacted window too, though that part is never shown.
-  const red = new Map(msgs.map((m) => [m, redactOwnerText(m.text)]));
-  const textOf = new Map(msgs.map((m) => [m, red.get(m).text]));
-  const moreOf = (m) => red.get(m).more;
-  const lengthOf = (m) => textOf.get(m).length + moreOf(m);
-  const opener = msgs[0].mid_turn ? null : msgs[0];
-  const later = opener ? msgs.slice(1) : msgs;
-  const give = allotOwnerWords(opener, later, lengthOf);
-  const head = later.length
-    ? `OWNER WORDS (verbatim, oldest first; where they disagree the newer words win — his rule, 2026-09-17: "${NEWER_WINS}"):`
-    : 'OWNER WORDS (verbatim):';
-  const lines = [head];
+  const words = wordsOf(ctx);
+  if (!words) return null; // never handed: the reviewer says, in his terms, it could not see his words
+  const lines = [brief.OWNER_WORDS_HEAD];
+  if (words.leftOutMessages) {
+    lines.push(`(${words.leftOutMessages} older message(s) of his, ${words.leftOutChars} characters, are left out here for size)`);
+  }
+  const shown = words.messages.filter((m) => m.shownChars > 0);
+  const opener = shown.find((m) => m.current && !m.mid_turn) || null;
   let k = 0;
-  if (opener) {
-    lines.push(`${++k}. «${clipWords(textOf.get(opener), give.get(opener), kickoff && kickoff.pasted ? PASTED_KICKOFF_CUT : MESSAGE_CUT, moreOf(opener))}»`);
-  }
-  const hidden = later.filter((m) => give.get(m) === 0);
-  if (hidden.length) {
-    lines.push(`(${hidden.length} earlier message(s) he typed while you worked are not shown — copy them verbatim from the conversation)`);
-  }
-  for (const m of later) {
-    if (give.get(m) === 0) continue;
-    const mark = m.mid_turn ? '(typed while you worked) ' : '';
-    lines.push(`${++k}. ${mark}«${clipWords(textOf.get(m), give.get(m), MESSAGE_CUT, moreOf(m))}»`);
+  for (const m of shown) {
+    // Redacted before it is cut (redactOwnerText above); what lies past the redacted window is
+    // only counted, never shown.
+    const red = redactOwnerText(m.text);
+    const marks = [];
+    if (!m.current) marks.push('earlier in this window');
+    if (m.mid_turn) marks.push('typed while you worked');
+    const when = whenOf(m.at);
+    if (when && (marks.length || words.messages.length > 1)) marks.push(when);
+    const cutNote = m === opener && kickoff && kickoff.pasted ? PASTED_KICKOFF_CUT : MESSAGE_CUT;
+    lines.push(`${++k}. ${marks.length ? `(${marks.join(', ')}) ` : ''}«${clipWords(red.text, m.shownChars, cutNote, red.more)}»`);
   }
   return lines.join('\n');
-}
-
-/** The section budgets at `scale` (1 = the full budgets; less when his words need the room). */
-function budgetsAt(scale) {
-  const out = {};
-  for (const [k, v] of Object.entries(BUDGET)) out[k] = Math.floor(v * scale);
-  return out;
 }
 
 function planSection(kickoff, budget = BUDGET.plan) {
@@ -1080,39 +1047,66 @@ function testsSection(tests, budget = BUDGET.tests) {
   ].filter(Boolean).join('\n');
 }
 
-/** Every section after OWNER WORDS, in the reviewer's order, at these budgets; a section with no record is left out. */
-function recordSections(ctx, ch, kickoff, budgets) {
-  return [
-    rulesSection(ctx, budgets.rules),
-    planSection(kickoff, budgets.plan),
-    changedSection(ctx, ch, budgets.changed),
-    runsSection(ch, evidenceOf(ctx), budgets.runs),
-    testsSection(testRecordOf(ctx), budgets.tests),
+/** Every section, in the reviewer's order, as { name, text }; a section with no record is left out. */
+function briefSections(ctx, ch, kickoff) {
+  const texts = [
+    ownerWordsSection(ctx, kickoff),
+    rulesSection(ctx, BUDGET.rules),
+    planSection(kickoff, BUDGET.plan),
+    changedSection(ctx, ch, BUDGET.changed),
+    runsSection(ch, evidenceOf(ctx), BUDGET.runs),
+    testsSection(testRecordOf(ctx), BUDGET.tests),
   ].filter(Boolean);
+  return texts.map((text) => ({ name: SECTION_NAMES.find((s) => text.startsWith(s)) || text.split('\n')[0], text }));
 }
+
+/** The reviewer's brief for this request's last change: the file's text (lib/brief.js compose). */
+function briefText(ctx, ch = spanChanges(ctx)) {
+  return brief.compose(briefSections(ctx, ch, kickoffOf(ctx, ch)));
+}
+
+/** Where this request's brief lives, project-relative: one file per window, request and last change. */
+function briefRelOf(ctx, ch) {
+  const changeKey = isTime(ch.lastAt) ? ch.lastAt : ch.lastIndex;
+  return brief.briefRel(ctx && ctx.sessionId, turnOf(ctx).ownerPromptId || (ctx && ctx.promptId), changeKey);
+}
+
+const absShown = (ctx, rel) => String(path.resolve((ctx && ctx.cwd) || '.', rel)).replace(/\\/g, '/');
 
 // ---------------------------------------------------------------- the ask
 
 /*
- * The fixed half of the ask. REQUIRE THE MACHINE-READABLE BLOCK: the recorder can only count what
- * the agent emits, and a dispatch prompt that does not restate it gets prose instead — measured
- * 2026-09-11 over the only three real post-install dispatches on this machine: the two whose
- * prompts did not demand the block recorded `decision: unparsed` with every count null; the one
- * that demanded it recorded a=13 b=0 u=1, verified=13, refuted=1, escalations=2. The FOR HIM
- * section and its five lists are the reviewer's own template (agents/verifiability-lens.md).
+ * THE ASK (rewritten 2026-10-13, docs/logic-map.md R5). Facts first, then ONE concrete act — an
+ * ask naming one act was followed 86% of the time (108 of 126 dispatches, measured that day) —
+ * then the one line to him: his "sounds good" to Claude's "its message ends with one line: 'The
+ * reviewer is checking this; its findings follow in about 8 minutes.'" (measured: he typed again a
+ * median ~2.5 minutes after a dispatch, before the review was back). Calm wording, facts not
+ * commands (Claude Code's hooks page: "Text framed as out-of-band system commands can trigger
+ * Claude's prompt-injection defenses"). The material is the BRIEF FILE (lib/brief.js); the rollup
+ * the recorder needs is asked for by the brief's own task line and the reviewer's instructions —
+ * measured 2026-09-11, a prompt that does not ask for the block gets prose the recorder cannot
+ * count. MINUTES_TO_FINDINGS: the measured median review, 466 s (2026-10-11), rounded.
  */
-const ASK =
-  `Have the reviewer check this request before he reads your answer: dispatch the Agent tool with subagent_type: ${AGENT_TYPE} ` +
-  'over the work this request produced, and put the sections between the BEGIN and END lines below into its prompt EXACTLY as ' +
-  'given — they come from the transcript and the run records, not from memory. Add nothing in his name: your own plans, notes ' +
-  'and rulings are not his words. A section that says none stays none; a section that is not below was not recorded — do not ' +
-  'write one. Also pass unit_type: completion-claim and executor_capabilities (what can run here). ' +
-  'It must END with the machine-readable `rollup:` YAML block exactly as agents/verifiability-lens.md specifies (counts, ' +
-  'verification, completeness_verdict, escalations, auto_resolved, suppressed_count), then the plain FOR HIM: section with ' +
-  'five lists: Done / Not done / Claimed without a check / Tests changed / What may confuse you, and deliver the WHOLE report ' +
-  'in the SubagentHandback message (the recorder reads the hand-backs first, then the final text; a verdict without the ' +
-  'block is unmeasurable). When the report arrives, fix what it refuted ' +
-  'first; then your final message to him carries that FOR HIM list, after the corrections, in plain words — no file paths, no ids.';
+const MINUTES_TO_FINDINGS = 8;
+const ONE_LINE_TO_HIM = `The reviewer is checking this; its findings follow in about ${MINUTES_TO_FINDINGS} minutes.`;
+
+function reviewAsk(ctx, ch) {
+  return askFor(absShown(ctx, briefRelOf(ctx, ch)));
+}
+
+/** The review ask for a brief at `where` (pure: the suites pin the agent id inside the real text). */
+function askFor(where) {
+  return [
+    `This request changed files that no review has checked yet. The reviewer's brief for it is ready at ${where}: his words ` +
+      'since the last review, his standing rules, what changed, what ran after the last change and which tests changed, read ' +
+      'from the record.',
+    `To start the review, dispatch the Agent tool with subagent_type: ${AGENT_TYPE} and the prompt "Read ${where} whole ` +
+      'first, then judge the work it describes." Anything you add to that prompt is your own note and should say so; his ' +
+      'words are already in the brief.',
+    `Then end your message to him with this one line: "${ONE_LINE_TO_HIM}"`,
+    'When the report comes back, fix what it found wrong first; the end-of-turn check then asks you to tell him what it found.',
+  ].join('\n');
+}
 
 /*
  * A BOUND ON RE-REVIEWS of one request (Claude's choice). Each new change after a review asks for
@@ -1130,30 +1124,9 @@ function boundReachedAsk(ctx, ch, reviews) {
   const late = [];
   for (const m of ch.muts) if (m.index > lastReviewed && !late.includes(m.target)) late.push(m.target);
   const files = late.slice(-MAX_BOUND_FILES).map((f) => shownPath(ctx, f)).join(', ') || 'files';
-  return `The reviewer has already checked this request ${reviews.filter((r) => r.finished && !r.lost).length} times, the most ` +
-    `one request gets, and you changed ${files} after its last pass. Do not dispatch it again. In your final message, name ` +
-    'those changes under "Claimed without a check" in the FOR HIM list, in plain words.';
-}
-
-/*
- * Assembled whole and held under the bound. His words are built once, at their own pool; when the
- * ask runs long, the OTHER sections are rebuilt at smaller budgets (each says what it left out), so
- * his words are the last thing to give. Only if that still does not fit does the last-resort cut
- * fire — and say where the rest is.
- */
-function assembleAsk(ctx, ch) {
-  const kickoff = kickoffOf(ctx, ch);
-  const owner = ownerWordsSection(ctx, kickoff);
-  const compose = (scale) => [ASK, BRIEF_BEGIN, owner, ...recordSections(ctx, ch, kickoff, budgetsAt(scale)), BRIEF_END].filter(Boolean).join('\n');
-  let scale = 1;
-  let text = compose(scale);
-  for (let pass = 1; pass < MAX_FIT_PASSES && text.length > MAX_ASK_CHARS && scale > 0; pass++) {
-    scale = Math.max(0, scale - (text.length - MAX_ASK_CHARS) / BUDGET_TOTAL - FIT_MARGIN);
-    text = compose(scale);
-  }
-  if (text.length <= MAX_ASK_CHARS) return text;
-  const cut = '\n[… the sections above were cut at the size bound — copy the rest from the conversation]\n' + BRIEF_END;
-  return text.slice(0, MAX_ASK_CHARS - cut.length) + cut;
+  return `The reviewer has checked this request ${reviews.filter((r) => r.finished && !r.lost).length} times, the most one ` +
+    `request gets, and ${files} changed after its last pass. No further review is asked for this request, so those ` +
+    'changes stay unchecked: tell him so in plain words in your message, naming what changed.';
 }
 
 // ---------------------------------------------------------------- the duty
@@ -1191,39 +1164,18 @@ function lastAskedAt(ctx) {
   return l.askedAt && typeof l.askedAt === 'object' && isTime(l.askedAt[DUTY_ID]) ? l.askedAt[DUTY_ID] : null;
 }
 
-/*
- * A REVIEW THE SESSION STARTED ON ITS OWN (adversarial review, 2026-10-02). It counts (the
- * 2026-10-02 brief: "A dispatch the session started on its own counts"), but its dispatcher never
- * received this duty's ask — so nothing told the session to carry the report's FOR HIM list to him
- * in plain words. Once per such review, unless a final message written after the review started
- * already carries the list, the duty asks for exactly that (no new dispatch). "Carries the list" is
- * read from Claude's own text, the way self-check reads a named check: the FOR HIM heading or one
- * of the three list labels no ordinary reply uses (Claude's choice; "Done" alone is too common).
- * A miss fails toward one short reminder, a match toward silence. Only a DELIVERED report can be
- * carried: while the recorder's line is in but the hand-back is not, the duty waits for its wake.
- */
-const FOR_HIM_CARRIED_RX = /\bFOR HIM\b|\bnot done\b|claimed without a check|what may confuse you/i;
-const REMINDER_ASK =
-  'The reviewer you started on your own has finished and covers the last change — do not dispatch it again. Its report ' +
-  'ends with a FOR HIM list (Done / Not done / Claimed without a check / Tests changed / What may confuse you): fix what it ' +
-  'refuted first, then carry that list in your final message to him, after the corrections, in plain words — no file paths, ' +
-  'no ids. If its prompt did not hand it his own words, say so under What may confuse you.';
-
-function carriesForHim(ctx, review) {
-  const since = review.startedAt;
-  const texts = [ctx.lastAssistantMessage || ''];
-  for (const x of list(turnOf(ctx).assistantTexts)) {
-    if (x && x.endTurn && typeof x.text === 'string' && (!isTime(since) || !isTime(x.at) || x.at > since)) texts.push(x.text);
-  }
-  return texts.some((s) => FOR_HIM_CARRIED_RX.test(s));
-}
-
 /** The latest review that covers the last change, or null. */
 function coveringReview(ctx, ch) {
   const covering = reviewsInSpan(ctx).filter((r) => covers(r, ch));
   return covering.length ? covering[covering.length - 1] : null;
 }
 
+/*
+ * A REVIEW THE SESSION STARTED ON ITS OWN counts (the 2026-10-02 brief: "A dispatch the session
+ * started on its own counts"), recorded as its own. Carrying ITS findings to him used to be a
+ * reminder asked here; since 2026-10-13 every review's findings, asked for or not, are the relay's
+ * (request-closure, docs/logic-map.md R10) — this duty only decides when a review is asked.
+ */
 function satisfactionOf(ctx) {
   const ch = spanChanges(ctx);
   if (!ch.ordered) {
@@ -1235,12 +1187,14 @@ function satisfactionOf(ctx) {
     // Asked BEFORE the review started (or the ledger cannot say when): its dispatcher had the ask.
     const askedAt = lastAskedAt(ctx);
     if (wasAsked(ctx) && (askedAt === null || review.startedAt === null || askedAt <= review.startedAt)) return SATISFIED_BY.REVIEWED_AFTER_ASK;
-    const ended = isTime(review.finishedAt) ? review.finishedAt : review.startedAt;
-    // Not delivered yet: the report's own wake fire asks this again, with the report in hand.
-    if (!review.delivered || carriesForHim(ctx, review) || askedSince(ctx, DUTY_ID, ended)) return SATISFIED_BY.REVIEWED_UNASKED;
-    return null; // the reminder (ask below)
+    return SATISFIED_BY.REVIEWED_UNASKED;
   }
   return askedSince(ctx, DUTY_ID, ch.lastAt) ? SATISFIED_BY.ASKED : null;
+}
+
+/** True when this fire's ask is the one that starts a review (not the bound's "stays unchecked"). */
+function asksForReview(ctx, ch) {
+  return !(ch.ordered && reviewsInSpan(ctx).filter((r) => r.finished && !r.lost).length >= MAX_REVIEWS_PER_REQUEST);
 }
 
 module.exports = {
@@ -1290,13 +1244,19 @@ module.exports = {
 
   ask(ctx) {
     const ch = spanChanges(ctx);
-    const reviews = reviewsInSpan(ctx);
-    // Unsatisfied with a covering review means only one thing: the session's own review, not yet carried.
-    if (ch.ordered && coveringReview(ctx, ch)) return REMINDER_ASK;
-    if (ch.ordered && reviews.filter((r) => r.finished && !r.lost).length >= MAX_REVIEWS_PER_REQUEST) {
-      return boundReachedAsk(ctx, ch, reviews);
-    }
-    return assembleAsk(ctx, ch);
+    if (!asksForReview(ctx, ch)) return boundReachedAsk(ctx, ch, reviewsInSpan(ctx));
+    return reviewAsk(ctx, ch);
+  },
+
+  /*
+   * The files this fire's ask needs on disk: the brief the ask points at (lib/duty-files.js; the
+   * adapter writes them only when this duty is asked, before the ask is printed). The same path
+   * ask() names, so the two can never disagree.
+   */
+  files(ctx) {
+    const ch = spanChanges(ctx);
+    if (!asksForReview(ctx, ch)) return [];
+    return [{ rel: briefRelOf(ctx, ch), text: briefText(ctx, ch) }];
   },
 };
 
@@ -1304,9 +1264,13 @@ module.exports.lensEnabled = lensEnabled;
 module.exports.isLensSurfacing = isLensSurfacing;
 module.exports.CONFIG_REL = CONFIG_REL;
 module.exports.AGENT_TYPE = AGENT_TYPE;
-// Exported so the suites can pin the ID and the rollup demand INSIDE the ask: the ask string was
-// the bug once, so a test that cannot read it does not guard the regression.
-module.exports.ASK = ASK;
+// The brief's text, for the suites (what the reviewer reads) — and the one line to him.
+module.exports.brief = (ctx) => briefText(ctx);
+module.exports.ONE_LINE_TO_HIM = ONE_LINE_TO_HIM;
+// The ask's text for a given brief path: the ask string was the bug once (the bare agent id), so
+// the suites read the real text.
+module.exports.askFor = askFor;
+module.exports.MINUTES_TO_FINDINGS = MINUTES_TO_FINDINGS;
 module.exports.AGENT_RX = AGENT_RX;
 module.exports.dispatchedLens = dispatchedLens;
 module.exports.spanChanges = spanChanges;
@@ -1318,7 +1282,4 @@ module.exports.isKickoffPath = isKickoffPath;
 module.exports.SECTION_NAMES = SECTION_NAMES;
 module.exports.SATISFIED_BY = SATISFIED_BY;
 module.exports.LENS_TRACE_REL = LENS_TRACE_REL;
-module.exports.MAX_ASK_CHARS = MAX_ASK_CHARS;
 module.exports.MAX_REVIEWS_PER_REQUEST = MAX_REVIEWS_PER_REQUEST;
-module.exports.OWNER_WORDS_CHARS = OWNER_WORDS_CHARS;
-module.exports.REMINDER_ASK = REMINDER_ASK;

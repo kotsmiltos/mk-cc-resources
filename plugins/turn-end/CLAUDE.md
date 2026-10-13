@@ -224,6 +224,46 @@ tests/turn-end.test.js  # 246 checks (one suite of many — every tests/*.test.j
                         #   their assertions ran
 ```
 
+## 0.17.0 (2026-10-13) — the reviewer's brief is a file; its findings reach him
+
+Owner, verbatim (2026-10-11): "we need to work a bit on when it fires and what it gets … I'm losing
+track and I don't know if what I said is being followed or what if Claude understood is being
+followed"; 2026-10-13: "i like the review outside of the turn because i like the ability to add
+things or the option not to wait for it", then "sounds good let's do it" to Claude's six items, and
+"make sure we are also using the proper prompting techniques". The logic was written first, in the
+repo's docs/logic-map.md Part 3 (R0–R12), with the measurements behind each card.
+
+- **lib/context.js `turn.window`** — `{ ownerMessages, helpers, yields }` over the WHOLE transcript
+  beside the span fields: every owner message (time, prompt id, mid-turn), every helper launch with
+  its first report time and report text (origin.body of a hand-back, top-level OR a queued_command
+  attachment — 13 of 81 reviewer reports arrived folded into a running turn; REPORT_TEXT_CHARS keeps
+  the END), and every text Claude stopped on.
+- **lib/whose-words.js** — rule 0: `isCompactSummary` → MACHINE before origin and text rules.
+- **lib/brief.js** (pure) — wordsForBrief (his window messages from the start of the request the
+  last earlier review was launched in; WORDS_FILE_CHARS / PER_MESSAGE_CHARS, newest first, oldest
+  cut and counted), compose (each section in its tag, the TASK last — it demands the rollup block
+  and names its fields, the recorder's 2026-09-11 lesson), briefRel. **lib/duty-files.js** — the
+  adapter writes a duty's `files(ctx)` for every duty ASKED this fire, before printing the ask;
+  only under `.claude/turn-end/`, a `.gitignore` of `*` in the first folder, `.md` pruned past
+  RETENTION_MS. **quality-lens** — ask() is facts + one act (dispatch with "Read <brief> whole
+  first") + the one line to him (MINUTES_TO_FINDINGS); `files()` returns the brief; REMINDER_ASK
+  and the 6,000-char fit are gone; a self-started covering review is simply `reviewed-unasked`.
+- **lib/logic-first.js** — a map is a `.md` whose name holds the WORD logic, or any file with a
+  section line of plain's map form (LOGIC_MAP.FORM_SECTIONS, heading or bold line).
+- **test-integrity** — firstWrittenVersions: for a test file git has no base for, the first
+  Write-create content / Edit originalFile of this request is the old text; such changes carry
+  `firstWritten` and render "(changed after it was first written in this request)".
+- **lib/findings.js** (pure) — read(text) → the last FOR HIM section's fields (old five-list reports
+  map their last two lists to notChecked); openPoints(f). HEADINGS is a copy of the reviewer's
+  template, a contract test keeps them in step.
+- **request-closure = the relay** — pending = window reviewer helpers with a delivered report whose
+  open points no later yield carries (CARRIED_MIN_SHARE of a point's content words) and whose key is
+  not in `ledger.keyedAsks`; plus this request's latest review when lost, or refuting with no list
+  to read ("the corrected version, complete and short"). `askKey(ctx)` → the review keys.
+- **lib/ledger.js `keyedAsks`** (session span, MAX_KEYED_ASKS per duty) + the adapter's
+  keyedAsksFor(): a duty's askKey is remembered across his messages.
+- Test changes he is told about, each old → new: see the commit message.
+
 ## 0.16.0 (2026-10-08) — the reviewer is handed his standing rules
 
 Owner, verbatim: "do these instructions of mine exist in the reviewers and verifiability and other

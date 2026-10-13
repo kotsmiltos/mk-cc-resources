@@ -138,10 +138,24 @@ function toolResultText(c) {
  * The transcript is written ASYNCHRONOUSLY and may lag, which is why `last_assistant_message`
  * from the payload is carried separately and preferred for the final text.
  */
+/*
+ * A helper's REPORT text, from a delivery that carries one: its origin.body when the platform saved
+ * it, else the delivered text (the envelope holds the report). Only a helper's hand-back carries a
+ * report — a task notification only points at it. Two shapes (measured 2026-10-13): a top-level
+ * user record when the window was idle, and a queued_command ATTACHMENT when the report arrived
+ * while another turn ran — 13 of 81 reviewer reports in two projects came the second way.
+ */
+function reportOf(origin, said) {
+  if (!said || said.who !== whose.WAKE || !said.wake || said.wake.kind !== whose.WAKE_KINDS.HELPER) return null;
+  if (origin && typeof origin.body === 'string' && origin.body) return origin.body;
+  return said.text || null;
+}
+
 function extractTurn(transcriptPath) {
   const EMPTY = {
     text: '', toolNames: [], toolTargets: [], toolCalls: [], assistantTexts: [], userRequest: '', userRequestAt: null,
     ownerPromptId: null, ownerMessages: [], wakes: [], wakeCount: 0, agentsInFlight: [], helpers: [], promptIds: [], previous: null,
+    window: { ownerMessages: [], helpers: [], yields: [] },
   };
   if (!transcriptPath) return EMPTY;
   let raw;
@@ -169,10 +183,11 @@ function extractTurn(transcriptPath) {
     if (obj.attachment && typeof obj.attachment === 'object') {
       // Only a queued_command is a delivery (owner typing mid-turn, or a queued report).
       if (said.who === whose.OWNER || said.who === whose.WAKE) {
-        msgs.push({ role: 'attachment', who: said.who, wake: said.wake, text: said.text, tools: [], targets: [], calls: [], hasToolResult: false, at, promptId });
+        msgs.push({ role: 'attachment', who: said.who, wake: said.wake, text: said.text, report: reportOf(obj.attachment.origin, said), tools: [], targets: [], calls: [], hasToolResult: false, at, promptId });
       }
       continue;
     }
+    const report = reportOf(obj.origin, said);
     const m = obj.message || obj;
     const role = m.role || obj.role || obj.type;
     if (role !== 'user' && role !== 'assistant') continue;
@@ -231,7 +246,7 @@ function extractTurn(transcriptPath) {
     // 'end_turn' marks the text the session STOPPED on (verified on 2.1.283 records, 2026-10-01).
     // A record without one (older transcripts) is never taken for a yield.
     const endTurn = m.stop_reason === END_TURN;
-    msgs.push({ role, who: role === 'user' ? said.who : null, wake: said.wake, text: text.trim(), tools, targets, calls, texts, endTurn, hasToolResult, at, promptId });
+    msgs.push({ role, who: role === 'user' ? said.who : null, wake: said.wake, text: text.trim(), report, tools, targets, calls, texts, endTurn, hasToolResult, at, promptId });
   }
   if (!msgs.length) return EMPTY;
 
@@ -371,7 +386,70 @@ function extractTurn(transcriptPath) {
   return {
     text: text.trim(), toolNames, toolTargets, toolCalls, assistantTexts, userRequest, userRequestAt, ownerPromptId,
     ownerMessages, wakes, wakeCount: wakes.length, agentsInFlight, helpers, promptIds, previous,
+    window: windowOf(msgs, launches, agentIdOf, wakeKey, firstReportAt),
   };
+}
+
+/*
+ * THE WINDOW (2026-10-13, docs/logic-map.md R1): every owner message and every helper of the whole
+ * transcript, beside the span fields. His words (his "sounds good" to Claude's proposal): "all your
+ * words since the last review, not just the latest" and "The findings follow you into your next
+ * request". Measured that day: in 20 of 35 reviewed requests he typed again before the review came
+ * back, so the review landed inside the NEXT request — where the span view cannot see it was ever
+ * launched. Pure over the records extractTurn already read; nothing is read twice.
+ *
+ * A REPORT keeps its END when cut: the reviewer's FOR HIM list closes its report, and the items
+ * above it are what a cut can lose (REPORT_TEXT_CHARS, Claude's number: four times the longest
+ * FOR HIM measured, 10-11, with room for the rollup above it).
+ */
+const REPORT_TEXT_CHARS = 20000;
+
+function boundReport(text) {
+  const t = String(text);
+  if (t.length <= REPORT_TEXT_CHARS) return t;
+  return `[cut: the first ${t.length - REPORT_TEXT_CHARS} characters of this report are left out]\n${t.slice(-REPORT_TEXT_CHARS)}`;
+}
+
+function windowOf(msgs, launches, agentIdOf, wakeKey, firstReportAt) {
+  const ownerMessages = [];
+  // Every text Claude STOPPED on, window-wide: whether a review's findings were already carried to
+  // him is read from these (the relay, request-closure), whichever request carried them.
+  const yields = [];
+  const reports = new Map(); // helper key -> its first delivered report text
+  for (const msg of msgs) {
+    if (msg.role === 'assistant') {
+      if (msg.endTurn && msg.text) yields.push({ text: msg.text, at: msg.at });
+      continue;
+    }
+    if (msg.who === whose.OWNER && !msg.hasToolResult && (msg.role === 'user' || msg.role === 'attachment')) {
+      ownerMessages.push({ text: msg.text, at: msg.at, promptId: msg.promptId || null, mid_turn: msg.role === 'attachment' });
+      continue;
+    }
+    if (msg.who !== whose.WAKE || !msg.wake || typeof msg.report !== 'string') continue;
+    for (const k of [wakeKey(msg.wake), msg.wake.id, agentIdOf(msg.wake.toolUseId)]) {
+      if (k && !reports.has(k)) reports.set(k, msg.report);
+    }
+  }
+  const helpers = [];
+  for (const msg of msgs) {
+    if (msg.role !== 'assistant') continue;
+    for (const c of msg.calls) {
+      if (!c.id || !launches.has(c.id)) continue;
+      const launch = launches.get(c.id);
+      const keys = [launch.agentId, c.id].filter(Boolean);
+      const reportKey = keys.find((k) => firstReportAt.has(k));
+      const textKey = keys.find((k) => reports.has(k));
+      helpers.push({
+        toolUseId: c.id,
+        agentId: launch.agentId || null,
+        target: c.target || null,
+        launchedAt: launch.at !== null ? launch.at : (typeof c.at === 'number' ? c.at : null),
+        reportedAt: reportKey ? firstReportAt.get(reportKey) : null,
+        reportText: textKey ? boundReport(reports.get(textKey)) : null,
+      });
+    }
+  }
+  return { ownerMessages, helpers, yields };
 }
 
 /**
@@ -457,7 +535,7 @@ function buildContext(payload, cwd, ledger, extracted) {
 
 module.exports = {
   buildContext, extractTurn, ownerPromptIdOf, makeDisk, isMachineText, isWakeText,
-  MACHINE_TEXT_MARKERS, MACHINE_TEXT_PREFIXES, TRANSCRIPT_ONLY_MARKERS, WAKE_MARKERS,
+  MACHINE_TEXT_MARKERS, MACHINE_TEXT_PREFIXES, TRANSCRIPT_ONLY_MARKERS, WAKE_MARKERS, REPORT_TEXT_CHARS,
   // The helper-launch shapes, for duties that read the transcript beyond the owner span
   // (steward-sync's session-wide pass reader) — one copy, so the two readers cannot drift.
   ASYNC_LAUNCH_MARKER, AGENT_ID_RX, toolResultText,

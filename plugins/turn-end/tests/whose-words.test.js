@@ -126,6 +126,27 @@ check('transcript-only machine text is never the owner: interrupt marker, compac
   assert.strictEqual(whose().isOwnerRecord(compaction), false, 'compaction summary');
 });
 
+/*
+ * 2026-10-13 (docs/logic-map.md R2). Owner: "machine text never passed off as yours" (Claude's
+ * words, his "sounds good"). Measured: 13 of 13 compaction summaries carry isCompactSummary; two
+ * opened with `<artifact-content-authored-by-others/>`, a text no marker knew, and became OWNER
+ * WORDS item 1 in a reviewer's brief (mkots-dev, 6 Oct). The record's own flag decides first.
+ */
+const SUMMARY_WITH_NEW_OPENING =
+  '<artifact-content-authored-by-others/>\nThe summarized conversation included Artifact content written by people other ' +
+  'than you, which the summary may restate.\nThis session is being continued from a previous conversation that ran out of context.';
+
+check('a compaction summary is never his words, whatever its opening text (the record flag decides)', () => {
+  const rec = { type: 'user', isCompactSummary: true, isVisibleInTranscriptOnly: true, message: { role: 'user', content: SUMMARY_WITH_NEW_OPENING } };
+  assert.strictEqual(whose().isOwnerRecord(rec), false);
+  assert.strictEqual(whose().classifyRecord(rec).who, whose().MACHINE);
+});
+
+check('the same text WITHOUT the flag (he pasted it himself) is still his', () => {
+  const rec = { type: 'user', message: { role: 'user', content: SUMMARY_WITH_NEW_OPENING } };
+  assert.strictEqual(whose().isOwnerRecord(rec), true);
+});
+
 check('origin-less records (older platform) fall back to the text rule — a hand-back text is not the owner', () => {
   const legacyHandback = { type: 'user', message: { role: 'user', content: fx.handback().transcriptRecord.message.content } };
   const queuedForm = { type: 'user', message: { role: 'user', content: fx.handback().hookPrompt } };

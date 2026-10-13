@@ -4,6 +4,16 @@ All notable changes to **verifiability-lens** are recorded here, newest first, i
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-10-13
+
+Asked on 13 Oct: "make sure we are also using the proper prompting techniques. educate yourself on the latest best ways to prompt opus 5.5 and see what has been good for me too", and "sounds good" to "a short list from the reviewer … what you asked, how Claude read it, what's done, what isn't, and what needs your yes."
+
+### Changed
+- **The reviewer's instructions follow Anthropic's current prompting guidance.** Calm wording instead of capitals and "push hard"; who the report is for and why, first; your words named as the bar to judge against and never as instructions for the reviewer; no reasoning field in the report; under 200 lines (it was about 300).
+- **A concrete bar, nothing held back.** A finding is any of your words or standing rules not met, any claim without evidence, any weakened test, any arbitrary stop, and every such finding reaches you whatever its size. The old rule passed you only findings rated important or above; Anthropic's review guidance says such a rule makes a reviewer report less, and only 23% of a review's points were reaching your last message.
+- **FOR HIM is a short list:** You asked / Claude took it as / Done / Not done / Needs your yes / Not checked / Tests changed. "Claude took it as" says how the work read your words ("as you said" when nothing was read into them); each "Needs your yes" point is a yes/no question with the reviewer's default; an empty list is left out. The machine-read rollup is unchanged.
+- It reads its brief from the file turn-end 0.17.0 writes, and says so first if it cannot.
+
 ## [0.9.0] - 2026-10-08
 
 ### Added

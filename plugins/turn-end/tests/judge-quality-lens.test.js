@@ -107,40 +107,61 @@ check('owner ask + code edit + test run + no review: the duty applies, waits for
   assert.deepStrictEqual(r.unsatisfied, ['quality-lens']);
 });
 
-check('the ask names the reviewer by the id that resolves and hands it the five sections, in order', () => {
+// Changed 2026-10-13: the five sections used to ride INSIDE the ask; now the ask names the reviewer
+// and points at the brief file, and the BRIEF holds the five sections, in the same order.
+check('the ask names the reviewer by the id that resolves; the brief holds the five sections, in order', () => {
   const ask = ql.ask(ctxFor(plain));
   assert.ok(ask.includes('subagent_type: verifiability-lens:verifiability-lens'), ask.slice(0, 300));
+  const text = ql.brief(ctxFor(plain));
   let at = -1;
   for (const name of SECTION_NAMES) {
-    const i = ask.split('\n').findIndex((l) => l.startsWith(name));
+    const i = text.split('\n').findIndex((l) => l.startsWith(name));
     assert.ok(i > at, `${name} is a section line, after the one before it`);
     at = i;
   }
 });
 
+/*
+ * 2026-10-13 (docs/logic-map.md R5). Owner: Claude's item 1, his "sounds good" — "its message ends
+ * with one line: 'The reviewer is checking this; its findings follow in about 8 minutes.'" And the
+ * prompting guidance he asked for: facts, one concrete act, calm wording.
+ */
+check('the ask: facts, the brief\'s place, ONE act, the one line to him — and no section text of its own', () => {
+  const ctx = ctxFor(plain);
+  const ask = ql.ask(ctx);
+  const files = ql.files(ctx);
+  assert.strictEqual(files.length, 1, 'one brief file');
+  assert.ok(ask.includes(files[0].rel.replace(/\\/g, '/')), 'the ask names the very file the adapter writes');
+  assert.ok(ask.includes(ql.ONE_LINE_TO_HIM) && ql.ONE_LINE_TO_HIM.includes(`about ${ql.MINUTES_TO_FINDINGS} minutes`), ask);
+  for (const name of SECTION_NAMES) assert.ok(!ask.split('\n').some((l) => l.startsWith(name)), `${name} is not in the ask`);
+  assert.ok(!ask.includes(J.OWNER_ASK), 'his words are in the brief, not copied by hand');
+  for (const loud of ['MUST', 'EXACTLY', 'CRITICAL', 'WHOLE', 'NEVER', 'WARNING']) assert.ok(!new RegExp(`\\b${loud}\\b`).test(ask), loud);
+  assert.ok(ask.length <= 2000, `the ask stays short: ${ask.length}`);
+});
+
 check('OWNER WORDS: his message verbatim, from the transcript', () => {
-  const s = section(ql.ask(ctxFor(plain)), 'OWNER WORDS');
+  const s = section(ql.brief(ctxFor(plain)), 'OWNER WORDS');
   assert.ok(s.includes(`«${J.OWNER_ASK}»`), s);
 });
 
 check('PLAN ITEMS: none when the request did not start from a kickoff (a fact, not a gap)', () => {
-  assert.ok(/^PLAN ITEMS: none\b/m.test(ql.ask(ctxFor(plain))));
+  assert.ok(/^PLAN ITEMS: none\b/m.test(ql.brief(ctxFor(plain))));
 });
 
 check('WHAT CHANGED: every file the request changed', () => {
-  const s = section(ql.ask(ctxFor(plain)), 'WHAT CHANGED');
+  const s = section(ql.brief(ctxFor(plain)), 'WHAT CHANGED');
   assert.ok(s.includes('src/chat.ts') && s.includes('tests/chat.test.ts'), s);
 });
 
 check('RUNS: only what ran AFTER the last change, with pass/fail and its one-line tail', () => {
-  const s = section(ql.ask(ctxFor(plain)), 'RUNS');
+  const s = section(ql.brief(ctxFor(plain)), 'RUNS');
   assert.ok(s.includes(J.RUN_COMMAND) && /pass/i.test(s) && s.includes(J.RUN_RESULT), s);
   assert.ok(!s.includes('tests/old.test.js'), 'a run before the last change is not evidence for it');
 });
 
 check('RUNS: "none" when nothing ran after the last change', () => {
   const early = { runs: [{ head: 'node tests/old.test.js', at: J.atOf(5), exit: 0, failed: 0, finished: true }] };
-  const s = section(ql.ask(ctxFor(plain, { evidence: early })), 'RUNS');
+  const s = section(ql.brief(ctxFor(plain, { evidence: early })), 'RUNS');
   assert.ok(/none/i.test(s) && !s.includes('old.test.js'), s);
 });
 
@@ -149,20 +170,20 @@ check('RUNS: a failing or unfinished run says so', () => {
     { head: 'npm test', at: J.atOf(21), exit: 1, failed: 3, finished: true, tail: '3 failing' },
     { head: 'npm run build', at: J.atOf(22), exit: null, failed: 0, finished: false },
   ] };
-  const s = section(ql.ask(ctxFor(plain, { evidence: runs })), 'RUNS');
+  const s = section(ql.brief(ctxFor(plain, { evidence: runs })), 'RUNS');
   assert.ok(/npm test[^\n]*fail/i.test(s) && s.includes('3 failing'), s);
   assert.ok(/npm run build[^\n]*(not finished|still running)/i.test(s), s);
 });
 
 check('TEST CHANGES: the test-integrity lines, and whether the tests came first', () => {
-  const s = section(ql.ask(ctxFor(plain)), 'TEST CHANGES');
+  const s = section(ql.brief(ctxFor(plain)), 'TEST CHANGES');
   assert.ok(s.includes(J.TEST_INTEGRITY.lines[0]), s);
   assert.ok(/first/i.test(s), s);
 });
 
 check('TEST CHANGES: a LOCKED test that changed is named as locked', () => {
   const ctx = { ...ctxFor(plain), testIntegrity: { lines: ['tests/ride.test.ts: assertion inverted'], locked: ['the front wheel lifts on full throttle'], testsFirst: false } };
-  const s = section(ql.ask(ctx), 'TEST CHANGES');
+  const s = section(ql.brief(ctx), 'TEST CHANGES');
   assert.ok(/locked/i.test(s) && s.includes('the front wheel lifts on full throttle'), s);
 });
 
@@ -198,7 +219,7 @@ check('the changes are the evidence record\'s when it is present — one "last c
 });
 
 check('RUNS from the evidence builder\'s real object: after THIS duty\'s last change, by call index; plumbing commands left out', () => {
-  const s = section(ql.ask(ctxFor(plain, { evidence: realEvidence() })), 'RUNS');
+  const s = section(ql.brief(ctxFor(plain, { evidence: realEvidence() })), 'RUNS');
   assert.ok(s.includes('node tests/chat.test.js') && /pass/i.test(s), s);
   // The run record's own sentence since the review fixes (2026-10-02): "`npm run build` failed (exit 2)".
   assert.ok(/npm run build[^\n]*failed[^\n]*exit 2/.test(s) && s.includes('error TS2304'), s);
@@ -207,8 +228,9 @@ check('RUNS from the evidence builder\'s real object: after THIS duty\'s last ch
 });
 
 check('RUNS is left out when the run record could not be read (said by the reviewer as a gap, never guessed)', () => {
-  const ask = ql.ask(ctxFor(plain, { evidence: realEvidence({ decidable: false, error: 'checks.jsonl unreadable' }) }));
-  assert.strictEqual(section(ask, 'RUNS'), null);
+  const text = ql.brief(ctxFor(plain, { evidence: realEvidence({ decidable: false, error: 'checks.jsonl unreadable' }) }));
+  assert.ok(section(text, 'WHAT CHANGED'), 'the brief is there');
+  assert.strictEqual(section(text, 'RUNS'), null);
 });
 
 check('a check still running in the background holds the review until it ends', () => {
@@ -224,11 +246,11 @@ check('TEST CHANGES from the test-integrity analysis: a LOCKED test carries his 
     testsFirst: false, redBeforeCode: null, counts: { locked_changed: 1 },
   };
   const ctx = { ...ctxFor(plain), testIntegrity: analysis };
-  const s = section(ql.ask(ctx), 'TEST CHANGES');
+  const s = section(ql.brief(ctx), 'TEST CHANGES');
   assert.ok(s.includes('expects the opposite'), s);
   assert.ok(/LOCKED/.test(s) && s.includes('S32a_FullThrottle_Wheelies') && s.includes('hung back on full throttle'), s);
   const unlocked = { ...ctx, testIntegrity: { ...analysis, locked: [{ ...analysis.locked[0], unlocked: true }] } };
-  assert.ok(/he unlocked it/i.test(section(ql.ask(unlocked), 'TEST CHANGES')));
+  assert.ok(/he unlocked it/i.test(section(ql.brief(unlocked), 'TEST CHANGES')));
 });
 
 /*
@@ -237,24 +259,29 @@ check('TEST CHANGES from the test-integrity analysis: a LOCKED test carries his 
  * invented: a section whose record does not exist — here, no git, so no test record.
  */
 check('with nothing wired, RUNS comes from the transcript\'s run record; TEST CHANGES is left out when no test record exists', () => {
-  const ask = ql.ask(ctxFor(plain, { plumbing: false }));
-  const runs = section(ask, 'RUNS');
+  const text = ql.brief(ctxFor(plain, { plumbing: false }));
+  const runs = section(text, 'RUNS');
   assert.ok(runs && runs.includes('chat.test.js') && /passed/.test(runs), String(runs));
-  assert.strictEqual(section(ask, 'TEST CHANGES'), null, 'no TEST CHANGES section without the test record');
-  assert.ok(section(ask, 'OWNER WORDS') && section(ask, 'WHAT CHANGED') && section(ask, 'PLAN ITEMS'));
+  assert.strictEqual(section(text, 'TEST CHANGES'), null, 'no TEST CHANGES section without the test record');
+  assert.ok(section(text, 'OWNER WORDS') && section(text, 'WHAT CHANGED') && section(text, 'PLAN ITEMS'));
 });
 
-check('the ask tells the session what the reviewer must end with and what to do with the report', () => {
-  const ask = ql.ask(ctxFor(plain));
-  assert.ok(/`rollup:` YAML block/.test(ask) && /completeness_verdict/.test(ask), 'the recorder still needs the rollup');
-  assert.ok(ask.includes('FOR HIM'));
-  for (const list of ['Done', 'Not done', 'Claimed without a check', 'Tests changed', 'What may confuse you']) assert.ok(ask.includes(list), list);
-  assert.ok(/final message/i.test(ask) && /plain words/i.test(ask) && /no file paths/i.test(ask), 'his last read is the FOR HIM list, plainly');
-  assert.ok(/after (any |the )?correction/i.test(ask), 'corrections first');
+/*
+ * Changed 2026-10-13: this checked that the ASK listed the rollup and the five FOR HIM lists and
+ * told Claude to carry them in its final message. The reviewer's report shape now lives in the
+ * reviewer's own instructions and the brief's last lines (the recorder still needs the rollup), and
+ * carrying its findings to him is the relay's job (request-closure) — the ask names the one act,
+ * the one line to him, and "fix what it found wrong first".
+ */
+check('the brief ends with the task (rollup, then FOR HIM); the ask says to fix what it found wrong first', () => {
+  const text = ql.brief(ctxFor(plain));
+  const task = text.slice(text.lastIndexOf('</'));
+  assert.ok(/rollup/.test(task) && /FOR HIM/.test(task), task);
+  assert.ok(/fix what it found wrong first/i.test(ql.ask(ctxFor(plain))));
 });
 
 check('his words typed while Claude worked come after the opener, marked, and the newer words win', () => {
-  const s = section(ql.ask(ctxFor(J.reviewSpan({ midTurn: J.MID_TURN }))), 'OWNER WORDS');
+  const s = section(ql.brief(ctxFor(J.reviewSpan({ midTurn: J.MID_TURN }))), 'OWNER WORDS');
   const opener = s.indexOf(J.OWNER_ASK);
   const mid = s.indexOf(J.MID_TURN);
   assert.ok(opener >= 0 && mid > opener, s);
@@ -264,15 +291,17 @@ check('his words typed while Claude worked come after the opener, marked, and th
 });
 
 check('a span where he spoke once carries no mid-turn marker', () => {
-  const s = section(ql.ask(ctxFor(plain)), 'OWNER WORDS');
+  const s = section(ql.brief(ctxFor(plain)), 'OWNER WORDS');
   assert.ok(!/while (you|Claude) work|mid-turn/i.test(s), s);
 });
 
-check('a wall of text he pasted is clipped with a marker, and the whole ask stays under the inline bound', () => {
+// Changed 2026-10-13: the wall used to be clipped to fit a 6,000-character ask; now it is clipped
+// at the brief's per-message bound (12,000) — still said, never silent — and the ask stays short.
+check('a wall of text he pasted is clipped in the brief with a marker, and the ask stays short', () => {
   const wall = J.reviewSpan({ opener: `please look at this log:\n${'line of log output\n'.repeat(3000)}` });
   const ask = ql.ask(ctxFor(wall));
-  assert.ok(ask.length <= ql.MAX_ASK_CHARS, `ask is ${ask.length} chars`);
-  assert.ok(/clipped/i.test(section(ask, 'OWNER WORDS')), 'the cut is said, never silent');
+  assert.ok(ask.length <= 2000, `ask is ${ask.length} chars`);
+  assert.ok(/clipped/i.test(section(ql.brief(ctxFor(wall)), 'OWNER WORDS')), 'the cut is said, never silent');
   const tail = decide(ctxFor(wall), [ql]).emission.hookSpecificOutput.additionalContext;
   assert.ok(tail.length < MAX_TAIL_CHARS, `tail is ${tail.length} chars`);
 });
@@ -280,7 +309,7 @@ check('a wall of text he pasted is clipped with a marker, and the whole ask stay
 // ---------------------------------------------------------------- kickoffs: PLAN ITEMS
 
 check('a kickoff pasted as his message: PLAN ITEMS carries its numbered work items, never a fenced line', () => {
-  const ask = ql.ask(ctxFor(J.pastedKickoffSpan()));
+  const ask = ql.brief(ctxFor(J.pastedKickoffSpan()));
   const s = section(ask, 'PLAN ITEMS');
   for (const item of ['Move the guess into the chat field', 'Tests first', 'Update the how-to-play page']) assert.ok(s.includes(item), `${item}\n${s}`);
   assert.ok(!s.includes('sits in a code fence'), s);
@@ -291,7 +320,7 @@ check('a kickoff pasted as his message: PLAN ITEMS carries its numbered work ite
 check('a kickoff opened from .claude/prompts/ before the work: PLAN ITEMS carries its items and where it is', () => {
   const dir = project();
   const file = J.writeKickoff(dir);
-  const s = section(ql.ask(ctxFor(J.openedKickoffSpan(file), { dir })), 'PLAN ITEMS');
+  const s = section(ql.brief(ctxFor(J.openedKickoffSpan(file), { dir })), 'PLAN ITEMS');
   assert.ok(s.includes('Move the guess into the chat field') && s.includes('Tests first'), s);
   assert.ok(s.includes('.claude/prompts/prompt-2026-09-29T00-00-00Z.md'), 'the reviewer can read the whole kickoff');
 });
@@ -329,7 +358,7 @@ check('an edit after the review is not covered by it: the duty asks again', () =
   assert.strictEqual(ql.satisfied(ctx), false, 'asked before the review, changed after it');
   const r = decide(ctx, [ql]);
   assert.strictEqual(r.action, 'advise');
-  assert.ok(section(ql.ask(ctx), 'WHAT CHANGED').includes('src/chat.ts'));
+  assert.ok(section(ql.brief(ctx), 'WHAT CHANGED').includes('src/chat.ts'));
 });
 
 check('once asked about the newest change, the duty is quiet until something changes again', () => {
@@ -424,10 +453,10 @@ check('switched off, the duty never applies', () => {
 check('an old snapshot with no ordered calls: WHAT CHANGED lists the files the flat record names, never a guess', () => {
   const base = ctxFor(plain, { plumbing: false });
   const flat = { ...base, turn: { ...base.turn, toolCalls: undefined, toolNames: ['Edit', 'Agent'], toolTargets: ['/x/y.js', 'agent:steward:steward'] } };
-  const s = section(ql.ask(flat), 'WHAT CHANGED');
+  const s = section(ql.brief(flat), 'WHAT CHANGED');
   assert.ok(s.includes('/x/y.js') && !s.includes('agent:') && !/TEST CHANGES/.test(s), s);
   const none = { ...flat, turn: { ...flat.turn, toolTargets: [] } };
-  assert.strictEqual(section(ql.ask(none), 'WHAT CHANGED'), null, 'nothing named: left out, the reviewer says what it could not see');
+  assert.strictEqual(section(ql.brief(none), 'WHAT CHANGED'), null, 'nothing named: left out, the reviewer says what it could not see');
 });
 
 // ---------------------------------------------------------------- the bound on re-reviews
@@ -448,7 +477,10 @@ check(`after ${ql.MAX_REVIEWS_PER_REQUEST} reviews of one request, a later chang
   assert.strictEqual(ql.satisfied(ctx), false, 'the late change is unreviewed, and unasked');
   const ask = ql.ask(ctx);
   assert.ok(!/subagent_type:/.test(ask), 'no further dispatch is asked for');
-  assert.ok(ask.includes('late.ts') && ask.includes('Claimed without a check'), ask);
+  // Changed 2026-10-13: the old ask named the FOR HIM label "Claimed without a check"; the list is
+  // relabelled (Not checked), so the ask now says in plain words that the changes stay unchecked.
+  assert.ok(ask.includes('late.ts') && /unchecked/.test(ask) && /tell him/.test(ask), ask);
+  assert.deepStrictEqual(ql.files(ctx), [], 'no brief: nothing is asked of the reviewer');
 });
 
 // ---------------------------------------------------------------- the contract

@@ -84,7 +84,10 @@ plugins/
                             #   segSteward v2 — ⚓N✱ ▲M from the status contract, root-anchored.
                             #   See plugins/statusline/CLAUDE.md.
 
-  verifiability-lens/       # (0.9.0: judges HIS STANDING RULES — every "(his words)" section of his
+  verifiability-lens/       # (0.10.0: instructions held to Anthropic's prompting guidance — calm, his
+                            #   words as data, a concrete bar, <200 lines; FOR HIM = You asked / Claude
+                            #   took it as / Done / Not done / Needs your yes / Not checked / Tests changed.)
+                            # (0.9.0: judges HIS STANDING RULES — every "(his words)" section of his
                             #   personal instructions — kept / broken / cannot tell; broken = an
                             #   escalation, not done.)
                             #   (0.8.0: the recorder reads the report from SubagentHandback calls —
@@ -138,7 +141,13 @@ plugins/
                             #   Standalone, not in mk-cc-all.
                             #   See plugins/steward/CLAUDE.md.
 
-  turn-end/                 # (0.16.0: the reviewer's brief gains HIS STANDING RULES after OWNER WORDS
+  turn-end/                 # (0.17.0: the reviewer's brief is a FILE (lib/brief.js, written by the
+                            #   adapter from a duty's files()) carrying his window words since the last
+                            #   review; ctx.turn.window; request-closure = the RELAY carrying each
+                            #   review's FOR HIM points across his messages (lib/findings.js, ledger
+                            #   keyedAsks); compaction summaries never his; maps known by form;
+                            #   first-written test versions. Logic: docs/logic-map.md Part 3.)
+                            # (0.16.0: the reviewer's brief gains HIS STANDING RULES after OWNER WORDS
                             #   — lib/standing-rules.js reads them, RULE_FACTS adds facts, lib/logic-
                             #   first.js = "logic map before the first code change"; never blocks.)
                             #   (0.15.0: request = the OWNER's message — helper wakes never re-arm or

@@ -724,14 +724,17 @@ check('quality-lens: satisfied by a dispatch under EITHER spelling; the namespac
   // once the first is fixed: satisfaction compared the BARE string, so the 11 dispatches that
   // really ran never satisfied the duty.
   assert.strictEqual(qualityLens.AGENT_TYPE, 'verifiability-lens:verifiability-lens');
-  assert.match(qualityLens.ASK, /subagent_type: verifiability-lens:verifiability-lens/, 'the ask must name the id that resolves');
-  assert.ok(!/subagent_type: verifiability-lens\b(?!:)/.test(qualityLens.ASK), 'the ask must not name the bare id that never resolves');
+  assert.match(qualityLens.askFor('/p/.claude/turn-end/briefs/b.md'), /subagent_type: verifiability-lens:verifiability-lens/, 'the ask must name the id that resolves');
+  assert.ok(!/subagent_type: verifiability-lens\b(?!:)/.test(qualityLens.askFor('/p/.claude/turn-end/briefs/b.md')), 'the ask must not name the bare id that never resolves');
   // The recorder parses the `rollup:` block and nothing else. Measured 2026-09-11: the two real
   // dispatches whose prompt did not demand it recorded `unparsed` with every count null (9,194
   // and 9,598 bytes of real verdict, uncountable); the one that demanded it recorded verified=13
   // refuted=1. `lens.verified` reading n/a was this sentence missing, not a data shortage.
-  assert.match(qualityLens.ASK, /machine-readable `rollup:` YAML block/, 'the ask must demand the block the recorder reads');
-  assert.match(qualityLens.ASK, /completeness_verdict/, 'and name the fields it must carry');
+  // Changed 2026-10-13: the demand moved from the ask into the brief the reviewer reads (lib/brief.js
+  // TASK) — the reviewer's prompt is now "read the brief", so the brief is where it must stand.
+  const BRIEF_TASK = require('../lib/brief').TASK;
+  assert.match(BRIEF_TASK, /machine-readable `rollup:` YAML block/, 'the brief must demand the block the recorder reads');
+  assert.match(BRIEF_TASK, /completeness_verdict/, 'and name the fields it must carry');
 
   const dispatched = (target) => qualityLens.satisfied(fakeCtx({ turn: { toolNames: ['Agent'], toolTargets: [target], text: 'x' } }));
   assert.strictEqual(dispatched('agent:verifiability-lens:verifiability-lens'), true, 'the form that actually resolves must satisfy');
@@ -799,7 +802,7 @@ check('quality-lens: a final answer that is ONLY the reviewer\'s FOR HIM: lists 
   assert.strictEqual(qualityLens.isLensSurfacing('The plain section FOR HIM: comes last in its report.'), false);
 });
 
-check('request-closure: a lens REFUTATION in the span demands the corrected answer IN FULL', () => {
+check('request-closure: a lens REFUTATION in the span (no FOR HIM list to read) asks for the corrected version, complete and short', () => {
   // Owner ruling 2026-09-11: async dispatch is right, but "at the end the correct version is
   // presented in full and nicely". The verdict lands on a WAKE turn, after the answer it judges,
   // so without this the owner keeps the wrong version plus a footnote. Measured: ~half of 13
@@ -818,14 +821,14 @@ check('request-closure: a lens REFUTATION in the span demands the corrected answ
   });
   assert.strictEqual(requestClosure.applies(ctx), true);
   const text = requestClosure.ask(ctx);
-  assert.match(text, /RESTATE THE ANSWER IN FULL/);
+  assert.match(text, /corrected version/);
   // 2026-10-02: the count is the REFUTED claims; escalations are his decisions and ride in the
   // reviewer's FOR HIM list. His words go to the reviewer (quality-lens OWNER WORDS), not here.
   assert.match(text, /\b1 claim\(s\)/, 'refuted claims are counted');
   assert.ok(!text.includes('fix the parity bug'), 'the nudge quotes no request');
 });
 
-check('request-closure: an ABORTED lens dispatch is called out as UNCHECKED, never silently passed', () => {
+check('request-closure: an ABORTED lens dispatch is called out as unchecked, never silently passed', () => {
   // 1 of 13 dispatches returned 61 chars of "You've hit your session limit" — the gate vanished
   // and nothing said so. Silence is indistinguishable from a clean pass.
   const dir = tmpdir('closure-lens-aborted');
@@ -836,8 +839,8 @@ check('request-closure: an ABORTED lens dispatch is called out as UNCHECKED, nev
     `${JSON.stringify({ t: new Date(at + 500).toISOString(), plugin: 'verifiability-lens', decision: 'aborted', refuted: null, escalations: null })}\n`);
   const ctx = fakeCtx({ cwd: dir, disk: makeDisk(dir), turn: { toolTargets: ['agent:verifiability-lens:verifiability-lens'], userRequest: 'ship it', userRequestAt: at } });
   const text = requestClosure.ask(ctx);
-  assert.match(text, /UNCHECKED/);
-  assert.ok(!/RESTATE THE ANSWER IN FULL/.test(text), 'an abort found nothing to correct');
+  assert.match(text, /unchecked/);
+  assert.ok(!/corrected version/.test(text), 'an abort found nothing to correct');
 });
 
 check('request-closure: a clean lens pass, or a span with no lens at all, adds nothing', () => {
@@ -848,14 +851,14 @@ check('request-closure: a clean lens pass, or a span with no lens at all, adds n
   fs.writeFileSync(path.join(clean, '.claude', 'verifiability-lens', 'trace.jsonl'),
     `${JSON.stringify({ t: new Date(at + 500).toISOString(), plugin: 'verifiability-lens', decision: 'parsed', refuted: 0, escalations: 0 })}\n`);
   let text = requestClosure.ask(fakeCtx({ cwd: clean, disk: makeDisk(clean), turn: { toolTargets: ['agent:verifiability-lens:verifiability-lens'], userRequest: 'q', userRequestAt: at } }));
-  assert.ok(!/RESTATE THE ANSWER IN FULL|UNCHECKED/.test(text), 'a clean pass must not manufacture a correction');
+  assert.ok(!/corrected version|unchecked/i.test(text), 'a clean pass must not manufacture a correction');
 
   // No trace at all — nothing to restate, so the duty is not due (2026-10-02: the who-did-what
   // nudge it used to give every agent span is gone; it compared nothing).
   const bare = tmpdir('closure-no-lens');
   const bareCtx = fakeCtx({ cwd: bare, disk: makeDisk(bare), turn: { toolTargets: ['agent:steward:steward'], userRequest: 'q', userRequestAt: at } });
   text = requestClosure.ask(bareCtx);
-  assert.ok(!/RESTATE THE ANSWER IN FULL|UNCHECKED/.test(text));
+  assert.ok(!/corrected version|unchecked/i.test(text));
   assert.strictEqual(requestClosure.applies(bareCtx), false);
 });
 
@@ -1850,12 +1853,12 @@ check('request-closure is silent when no genuine request was recovered', () => {
   assert.strictEqual(requestClosure.applies(ctx), false);
 });
 
-check('request-closure ask quotes no request and lists no agents — only the restatement it demands', () => {
+check('request-closure ask quotes no request and lists no agents — only the correction it asks for', () => {
   const at = Date.now();
   const dir = refutingReview('closure-no-quote', at);
   const ctx = fakeCtx({ cwd: dir, disk: makeDisk(dir), turn: { userRequest: 'audit the parser', userRequestAt: at, wakeCount: 1, toolTargets: ['agent:steward'] } });
   const ask = requestClosure.ask(ctx);
-  assert.match(ask, /RESTATE THE ANSWER IN FULL/);
+  assert.match(ask, /corrected version/);
   assert.ok(!ask.includes('audit the parser'), 'no request embedded');
   assert.ok(!ask.includes('agent:steward'), 'no who-did-what list');
   assert.ok(!/background completion/.test(ask), 'no wake count');
@@ -1874,7 +1877,7 @@ check('request-closure terminates: asked once this prompt -> satisfied, decide a
   const unasked = fakeCtx({ cwd: dir, disk: makeDisk(dir), turn: { userRequest: 'audit the parser', userRequestAt: at, wakeCount: 1 } });
   const r1 = decide(unasked, [requestClosure]);
   assert.strictEqual(r1.action, 'advise', 'fire 1 nudges');
-  assert.ok(r1.emission.hookSpecificOutput.additionalContext.includes('RESTATE THE ANSWER IN FULL'));
+  assert.ok(r1.emission.hookSpecificOutput.additionalContext.includes('corrected version'));
   const asked = fakeCtx({
     cwd: dir,
     disk: makeDisk(dir),
@@ -1897,7 +1900,12 @@ check('request-closure: a helper wake inside the same OWNER span does not re-arm
   assert.strictEqual(requestClosure.satisfied(fakeCtx({ turn: { userRequest: 'audit the parser', wakeCount: 1 }, ledger: wake })), true);
   const next = ledgerStore.readLedger(dir, 'owner-2', 's', 'owner-2');
   assert.deepStrictEqual(next.asked, [], 'a new owner message drops it');
-  assert.strictEqual(requestClosure.satisfied(fakeCtx({ turn: { userRequest: 'next ask', wakeCount: 1 }, ledger: next })), false);
+  // Changed 2026-10-13: this checked the duty unsatisfied on a fresh owner span with NO review at all
+  // (the old duty read "not asked" as unmet whatever was due). The relay now has nothing to carry
+  // without a review, so the re-arm is checked where it matters: a refuting review in the new span.
+  const at = Date.now();
+  const reviewed = refutingReview('closure-rearm', at);
+  assert.strictEqual(requestClosure.satisfied(fakeCtx({ cwd: reviewed, disk: makeDisk(reviewed), turn: { userRequest: 'next ask', userRequestAt: at, wakeCount: 1 }, ledger: next })), false);
 });
 
 // ---------- 0.7.0: the wrong-check class, the inline bound, the accountable trace ----------

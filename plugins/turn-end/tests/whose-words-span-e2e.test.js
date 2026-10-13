@@ -28,6 +28,7 @@ const { execFileSync } = require('child_process');
 
 const fx = require('./fixtures/whose-words/load');
 const { withOwnerEdit, enableReviewer } = require('./fixtures/judge/spans');
+const { briefOfAsk } = require('./fixtures/brief-of-ask');
 const duties = require('../lib/duties');
 
 let passed = 0;
@@ -89,9 +90,12 @@ check('fire 1 (owner turn end, helper running): nothing asked — the span waits
   assert.strictEqual(first, null, JSON.stringify(first));
 });
 
+// Changed 2026-10-13: the brief used to ride inside the ask; it is now the file the ask names,
+// written by the hook before it printed the ask — read from disk here.
 check("fire 2 (hand-back wake): the reviewer's brief quotes the OWNER's ask, not the helper's report", () => {
   assert.ok(second && second.hookSpecificOutput, 'quality-lens spoke');
-  const text = second.hookSpecificOutput.additionalContext;
+  const text = briefOfAsk(second.hookSpecificOutput.additionalContext);
+  assert.ok(text, 'the brief file the ask names is on disk');
   assert.ok(text.includes('guess in the chat field'), text.slice(0, 300));
   assert.ok(!text.includes('Build the new guess component'), 'the helper\'s words are not "what the user asked"');
 });
@@ -116,8 +120,8 @@ const busySecond = fire(busy, 'handbackWake', { background_tasks: [shell] });
 
 check('a running dev server never holds the span: the hand-back fire still closes the owner\'s ask', () => {
   assert.strictEqual(busyFirst, null, 'the helper is what the first fire waits for');
-  assert.ok(busySecond && busySecond.hookSpecificOutput && busySecond.hookSpecificOutput.additionalContext.includes('guess in the chat field'),
-    JSON.stringify(busySecond));
+  assert.ok(busySecond && busySecond.hookSpecificOutput, JSON.stringify(busySecond));
+  assert.ok(String(briefOfAsk(busySecond.hookSpecificOutput.additionalContext)).includes('guess in the chat field'), 'the brief carries his ask');
 });
 
 check('the trace names the owner span and summarises background tasks without their text', () => {

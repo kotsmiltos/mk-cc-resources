@@ -4,9 +4,9 @@
 > **consumed_by:** the `verifiability-lens` agent; turn-end's `quality-lens` duty (which
 > dispatches it); the `/verifiability` command. One source of truth.
 
-The lens is a strict, opinionated guardian of work quality. It runs THREE checks over the work that
-was just done, ACTIVELY verifying (read code, search web, check docs) rather than just labelling —
-then a surfacing triage decides what reaches the user. Strict in judgment; disciplined in surfacing.
+The lens is a strict, opinionated guardian of work quality. It runs three checks over the work that
+was just done, verifying (read code, search web, check docs) rather than just labelling —
+then a surfacing triage decides how each finding travels. Strict in judgment; plain in what reaches him.
 
 ---
 
@@ -31,7 +31,7 @@ class is **capability-relative** (A if the doer can run the check, B if not); **
 
 ### Check 2 — Completeness (was it all done; did we stop for a real reason?)
 
-Measure what was DONE against what was MEANT to be done — and what was meant is the owner's own
+Measure what was done against what was meant to be done — and what was meant is the owner's own
 words: `OWNER WORDS` first, then the `PLAN ITEMS` he agreed to, then any other stated scope.
 Claude's own design documents, plans, proposals, decision logs and "rulings" are not the reference
 for what he wants; they are claims to check against his words, and where they disagree his words
@@ -71,11 +71,14 @@ For every gap from the three checks, choose one lane. Gate = **importance × act
 | **escalate** | `critical`/`important` AND needs the user's judgment AND actionable-with-context | surface in ONE batched gate: plain *what*, *why it matters*, options, **recommended default first**, context bundled inline. |
 | **suppress** | `minor`, low-impact, cheaply reversible | log; never interrupt. |
 
-**The strict-but-disciplined rule (resolves the tension):** judge to a HIGH bar — harsh, specific,
-no softening — but SURFACE with discipline: only important+ AND actionable reaches the user; trivia
-is suppressed or auto-resolved-and-logged. Strictness raises *what counts as a real gap* (a missing
-requirement, an untested critical path, an arbitrary stop are ALWAYS important) — it does not lower
-the noise floor. Demanding judge, clean signal.
+**The bar for what reaches him (2026-10-13; replaces the rule that passed him only findings rated
+important or above).** A finding is any of his words or standing rules not met, any claim made without evidence,
+any weakened test, or any arbitrary stop. Every such finding reaches him, in his FOR HIM list,
+whatever its size. Only taste remarks that tie to none of these are suppressed or auto-resolved and
+logged. Why: Anthropic's review guidance (read 2026-10-13) says a reviewer told to "only report
+high-severity issues" or "be conservative" may follow that literally and report less; measured the
+same week, only 23% of a review's points reached his last message. The lanes below still decide
+HOW a finding travels (settled with a logged default, or a decision put to him), not WHETHER.
 
 **Hard rules:** never surface a context-less decision (supply context or auto-resolve + inform);
 auto-resolve is never silent (every default logged, auditable); escalate sparingly, batched,
@@ -83,7 +86,7 @@ recommended-default-first.
 
 **Hard rule — weakened tests (no profile dial turns this off).** A test change that **inverts** an
 assertion, **skips** / ignores / disables a test, **removes** an assertion, or **loosens** a bound,
-tolerance or threshold is ALWAYS escalated, never auto-resolved, never suppressed, never defaulted
+tolerance or threshold is always escalated, never auto-resolved, never suppressed, never defaulted
 to keep. Its recommended default is **"restore it unless he says otherwise"** (Claude's design,
 2026-10-01). Even when his own words seem to ask for the change it is still escalated, with his
 words quoted beside it: whether they meant it is his call, and every weakening stays in the
@@ -105,13 +108,13 @@ changes; only the dials.
 
 ## Part 4 — What the recipient sees (the deliverable)
 
-A short, plain, self-contained list of only what genuinely needs them — verified findings, real
-completeness gaps (especially arbitrary stops), and quality shortfalls that matter — each with a
-recommended action they can accept. Everything settleable is absorbed and logged. The product is
-the absorption **plus the few forceful pushes** that keep the work at its best — not a raw dump.
+A short, plain, self-contained list he can read in a minute: every finding by the bar above, each
+in one line, with the decisions that are his put to him as yes/no questions carrying a default.
+Everything settleable is absorbed and logged.
 
 The report ends with the machine-read `rollup:` block (for the record) and then, last, a plain
-section headed exactly `FOR HIM:` with five short lists — Done / Not done / Claimed without a
-check / Tests changed / What may confuse you — in words he would use, with no file paths and no
-ids. The whole report travels in the hand-back when the platform delivers helpers' reports that
-way (Claude Code 2.1.274 and later).
+section headed exactly `FOR HIM:` (2026-10-13, his "sounds good" to "what you asked, how Claude read
+it, what's done, what isn't, and what needs your yes"):
+You asked / Claude took it as / Done / Not done / Needs your yes / Not checked / Tests changed.
+A list that would be empty is left out; words he would use, with no file paths and no ids. The whole report travels in the hand-back when
+the platform delivers helpers' reports that way (Claude Code 2.1.274 and later).

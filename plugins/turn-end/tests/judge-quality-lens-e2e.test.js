@@ -25,6 +25,7 @@ const { execFileSync } = require('child_process');
 
 const duties = require('../lib/duties');
 const J = require('./fixtures/judge/spans');
+const { briefOfAsk } = require('./fixtures/brief-of-ask');
 
 let passed = 0;
 let failed = 0;
@@ -83,9 +84,12 @@ check('fire 1 (request changed code, no review): the reviewer is asked for, with
   const tail = tailOf(firstA);
   assert.ok(tail.includes('(quality-lens)'), tail.slice(0, 200));
   assert.ok(tail.includes('subagent_type: verifiability-lens:verifiability-lens'));
-  assert.ok(/^OWNER WORDS/m.test(tail) && tail.includes(J.OWNER_ASK), 'his words, from the transcript');
-  assert.ok(/^WHAT CHANGED/m.test(tail) && tail.includes('src/chat.ts'));
-  assert.ok(/^PLAN ITEMS: none/m.test(tail));
+  // Changed 2026-10-13: the sections are in the brief file the ask names (written before the ask).
+  const text = briefOfAsk(tail);
+  assert.ok(text, 'the brief file the ask names is on disk');
+  assert.ok(/^OWNER WORDS/m.test(text) && text.includes(J.OWNER_ASK), 'his words, from the transcript');
+  assert.ok(/^WHAT CHANGED/m.test(text) && text.includes('src/chat.ts'));
+  assert.ok(/^PLAN ITEMS: none/m.test(text));
 });
 
 check('fire 2 (the session yields again without changing anything): asked once for this change — silent', () => {

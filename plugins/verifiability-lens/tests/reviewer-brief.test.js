@@ -71,8 +71,11 @@ const ASKED_FOR_EXEMPTION_RX = /asked[ -]for/i;
 
 // The dispatch sections, exactly as the turn-end dispatcher is asked to write them.
 const SECTIONS = ['OWNER WORDS', 'PLAN ITEMS', 'WHAT CHANGED', 'RUNS', 'TEST CHANGES'];
-// The five plain lists, in order, under the exact heading `FOR HIM:`.
-const FOR_HIM_LISTS = ['Done', 'Not done', 'Claimed without a check', 'Tests changed', 'What may confuse you'];
+// The plain lines and lists, in order, under the exact heading `FOR HIM:`. Changed 2026-10-13 (his
+// "sounds good" to "what you asked, how Claude read it, what's done, what isn't, and what needs your
+// yes"): this checked the five lists Done / Not done / Claimed without a check / Tests changed /
+// What may confuse you; it now checks the seven below ("Not checked" holds the old two last-but-one).
+const FOR_HIM_LISTS = ['You asked', 'Claude took it as', 'Done', 'Not done', 'Needs your yes', 'Not checked', 'Tests changed'];
 
 // ---------------------------------------------------------------- what it is handed
 for (const s of SECTIONS) check(`agent names the dispatch section ${s}`, agent.includes(s));
@@ -137,7 +140,7 @@ check('agent: FOR HIM: comes AFTER the rollup block — the last thing he reads'
   const tail = forHimAt >= 0 ? agent.slice(forHimAt) : '';
   let at = 0;
   const inOrder = FOR_HIM_LISTS.every((name) => { const i = tail.indexOf(name, at); if (i < 0) return false; at = i + name.length; return true; });
-  check(`agent: FOR HIM: carries five lists in order — ${FOR_HIM_LISTS.join(' / ')}`, inOrder);
+  check(`agent: FOR HIM: carries its lines and lists in order — ${FOR_HIM_LISTS.join(' / ')}`, inOrder);
 }
 check('agent: FOR HIM: is plain words with no file paths and no ids', /no file paths/i.test(agent) && /no ids/i.test(agent));
 check('agent: the rollup schema is UNCHANGED — every key the recorder parses is still in the template',
@@ -150,7 +153,7 @@ check('agent: the hand-back carries the WHOLE report (rollup + FOR HIM:), since 
     '```yaml', 'rollup:', '  counts: { a: 1, b: 0, u: 1 }', '  completeness_verdict: incomplete-with-stated-reason',
     '  escalations:', '    - "a switched-off test: restore it unless he says otherwise"', '  auto_resolved: []', '  suppressed_count: 0',
     '  verification: { verified: 1, refuted: 0, unverifiable: 1 }', '  headline: "one test was switched off"', '```', '',
-    'FOR HIM:', 'Done:', '- the fix', 'Not done:', '- none', 'Claimed without a check:', '- none', 'Tests changed:', '- one test switched off', 'What may confuse you:', '- none',
+    'FOR HIM:', 'You asked: fix the ride', 'Claude took it as: as you said', 'Done:', '- the fix', 'Tests changed:', '- one test switched off',
   ].join('\n');
   const r = traceLine.parseRollup(filled);
   check('a report shaped like the template parses with the right counts', r.parsed && r.a === 1 && r.escalations === 1 && r.auto_resolved === 0 && r.verified === 1);

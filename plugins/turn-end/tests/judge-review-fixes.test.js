@@ -36,6 +36,8 @@ const { execFileSync } = require('child_process');
 const { buildContext } = require('../lib/context');
 const evidence = require('../lib/evidence');
 const ql = require('../lib/duties/quality-lens');
+const briefLib = require('../lib/brief'); // TASK and PER_MESSAGE_CHARS, read by 2c and 4d
+const { briefOfAsk, briefPathOf } = require('./fixtures/brief-of-ask');
 const closure = require('../lib/duties/request-closure');
 const duties = require('../lib/duties');
 const J = require('./fixtures/judge/spans');
@@ -110,7 +112,7 @@ check('1b: the same test change raised INSIDE this request (shown while it waite
   const analysis = J.testAnalysis([J.testChange(J.EARLIER_TEST_KEY, 'chat returns', '1', '2')]);
   const ctx = ctxFor(span, { inject: { testIntegrity: analysis } });
   assert.strictEqual(ql.applies(ctx), true);
-  assert.ok(/the changes are the tests/.test(section(ql.ask(ctx), 'WHAT CHANGED')));
+  assert.ok(/the changes are the tests/.test(section(ql.brief(ctx), 'WHAT CHANGED')));
 });
 
 check('1c: his own edit plus an earlier test change: TEST CHANGES lists this request\'s, and counts the earlier ones', () => {
@@ -121,7 +123,7 @@ check('1c: his own edit plus an earlier test change: TEST CHANGES lists this req
   ]);
   const ctx = ctxFor(span, { inject: { testIntegrity: analysis } });
   assert.strictEqual(ql.applies(ctx), true);
-  const s = section(ql.ask(ctx), 'TEST CHANGES');
+  const s = section(ql.brief(ctx), 'TEST CHANGES');
   assert.ok(s.includes('chat greets'), s);
   assert.ok(!s.includes('chat returns'), `an earlier message's change is not this request's: ${s}`);
   assert.ok(/1 test change\(s\) made before this message/.test(s), `the earlier one is counted, not hidden: ${s}`);
@@ -167,45 +169,57 @@ check('1d: a test record with no change keys (the minimal shape) is read as befo
 
 check('2a: a 500-character correction typed mid-turn reaches OWNER WORDS whole', () => {
   const correction = wordsOf('actually', 500);
-  const s = section(ql.ask(ctxFor(J.reviewSpan({ midTurn: correction }))), 'OWNER WORDS');
+  const s = section(ql.brief(ctxFor(J.reviewSpan({ midTurn: correction }))), 'OWNER WORDS');
   assert.ok(s.includes(`«${correction}»`), s);
 });
 
-check('2b: a long opener and a long correction: the newest words are whole, the opener gives way (and says so)', () => {
+/*
+ * Changed 2026-10-13: under the inline ask his words had one 2,400-character pool, so a 3,000-
+ * character opener gave way to a newer 1,500-character correction. In the brief file both fit
+ * whole; the newest-first rule now applies at the file's own bound (tests/brief.test.js "past the
+ * file bound the OLDEST words go first").
+ */
+check('2b: a long opener and a long correction are both carried whole now; the newest is never the one cut', () => {
   const opener = wordsOf('opener', 3000);
   const correction = wordsOf('newer', 1500);
-  const s = section(ql.ask(ctxFor(J.reviewSpan({ opener, midTurn: correction }))), 'OWNER WORDS');
+  const s = section(ql.brief(ctxFor(J.reviewSpan({ opener, midTurn: correction }))), 'OWNER WORDS');
   assert.ok(s.includes(`«${correction}»`), 'the newest words win, so they are never the ones cut');
-  const openerLine = s.split('\n').find((l) => l.includes('opener:'));
-  assert.ok(/clipped/.test(openerLine), openerLine.slice(-200));
-  assert.ok(s.length <= ql.OWNER_WORDS_CHARS + 700, `his words are one bounded pool: ${s.length}`);
+  assert.ok(s.includes(`«${opener}»`), 'the opener is whole too');
+  assert.ok(!/clipped/.test(s), 'nothing was cut');
 });
 
-check('2c: the other sections shrink before his words do — the whole ask stays under the bound with no blind cut', () => {
+/*
+ * Changed 2026-10-13: this checked that, to fit the 6,000-character ask, the other sections shrank
+ * before his words did. In the brief file nothing has to shrink to make room for his words: each
+ * section keeps its own budget and says what it left out, his words stay whole, the brief ends
+ * with its task (no blind cut), and the ask stays short whatever the brief holds.
+ */
+check('2c: a full record: every section keeps its budget and says what it left out; his words whole; the ask short', () => {
   const opener = wordsOf('opener', 3000);
   const correction = wordsOf('newer', 1500);
   const files = Array.from({ length: 30 }, (_, i) => ({ index: i, target: `${J.PROJECT}/src/module-${i}.ts`, via: 'Edit' }));
   const runs = Array.from({ length: 30 }, (_, i) => ({ index: 40 + i, head: `node tests/t${i}.test.js`, kind: 'check', at: J.atOf(50 + i), exit: 0, failed: false, finished: true, tail: `${i} ok` }));
   const ev = { decidable: true, changes: files, lastChange: files[29], runs, spanRuns: runs, pending: [], presumedGone: [], hasShell: true, configErrors: [], error: null };
   const tests = { lines: Array.from({ length: 30 }, (_, i) => `A test now expects something else in case ${i}: ${i} became ${i + 1}`), locked: [], testsFirst: true };
-  const ask = ql.ask(ctxFor(J.reviewSpan({ opener, midTurn: correction }), { inject: { evidence: ev, testIntegrity: tests } }));
-  assert.ok(ask.length <= ql.MAX_ASK_CHARS, `ask is ${ask.length}`);
-  assert.ok(ask.endsWith('END REVIEWER SECTIONS'), 'every section fits: the last-resort cut never fires');
-  assert.ok(!ask.includes('the sections above were cut'), 'no blind cut');
-  assert.ok(section(ask, 'OWNER WORDS').includes(`«${correction}»`));
-  for (const name of ['WHAT CHANGED', 'RUNS', 'TEST CHANGES']) assert.ok(/\bmore\b/.test(section(ask, name)), `${name} says what it left out`);
+  const ctx = ctxFor(J.reviewSpan({ opener, midTurn: correction }), { inject: { evidence: ev, testIntegrity: tests } });
+  const text = ql.brief(ctx);
+  assert.ok(text.trim().endsWith(briefLib.TASK.split('\n').pop()), 'the brief ends with its task: no blind cut');
+  assert.ok(section(text, 'OWNER WORDS').includes(`«${correction}»`) && section(text, 'OWNER WORDS').includes(`«${opener}»`));
+  for (const name of ['WHAT CHANGED', 'RUNS', 'TEST CHANGES']) assert.ok(/\bmore\b/.test(section(text, name)), `${name} says what it left out`);
+  const ask = ql.ask(ctx);
+  assert.ok(ask.length <= 2000, `ask is ${ask.length}`);
 });
 
 // ---------------------------------------------------------------- 3. a review that did not finish its work
 
-check('3a: a reviewer stopped before it reported (status killed) is no review — the duty asks, closure says UNCHECKED', () => {
+check('3a: a reviewer stopped before it reported (status killed) is no review — the duty asks, the relay says unchecked', () => {
   const ctx = ctxFor(J.stoppedReviewSpan());
   const reviews = ql.reviewsInSpan(ctx);
   assert.strictEqual(reviews.length, 1);
   assert.ok(reviews[0].finished && reviews[0].lost, JSON.stringify(reviews));
   assert.strictEqual(ql.satisfied(ctx), false, 'a stopped review covers nothing');
   assert.strictEqual(closure.applies(ctx), true);
-  assert.ok(/UNCHECKED/.test(closure.ask(ctx)), closure.ask(ctx));
+  assert.ok(/unchecked/.test(closure.ask(ctx)), closure.ask(ctx));
 });
 
 check('3b: asked once already about this change, a stopped review is not asked for again (he may have stopped it)', () => {
@@ -240,7 +254,7 @@ check('4: a key he pasted reaches OWNER WORDS redacted, never verbatim', () => {
   const token = `sk-${'FAKE'.repeat(6)}`;
   const named = `abcdef${'0'.repeat(10)}`;
   const span = J.reviewSpan({ opener: `put this in the env file: OPENAI_API_KEY=${named}`, midTurn: `and this one too ${token}` });
-  const s = section(ql.ask(ctxFor(span)), 'OWNER WORDS');
+  const s = section(ql.brief(ctxFor(span)), 'OWNER WORDS');
   assert.ok(!s.includes(token) && !s.includes(named), s);
   assert.ok(s.includes('OPENAI_API_KEY=[redacted]') && s.includes('[redacted]'), 'what was set is still said');
 });
@@ -251,7 +265,7 @@ check('4b: a key of a shape no list knows (a long run mixing digits, lower and u
   const sha = 'a3f9c2e1b7d4058e6f1a2b3c4d5e6f7a8b9c0d1e'; // a commit id: lowercase hex, never a secret by shape
   const kickoff = 'prompt-2026-09-29T00-00-00Z-chat-guess.md';
   const span = J.reviewSpan({ opener: `wire the gateway, key ${token}; it broke at ${sha}, see ${kickoff}` });
-  const s = section(ql.ask(ctxFor(span)), 'OWNER WORDS');
+  const s = section(ql.brief(ctxFor(span)), 'OWNER WORDS');
   assert.ok(!s.includes(token.slice(7)), s);
   assert.ok(s.includes('[redacted]'), 'the redaction is said');
   // Whether a dated file name or a key's prefix survives is the shared redaction's policy
@@ -266,7 +280,7 @@ check('4c: a huge paste (1 MB in one word) is redacted only where it can be show
   const span = J.reviewSpan({ opener: `here is the log: ${'KEY'.repeat(350000)}` });
   const ctx = ctxFor(span);
   const t0 = Date.now();
-  const s = section(ql.ask(ctx), 'OWNER WORDS');
+  const s = section(ql.brief(ctx), 'OWNER WORDS');
   const ms = Date.now() - t0;
   assert.ok(ms < 1500, `built in ${ms} ms`);
   assert.ok(/clipped: \d+ more characters/.test(s), 'the cut is said');
@@ -274,8 +288,11 @@ check('4c: a huge paste (1 MB in one word) is redacted only where it can be show
 
 check('4d: redaction shrinks the head, yet nothing past the redacted window is ever shown', () => {
   const token = `zzgate_${'Ab3'.repeat(13)}x`; // invented, 47 characters, redacted to 17
-  const span = J.reviewSpan({ opener: Array.from({ length: 90 }, () => token).join(' ') });
-  const s = section(ql.ask(ctxFor(span)), 'OWNER WORDS');
+  // Changed 2026-10-13: 90 tokens used to overrun the 2,400-character window; the window is now the
+  // brief's per-message bound, so the count is derived from it — same check, a longer paste.
+  const count = Math.ceil((briefLib.PER_MESSAGE_CHARS + 2000) / (token.length + 1));
+  const span = J.reviewSpan({ opener: Array.from({ length: count }, () => token).join(' ') });
+  const s = section(ql.brief(ctxFor(span)), 'OWNER WORDS');
   assert.ok(!s.includes('Ab3Ab3Ab3'), 'no raw key from beyond the window slid into view');
   assert.ok(/clipped: \d+ more characters/.test(s), 'the rest is counted, not shown');
 });
@@ -285,7 +302,7 @@ check('4d: redaction shrinks the head, yet nothing past the redacted window is e
 check('5a: unwired, RUNS comes from the run record the duty reads itself (the same record self-check reads)', () => {
   const ctx = ctxFor(J.reviewSpan());
   assert.strictEqual(ctx.evidence, undefined, 'this context carries no wired field');
-  const s = section(ql.ask(ctx), 'RUNS');
+  const s = section(ql.brief(ctx), 'RUNS');
   // The record's head is its short form (lib/evidence.js shortLabel: what ran, no directories).
   assert.ok(s && s.includes('chat.test.js') && /passed/.test(s), String(s));
 });
@@ -309,14 +326,17 @@ check('5c: the review waits for background checks and runs of the work, never fo
 
 // ---------------------------------------------------------------- 7. a review the session started on its own
 
-check('7a: a self-started review finished, the final message does not carry its list: ONE short reminder, no new dispatch', () => {
+/*
+ * Changed 2026-10-13: the reminder to carry a self-started review's FOR HIM list moved from this
+ * duty to the relay (request-closure, docs/logic-map.md R10), which carries EVERY review's findings
+ * across the window. This duty now only says the review covers the change; the relay's own checks
+ * (tests/judge-request-closure.test.js) hold the reminder.
+ */
+check('7a: a self-started review finished: the reviewer duty is satisfied (no second dispatch); carrying it is the relay\'s', () => {
   const span = J.reviewSpan({ review: 'handed-back', handbackReply: 'The reviewer is done, all good.' });
   const ctx = ctxFor(span);
-  assert.strictEqual(ql.satisfied(ctx), false);
-  const ask = ql.ask(ctx);
-  assert.ok(!/subagent_type:/.test(ask), 'the review already happened — no second dispatch');
-  assert.ok(ask.includes('FOR HIM') && /plain words/.test(ask) && /no file paths/.test(ask), ask);
-  assert.ok(ask.length < 1000, `a reminder, not a brief: ${ask.length}`);
+  assert.strictEqual(ql.satisfied(ctx), true);
+  assert.strictEqual(ql.satisfiedBy(ctx), 'reviewed-unasked');
 });
 
 check('7b: once reminded, quiet — and recorded as the session\'s own review', () => {
@@ -346,14 +366,14 @@ check('7d: a review asked for by the duty (its ask carried the instruction) need
 check('8a: a config check after the last change is reported in RUNS', () => {
   const run = { index: 5, head: 'git check-ignore -v .env', kind: 'config-check', at: J.atOf(40), exit: 0, failed: false, finished: true, tail: '.gitignore:3:.env' };
   const ev = { decidable: true, changes: [{ index: 0, target: J.SOURCE_FILE, via: 'Edit' }], runs: [run], spanRuns: [run], pending: [], error: null };
-  const s = section(ql.ask(ctxFor(J.reviewSpan(), { inject: { evidence: ev } })), 'RUNS');
+  const s = section(ql.brief(ctxFor(J.reviewSpan(), { inject: { evidence: ev } })), 'RUNS');
   assert.ok(s.includes('git check-ignore -v .env'), s);
 });
 
 check('8b: a run line is the run record\'s own sentence (lib/evidence.js runLine), its last output line after it', () => {
   const run = { index: 5, head: 'npm run build', kind: 'check', at: J.atOf(40), exit: 2, failed: true, failure: 'exit-code', finished: true, tail: 'error TS2304' };
   const ev = { decidable: true, changes: [{ index: 0, target: J.SOURCE_FILE, via: 'Edit' }], runs: [run], spanRuns: [run], pending: [], error: null };
-  const s = section(ql.ask(ctxFor(J.reviewSpan(), { inject: { evidence: ev } })), 'RUNS');
+  const s = section(ql.brief(ctxFor(J.reviewSpan(), { inject: { evidence: ev } })), 'RUNS');
   assert.ok(s.includes(`- ${evidence.runLine(run)} — error TS2304`), s);
 });
 
@@ -427,11 +447,15 @@ w.result(106, P2, 'toolu_GQ1', 'module.exports = 2;');
 w.say(110, 'It returns two.');
 const fire2 = fireHook(g, w.records, P2, 'It returns two.');
 
+// Changed 2026-10-13: the brief was read from the tail (BEGIN … END); it is now the file the tail
+// names, written by the hook before it printed the ask — read from disk here.
 check('E2E 5: unwired, the reviewer\'s brief carries RUNS from the transcript and TEST CHANGES from git', () => {
   assert.ok(tail1.includes('(quality-lens)'), tail1.slice(0, 300));
-  const runs = section(tail1.slice(tail1.indexOf('BEGIN REVIEWER SECTIONS')), 'RUNS');
+  const text = briefOfAsk(tail1);
+  assert.ok(text, `the brief file named in the tail is on disk: ${briefPathOf(tail1)}`);
+  const runs = section(text, 'RUNS');
   assert.ok(runs && runs.includes('chat.test.js') && /passed/.test(runs), String(runs));
-  const tests = section(tail1.slice(tail1.indexOf('BEGIN REVIEWER SECTIONS')), 'TEST CHANGES');
+  const tests = section(text, 'TEST CHANGES');
   assert.ok(tests && !/^TEST CHANGES: none/.test(tests), String(tests));
 });
 

@@ -217,6 +217,53 @@ function transcriptMarks(ctx, withDialogue) {
   return marks;
 }
 
+/*
+ * FIRST-WRITTEN VERSIONS (2026-10-13, docs/logic-map.md R7). His words: "tests were bent to pass.
+ * This is unacceptable." (2026-10-01). Measured 2026-10-11 in one of his game projects: a camera
+ * test was written, then its expected side flipped before the code existed, and the reviewer was
+ * told "TEST CHANGES: none" — a file new in the request has no commit, so the git view saw only its
+ * last version. The transcript holds every version the session wrote: Write's result carries
+ * `type: create` + `content`, Edit's (and an overwriting Write's) `originalFile`, the whole text
+ * before it. For each file, the FIRST such record of this request gives the version the request
+ * began from (a create: what was first written; an edit: what was there before it). A result that
+ * is not an object (a tool error) is no version. Keyed by the resolved path, case-folded on
+ * Windows. Edits made by helpers live in their own transcripts and stay out of reach (named in R7).
+ */
+const firstWrittenMemo = new WeakMap();
+const pathKey = (p) => {
+  const abs = path.resolve(String(p));
+  return process.platform === 'win32' ? abs.toLowerCase() : abs;
+};
+
+function firstWrittenVersions(ctx, since) {
+  const cached = firstWrittenMemo.get(ctx);
+  if (cached) return cached;
+  const out = new Map();
+  let raw = '';
+  try {
+    if (ctx.transcriptPath && fs.existsSync(ctx.transcriptPath)) raw = fs.readFileSync(ctx.transcriptPath, 'utf8');
+  } catch (_e) {
+    raw = ''; // the git view still stands; transcriptMarks names an unreadable transcript
+  }
+  for (const line of raw.split('\n')) {
+    if (!line.includes('"toolUseResult"') || !line.includes('"filePath"')) continue;
+    let rec;
+    try { rec = JSON.parse(line); } catch (_e) { continue; }
+    const tur = rec && rec.toolUseResult;
+    if (!tur || typeof tur !== 'object' || typeof tur.filePath !== 'string') continue;
+    const at = typeof rec.timestamp === 'string' ? Date.parse(rec.timestamp) : NaN;
+    if (Number.isFinite(since) && Number.isFinite(at) && at < since) continue;
+    const content = rec.message && Array.isArray(rec.message.content) ? rec.message.content : [];
+    if (content.some((c) => c && c.type === 'tool_result' && c.is_error === true)) continue;
+    const version = tur.type === 'create' && typeof tur.content === 'string' ? tur.content
+      : (typeof tur.originalFile === 'string' ? tur.originalFile : null);
+    const key = pathKey(tur.filePath);
+    if (version !== null && !out.has(key)) out.set(key, version);
+  }
+  firstWrittenMemo.set(ctx, out);
+  return out;
+}
+
 const plain = (s) => String(s || '').toLowerCase().replace(/[“”"'‘’«»`]/g, '').replace(/\s+/g, ' ').trim();
 const wordsExcerpt = (words) => plain(words).slice(0, WORDS_EXCERPT_CHARS);
 
@@ -417,7 +464,14 @@ function readChanges(ctx, opts, since, report) {
     for (const f of tests) {
       const abs = path.join(wt.path, f.path);
       out.gitTests.push({ abs, rel: f.path });
-      const oldText = olds.get(f.oldPath);
+      let oldText = olds.get(f.oldPath);
+      // No base (new in this request): its first version written in this request, when the
+      // transcript has one (firstWrittenVersions above) — else nothing to compare, as before.
+      let firstWritten = false;
+      if ((oldText === null || oldText === undefined) && f.status !== 'D') {
+        const first = firstWrittenVersions(ctx, since).get(pathKey(abs));
+        if (typeof first === 'string') { oldText = first; firstWritten = true; }
+      }
       const newText = f.status === 'D' ? '' : changeset.readWorkingFile(wt.path, f.path);
       if (newText === null) {
         report(`a changed test file was not read (over ${changeset.MAX_FILE_BYTES} bytes, or unreadable): ${f.path}`);
@@ -429,7 +483,7 @@ function readChanges(ctx, opts, since, report) {
       } catch (err) {
         report(`a test file could not be read (${patterns.forPath(f.path) ? patterns.forPath(f.path).id : 'unknown'} reader): ${err.message}`);
       }
-      for (const ch of found) out.changes.push({ ...ch, file: f.path, worktree: wt.label, key: keyOf(wt, f.path, ch), abs });
+      for (const ch of found) out.changes.push({ ...ch, ...(firstWritten ? { firstWritten: true } : {}), file: f.path, worktree: wt.label, key: keyOf(wt, f.path, ch), abs });
       if (opts.locked.length) out.parsed.push({ wt, file: f.path, old: parseFor(f.path, oldText, parseOpts, report), new: parseFor(f.path, newText, parseOpts, report) });
     }
     for (const f of watched) {

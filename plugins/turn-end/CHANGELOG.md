@@ -4,6 +4,23 @@ All notable changes to **turn-end** are recorded here, newest first, in the term
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0] - 2026-10-13
+
+Asked on 11 Oct ("we need to work a bit on when it fires and what it gets … I'm losing track and I don't know if what I said is being followed or what if Claude understood is being followed"), then on 13 Oct "sounds good" to the fixes below, with the review staying a background helper ("i like the ability to add things or the option not to wait for it") and every prompt held to Anthropic's current guidance and to what worked in your own sessions.
+
+### Added
+- **The reviewer reads its brief from a file, your words whole.** The material used to ride inside the end-of-turn message, capped at 6,000 characters, and was copied into the reviewer's prompt by hand. It is now one file under `.claude/turn-end/briefs/` (kept out of git by its own ignore file, pruned after 14 days) that the reviewer reads itself; the message only points at it. Measured: with your words pasted whole the reviewer caught a wrong claim in 73% of reviews, against 33% when Claude rewrote them.
+- **All your words since the last review, not just the latest.** The brief carries every message of yours in the window from the request the last review judged, each marked with its time and whether it belongs to this request, an earlier one, or was typed while Claude worked. Measured: when your latest was a short "yes", your earlier messages since the last review reached the reviewer at 16%.
+- **The findings follow you.** A review's findings are carried to you whatever request you are on when it lands (it landed inside your next request in 20 of 35 reviewed requests since 2 Oct). The relay compares Claude's message with the review's short list: anything not done, any question that needs your yes, anything not checked, any test that changed, and how Claude took your words when that differs. A point missing from the message is asked for once per review, across your later messages too.
+- **Claude says the review is coming.** After sending the reviewer off, Claude ends its message with one line: "The reviewer is checking this; its findings follow in about 8 minutes."
+- **A test changed inside the request that wrote it is shown.** A test file new in the request used to have nothing to compare against, so a flipped expectation read as "no test changes". The first version written in the request is now the baseline, and the change says so.
+
+### Changed
+- **A conversation summary is never read as your words.** The platform marks its summaries; that mark now decides before any text rule (two summaries with a new opening were handed to the reviewer as your words on 6 Oct).
+- **A logic map is known by its form.** Files like "logic-2-camera-look.md", or any Markdown file with the map form's sections ("What we need — his words", "The logic, in order", "C0"), count; the reviewer was told "no logic map changed" when one was the first change.
+- **request-closure is now the relay** (same id, so project settings keep working). The "restate the answer in full" message stays only for a review that marked claims wrong and left no short list to read, worded calmly: the corrected version, complete and short.
+- All of the reviewer's messages are written as facts and one act, without capitals for emphasis.
+
 ## [0.16.0] - 2026-10-08
 
 ### Added

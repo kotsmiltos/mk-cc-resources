@@ -13,8 +13,10 @@ default_bias: aggressive         # conservative | balanced | aggressive — how 
 render: plain-bottom-up          # voice of surfaced text: plain language, bottom-up, recommended-default-first
 stance: strict                   # strict | advisory — strict: push work to the best achievable, reject half-assed /
                                  #   missing-requirement / untested / arbitrary-stop work; advisory: lighter touch.
-                                 #   NOTE: stance sets how HARD the lens judges, NOT how much it surfaces — strict
-                                 #   judgment still passes through the disciplined surfacing (only important+actionable).
+                                 #   NOTE: stance sets how hard the lens judges. Since 2026-10-13 every finding by
+                                 #   the rubric's bar (his words or rules not met, a claim without evidence, a
+                                 #   weakened test, an arbitrary stop) reaches him whatever its size; the dials
+                                 #   below shape only taste remarks that tie to none of those.
 focus: []                        # OPTIONAL, per-project: what "best achievable" means HERE — a short list of the
                                  #   concerns the quality-bar check should weight hardest (e.g. for a game:
                                  #   ["runs in the real app, not just unit-green", "feel/behavior regressions"]).

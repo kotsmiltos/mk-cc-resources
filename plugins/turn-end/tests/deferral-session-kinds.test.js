@@ -31,6 +31,7 @@ const fx = require('./fixtures/whose-words/load');
 // The duty that waits for the helper and then speaks is quality-lens since 2026-10-02 (request-closure
 // no longer nags); it needs a change of the session's own to review, spliced into the span.
 const { withOwnerEdit, enableReviewer } = require('./fixtures/judge/spans');
+const { briefOfAsk } = require('./fixtures/brief-of-ask');
 const deferral = require('../lib/deferral');
 const duties = require('../lib/duties');
 
@@ -134,8 +135,9 @@ check('E2E: with a dev server and a standing teammate, the hand-back fire still 
   ];
   assert.strictEqual(fire(dir, 'ownerTurnEnd', { background_tasks: standing }), null, 'the helper is what fire 1 waits for');
   const second = fire(dir, 'handbackWake', { background_tasks: standing });
-  assert.ok(second && second.hookSpecificOutput && second.hookSpecificOutput.additionalContext.includes('guess in the chat field'),
-    JSON.stringify(second));
+  // Changed 2026-10-13: his ask is in the brief file the ask names, no longer inside the ask.
+  assert.ok(second && second.hookSpecificOutput, JSON.stringify(second));
+  assert.ok(String(briefOfAsk(second.hookSpecificOutput.additionalContext)).includes('guess in the chat field'), 'the brief carries his ask');
 });
 
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* best effort */ }

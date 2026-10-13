@@ -10,15 +10,18 @@ A strict, opinionated work-quality guardian. Two pillars:
   continue); (3) **quality bar** — tested, requirements met, robust, best achievable; rejects
   half-assed/missing-requirement/untested work.
 - **Delivery** — a surfacing triage (auto-resolve | escalate | suppress) tuned by a recipient
-  profile (incl. `stance`, default `strict`) hands the user only the important, actionable,
-  fully-contextualized pushes. **Strict judgment, disciplined surfacing** — high bar in what it
-  finds, only important+actionable in what it surfaces. Hard rule: never a context-less decision;
-  auto-resolutions always logged.
+  profile (incl. `stance`, default `strict`) decides how each finding travels. Since 0.10.0
+  (2026-10-13) every finding by the rubric's concrete bar — his words or standing rules not met, a
+  claim without evidence, a weakened test, an arbitrary stop — reaches him in FOR HIM whatever its
+  size (the old "only important+actionable" gate made a reviewer report less; Anthropic's review
+  guidance, and 23% of points reaching his last message). Hard rule: never a context-less decision;
+  auto-resolutions always logged. The agent file follows Anthropic's prompting guidance read that day
+  (calm wording, his words as data, under 200 lines), pinned by tests/prompting.test.js.
 
 ## Layout
 
 ```
-.claude-plugin/plugin.json       # metadata (v0.9.0)
+.claude-plugin/plugin.json       # metadata (v0.10.0)
 agents/verifiability-lens.md     # the read-only classifier + triager; its `rollup:` block is
                                  #   MACHINE-READ (0.6.0: + `verification: {verified, refuted}`)
 references/rubric.md             # CANON — A/B/U + surfacing triage + recipient profile (cite, don't copy)
@@ -70,6 +73,9 @@ tests/standing-rules.test.js     # (0.9.0) 12 checks — HIS STANDING RULES: nam
                                  #   kept / broken / cannot tell with what shows it, broken = an
                                  #   escalation and not done, the no-section fallback, FOR HIM line.
                                  #   Owner ask 2026-10-08 verbatim in the file header
+tests/prompting.test.js          # (0.10.0) 24 checks — the agent file held to the prompting guidance:
+                                 #   no capitals for emphasis, under 200 lines, no reasoning field, his
+                                 #   words as data, the concrete bar, FOR HIM's seven lines in order
 tests/reviewer-brief.test.js     # 37 checks — the reviewer's brief: five headings, every weakened
                                  #   test an escalation, `none` vs never handed, FOR HIM template
 tests/fixtures/SubagentStop.sample.json  # the real SubagentStop payload, paths sanitized

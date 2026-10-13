@@ -96,12 +96,12 @@ check('a plain request that dispatched helpers but had no review is not nagged e
 
 // ---------------------------------------------------------------- the restate-in-full branch
 
-check('the latest review refuted claims: the final message restates the corrected answer IN FULL', () => {
+check('the latest review refuted claims and left no FOR HIM list: he is given the corrected version, complete and short', () => {
   const span = J.reviewSpan({ review: 'handed-back' });
   const ctx = ctxFor(span, { lens: [J.lensLine({ startSec: 32, endSec: 310, refuted: 2 })] });
   assert.strictEqual(closure.applies(ctx), true);
   const ask = closure.ask(ctx);
-  assert.ok(/RESTATE THE ANSWER IN FULL/.test(ask), ask);
+  assert.ok(/corrected version/.test(ask), ask);
   assert.ok(/\b2 claim/.test(ask), 'the count is the refuted claims');
   assert.strictEqual(decide(ctx, [closure]).action, 'advise');
 });
@@ -117,12 +117,12 @@ check('a clean review: nothing to restate', () => {
   assert.strictEqual(closure.applies(ctxFor(span, { lens: [J.lensLine({ startSec: 32, endSec: 310, refuted: 0 })] })), false);
 });
 
-check('the latest review was lost (aborted): said plainly as UNCHECKED, never presented as reviewed', () => {
+check('the latest review was lost (aborted): said plainly as unchecked, never presented as reviewed', () => {
   const span = J.reviewSpan({ review: 'handed-back' });
   const ctx = ctxFor(span, { lens: [J.lensLine({ startSec: 32, endSec: 310, decision: 'aborted' })] });
   assert.strictEqual(closure.applies(ctx), true);
   const ask = closure.ask(ctx);
-  assert.ok(/UNCHECKED/.test(ask) && !/RESTATE THE ANSWER IN FULL/.test(ask), ask);
+  assert.ok(/unchecked/.test(ask) && !/corrected version/.test(ask), ask);
 });
 
 check('a review from before this owner message is not attributed to it', () => {

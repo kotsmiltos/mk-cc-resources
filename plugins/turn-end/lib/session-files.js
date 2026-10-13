@@ -46,12 +46,12 @@ function sessionFileRel(dirRel, sessionId) {
  * window is writing right now is simply left for the next pass.
  * @returns {number} files removed
  */
-function pruneOlderThan(absDir, maxAgeMs, nowMs, keepAbs) {
+function pruneOlderThan(absDir, maxAgeMs, nowMs, keepAbs, ext = JSON_EXT) {
   let removed = 0;
   let names;
   try { names = fs.readdirSync(absDir); } catch (_e) { return 0; }
   for (const name of names) {
-    if (!name.endsWith(JSON_EXT)) continue;
+    if (!name.endsWith(ext)) continue;
     const abs = path.join(absDir, name);
     if (keepAbs && path.resolve(abs) === path.resolve(keepAbs)) continue;
     try {

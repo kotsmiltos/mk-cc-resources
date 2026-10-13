@@ -24,14 +24,48 @@
 
 const path = require('path');
 
+/*
+ * A MAP IS KNOWN BY ITS FORM (2026-10-13, docs/logic-map.md R6). The 8 Oct rule knew one name
+ * ("logic-map") and one heading ("C0"); twin-game's maps are "logic-1-maps-and-laps.md" and
+ * "logic-2-camera-look.md", headed "What we need — his words" and "The logic, by component", so the
+ * reviewer was told "no logic map changed" when one was the request's first change. Now: a Markdown
+ * file whose name holds the WORD "logic", or any file holding a section line of plain's map form —
+ * a heading, or a bold line as the form writes its card sections (plain's references/map-form.md).
+ */
 const LOGIC_MAP = Object.freeze({
-  // The file's own name says it (logic-map.md, LOGIC_MAP.md, logic map.md).
+  // The file's own name says it (logic-map.md, LOGIC_MAP.md, logic map.md), any extension.
   NAME_RX: /logic[-_ ]?map/i,
-  // plain's map form opens its whole-logic card with "## C0 · …"; any heading level up to four.
-  HEADING_RX: /^#{1,4}\s+C0\b/m,
-  // Only these are read for the heading; any other file is judged by its name and path alone.
+  // "logic" as a whole word of a Markdown file's name: logic-2-camera-look.md, game-logic.md —
+  // never biology.md or logical-errors.md. Code files named "logic" are code, not maps.
+  NAME_WORD_RX: /(^|[-_ .])logic([-_ .]|$)/i,
+  // The form's own section names; a line is a section line when it is a heading (# to ####) or
+  // a bold-only line, and its text starts with one of these (dashes of any kind read alike).
+  FORM_SECTIONS: Object.freeze([
+    'C0',
+    'The logic, in order',
+    'The logic, by component',
+    'What we need - his words',
+    'One job',
+  ]),
+  // Only these are read for the form's sections or the word in the name; any other file is judged
+  // by its name and path alone.
   CONTENT_EXTENSIONS: new Set(['.md']),
 });
+const SECTION_LINE_RX = /^\s*(?:#{1,4}\s+(.+?)\s*$|\*\*(.+?)\*\*\s*$)/;
+const DASHES_RX = /\s*[‐-―-]\s*/g;
+const normalSection = (s) => String(s).replace(DASHES_RX, ' - ').replace(/\s+/g, ' ').trim().toLowerCase();
+const FORM_SECTIONS_NORMAL = LOGIC_MAP.FORM_SECTIONS.map(normalSection);
+
+/** Does this text hold a section line of the map form? (C0 must stand as its own word.) */
+function holdsFormSection(text) {
+  for (const line of String(text).split(/\r?\n/)) {
+    const m = SECTION_LINE_RX.exec(line);
+    if (!m) continue;
+    const said = normalSection(m[1] || m[2]);
+    if (FORM_SECTIONS_NORMAL.some((s) => said === s || said.startsWith(`${s} `) || said.startsWith(`${s}(`) || said.startsWith(`${s}·`))) return true;
+  }
+  return false;
+}
 const CONFIG_REL = path.join('.claude', 'turn-end.json');
 const DUTY_ID = 'quality-lens';
 const CONFIG_KEY = 'logicMaps';
@@ -61,12 +95,16 @@ function relOf(ctx, target) {
 }
 
 function isLogicMap(ctx, target, extra) {
-  if (LOGIC_MAP.NAME_RX.test(path.basename(String(target)))) return true;
+  const base = path.basename(String(target));
+  if (LOGIC_MAP.NAME_RX.test(base)) return true;
   const rel = relOf(ctx, target);
   if (rel && extra.some((prefix) => rel === prefix || rel.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`))) return true;
-  if (!rel || !LOGIC_MAP.CONTENT_EXTENSIONS.has(path.extname(rel).toLowerCase())) return false;
+  const ext = path.extname(base).toLowerCase();
+  if (!LOGIC_MAP.CONTENT_EXTENSIONS.has(ext)) return false;
+  if (LOGIC_MAP.NAME_WORD_RX.test(base.slice(0, base.length - ext.length))) return true;
+  if (!rel) return false;
   const text = ctx.disk && typeof ctx.disk.read === 'function' ? ctx.disk.read(rel) : null;
-  return typeof text === 'string' && LOGIC_MAP.HEADING_RX.test(text);
+  return typeof text === 'string' && holdsFormSection(text);
 }
 
 /*
@@ -107,4 +145,4 @@ function logicFirstOf(ctx, muts) {
   return maps[0].index < code[0].index ? { logicFirst: true, map: 'before' } : { logicFirst: false, map: 'after' };
 }
 
-module.exports = { logicFirstOf, isLogicMap, configuredMaps, LOGIC_MAP, CONFIG_KEY };
+module.exports = { logicFirstOf, isLogicMap, holdsFormSection, configuredMaps, LOGIC_MAP, CONFIG_KEY };

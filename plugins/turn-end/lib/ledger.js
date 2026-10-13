@@ -85,11 +85,43 @@ function emptyLedger(promptId, sessionId, now, ownerPromptId) {
      * so the derivation happens once per closed span however many fires follow (task #30).
      */
     actedOnUpTo: null,
+    /*
+     * KEYED ASKS (2026-10-13, docs/logic-map.md R11): { dutyId: [key, …] } — session span, so
+     * "asked once per THIS review" holds across his messages: the relay (request-closure) keys its
+     * ask on the review's helper id. `askedAt` resets each time he speaks and cannot do it; measured
+     * that day, a repeated nag was followed 62% of the time against 81% for a first ask.
+     */
+    keyedAsks: {},
     startedAt: typeof now === 'number' ? now : Date.now(),
   };
 }
 
+// The newest keys kept per duty (Claude's number: a window rarely sees more than a few dozen reviews).
+const MAX_KEYED_ASKS = 200;
+
 const strings = (v) => (Array.isArray(v) ? v.filter((a) => typeof a === 'string') : []);
+
+/** { dutyId: [key] } keeping only string keys in lists — a malformed stored value is dropped. */
+function keyLists(v) {
+  const out = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+  for (const [id, keys] of Object.entries(v)) {
+    if (!Array.isArray(keys)) continue;
+    const kept = strings(keys);
+    if (kept.length) out[id] = kept.slice(-MAX_KEYED_ASKS);
+  }
+  return out;
+}
+
+/** `base` with `added` merged in: order kept, no repeats, the newest MAX_KEYED_ASKS per duty. */
+function mergeKeys(base, added) {
+  const out = keyLists(base);
+  for (const [id, keys] of Object.entries(keyLists(added))) {
+    const list = (out[id] || []).filter((k) => !keys.includes(k)).concat(keys.filter((k, i) => keys.indexOf(k) === i));
+    out[id] = list.slice(-MAX_KEYED_ASKS);
+  }
+  return out;
+}
 
 /** { id: ms } keeping only finite times — a malformed stored value is dropped, never trusted. */
 function times(v) {
@@ -143,11 +175,12 @@ function readLedger(cwd, promptId, sessionId, ownerPromptId) {
     const sessionAsked = sameSession ? strings(stored.sessionAsked) : [];
     const sessionSupplied = sameSession ? strings(stored.sessionSupplied) : [];
     const actedOnUpTo = sameSession && typeof stored.actedOnUpTo === 'number' ? stored.actedOnUpTo : null;
+    const keyedAsks = sameSession ? keyLists(stored.keyedAsks) : {};
 
     // A ledger written before the span key existed names its span by its prompt id.
     const storedSpan = typeof stored.ownerPromptId === 'string' ? stored.ownerPromptId : (stored.promptId || null);
     if (!sameSession || storedSpan !== spanKey) {
-      return { ...emptyLedger(promptId, sessionId, undefined, spanKey), sessionAsked, sessionSupplied, actedOnUpTo };
+      return { ...emptyLedger(promptId, sessionId, undefined, spanKey), sessionAsked, sessionSupplied, actedOnUpTo, keyedAsks };
     }
     const samePrompt = (stored.promptId || null) === (promptId || null);
     return {
@@ -160,6 +193,7 @@ function readLedger(cwd, promptId, sessionId, ownerPromptId) {
       sessionAsked,
       sessionSupplied,
       actedOnUpTo,
+      keyedAsks,
       startedAt: typeof stored.startedAt === 'number' ? stored.startedAt : Date.now(),
     };
   } catch (_e) {
@@ -209,7 +243,7 @@ function writeLedger(cwd, ledger) {
  * asked id in `askedAt`; the adapter passes none, so it is this fire's clock — read after the
  * yield, so later than every change the asking fire saw (like emptyLedger's `startedAt`).
  */
-function advance(ledger, askedIds, sessionSpanIds, suppliedPaths, now) {
+function advance(ledger, askedIds, sessionSpanIds, suppliedPaths, now, keyed) {
   const at = typeof now === 'number' && Number.isFinite(now) ? now : Date.now();
   const asked = new Set(ledger.asked || []);
   const askedAt = times(ledger.askedAt);
@@ -232,8 +266,9 @@ function advance(ledger, askedIds, sessionSpanIds, suppliedPaths, now) {
     sessionAsked: Array.from(sessionAsked),
     sessionSupplied: Array.from(sessionSupplied),
     actedOnUpTo: typeof ledger.actedOnUpTo === 'number' ? ledger.actedOnUpTo : null,
+    keyedAsks: mergeKeys(ledger.keyedAsks, keyed),
     startedAt: ledger.startedAt,
   };
 }
 
-module.exports = { readLedger, writeLedger, advance, emptyLedger, ledgerRelFor, LEDGER_REL, LEDGER_DIR_REL, RETENTION_MS };
+module.exports = { readLedger, writeLedger, advance, emptyLedger, ledgerRelFor, LEDGER_REL, LEDGER_DIR_REL, RETENTION_MS, MAX_KEYED_ASKS };

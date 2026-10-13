@@ -38,14 +38,12 @@ target the most recent substantive work in this conversation (the latest plan, c
    loosened comes back as an escalation whose default is to restore it.
 
 2. From the agent's report (it arrives through its hand-back), show the user:
-   - its `FOR HIM:` section as written — the five plain lists (Done / Not done / Claimed without a
-     check / Tests changed / What may confuse you),
-   - the `escalations` (only important + actionable, each with *why it matters* + a recommended
-     default they can accept + the bundled context),
-   - a one-line note of what was **auto-resolved** and how many items were **suppressed**.
+   - its `FOR HIM:` section as written — You asked / Claude took it as / Done / Not done / Needs
+     your yes / Not checked / Tests changed (a list that would be empty is left out),
+   - each "Needs your yes" point as the yes/no question it is, with the reviewer's default,
+   - a one-line note of what was auto-resolved and how many taste remarks were suppressed.
 
-3. Do NOT dump the full A/B/U list unless the user asks. The value is the absorption — surface the
-   few decisions that need them, pre-chewed; absorb the rest.
+3. Show the full A/B/U list only when the user asks; the FOR HIM list is what they read.
 
 The agent is read-only: it classifies and triages. It does not fix the work or run the checks it
 names.

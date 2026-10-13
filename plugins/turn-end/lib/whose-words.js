@@ -18,6 +18,7 @@
  * Skill bodies ("Base directory for this skill"), image notes and the workflow reference split
  * spans the same way. The platform already records who spoke, so the RECORD is read first:
  *
+ *   0. isCompactSummary      -> never the owner (the platform's summary of the conversation)
  *   1. origin present        -> the owner iff origin.kind === 'human'
  *   2. else isMeta === true  -> never the owner (skill bodies, image notes, Stop hook feedback)
  *   3. else the text rule    -> the owner unless the first 200 chars (after trimming) start with a
@@ -172,8 +173,16 @@ function wakeOf({ origin, text, commandMode }) {
 }
 
 /** The decision for one delivered message, given what the record says about itself. */
-function judge({ origin, isMeta, text, commandMode, midTurn }) {
+function judge({ origin, isMeta, compactSummary, text, commandMode, midTurn }) {
   const base = { text: String(text || '').trim(), midTurn };
+  /*
+   * 0. The platform's own compaction-summary flag, before anything else (2026-10-13). A summary
+   * is the platform restating the conversation, never the owner speaking — and its opening text
+   * changes between releases: two opened with `<artifact-content-authored-by-others/>`, which no
+   * text marker knew, and were handed to the reviewer as his words (13 of 13 summaries carry the
+   * flag, measured that day). The text marker below stays as the fallback for unflagged records.
+   */
+  if (compactSummary) return { who: MACHINE, wake: null, ...base };
   const hasOrigin = Boolean(origin && typeof origin.kind === 'string');
   // 1. origin present: the platform says who sent it.
   if (hasOrigin && origin.kind === OWNER_ORIGIN) return { who: OWNER, wake: null, ...base };
@@ -214,7 +223,10 @@ function classifyRecord(rec) {
   const role = m.role || rec.role || rec.type;
   if (role !== 'user') return NOT_A_MESSAGE;
   if (hasToolResult(m.content)) return NOT_A_MESSAGE; // a tool's output, not anybody speaking
-  return judge({ origin: rec.origin, isMeta: rec.isMeta === true, text: textOfContent(m.content), commandMode: null, midTurn: false });
+  return judge({
+    origin: rec.origin, isMeta: rec.isMeta === true, compactSummary: rec.isCompactSummary === true,
+    text: textOfContent(m.content), commandMode: null, midTurn: false,
+  });
 }
 
 function isOwnerRecord(rec) {

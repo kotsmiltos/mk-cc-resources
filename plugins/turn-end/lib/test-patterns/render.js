@@ -131,6 +131,8 @@ function sentence(ch) {
 function lineFor(ch, lock, voice = VOICE_HIM, suffix = '') {
   let s = sentence(ch);
   if (ch.worktree) s += ` (in the ${ch.worktree} copy)`;
+  // A test new in this request, changed after it was first written (2026-10-13, test-integrity R7).
+  if (ch.firstWritten) s += ' (changed after it was first written in this request)';
   if (lock) {
     const who = voice === VOICE_CLAUDE ? 'his words changed — he said' : 'your words changed — you said';
     s = `A test that holds ${who} ${q(lock.words)}${lock.said ? ` (${lock.said})` : ''}: ${s.charAt(0).toLowerCase()}${s.slice(1)}`;

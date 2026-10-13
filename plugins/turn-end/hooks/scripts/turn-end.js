@@ -30,6 +30,7 @@ const actedOn = require('../../lib/acted-on');
 const runningState = require('../../lib/running-state');
 const { fireFacts, inFlightCount } = require('../../lib/fire-facts');
 const testIntegrity = require('../../lib/duties/test-integrity');
+const dutyFiles = require('../../lib/duty-files');
 
 const CONFIG_REL = path.join('.claude', 'turn-end.json');
 const PLUGIN_ROOT = path.join(__dirname, '..', '..');
@@ -203,6 +204,10 @@ async function main() {
   // only thing that stops a duty whose own output spawns the next prompt from re-arming.
   const sessionSpanIds = duties.all().filter((d) => d.span === 'session').map((d) => d.id);
 
+  // The files an asked duty's ask points at (the reviewer's brief) — written BEFORE the ask is
+  // printed, so the session never reads a path to a file that is not there yet (lib/duty-files.js).
+  keepDutyFiles(cwd, ctx, result.unsatisfied);
+
   const emittedText = result.emission
     ? (result.emission.reason ||
        (result.emission.hookSpecificOutput && result.emission.hookSpecificOutput.additionalContext) || '')
@@ -213,7 +218,7 @@ async function main() {
 
   let nextLedger = ledger;
   if (result.emission || toRecord.length || result.errored.length || result.deferred.length) {
-    nextLedger = ledgerStore.advance(ledger, toRecord, sessionSpanIds, suppliedPaths);
+    nextLedger = ledgerStore.advance(ledger, toRecord, sessionSpanIds, suppliedPaths, undefined, keyedAsksFor(ctx, result.unsatisfied));
     // Trace schema v1 (lib/trace-line.js): the fire's own line, then one line per evaluator
     // that ran — a judge's engine / ms / cost / picks are its OWN record, not a nested note.
     // `version` is the RUNNING one — from the manifest beside this script, never the ledger
@@ -273,6 +278,48 @@ function writeTestIntegrityLine(cwd, ctx, live, sessionId, promptId) {
     }));
   } catch (err) {
     process.stderr.write(`[turn-end] test-integrity trace line not written: ${err.message}\n`);
+  }
+}
+
+/*
+ * KEYED ASKS (2026-10-13, docs/logic-map.md R11). A duty asked this fire may name what it asked
+ * ABOUT — askKey(ctx) → a key or a list of keys (the relay names the reviews it asked to carry) —
+ * and the window's ledger keeps them, so it asks once per review across his messages. A duty that
+ * throws here costs only its keys, named on stderr.
+ */
+function keyedAsksFor(ctx, askedIds) {
+  const out = {};
+  for (const id of Array.isArray(askedIds) ? askedIds : []) {
+    const duty = duties.byId(id);
+    if (!duty || typeof duty.askKey !== 'function') continue;
+    try {
+      const k = duty.askKey(ctx);
+      const keys = (Array.isArray(k) ? k : [k]).filter((x) => typeof x === 'string' && x);
+      if (keys.length) out[id] = keys;
+    } catch (err) {
+      process.stderr.write(`[turn-end] ${id}: ask keys not kept: ${(err && err.message) || err}\n`);
+    }
+  }
+  return out;
+}
+
+/*
+ * DUTY FILES (2026-10-13, docs/logic-map.md R4). A duty whose ask points at a file answers
+ * files(ctx) → [{ rel, text }]; this plumbing step writes them for every duty ASKED this fire (the
+ * reviewer's brief: his words since the last review and the record, read whole by the reviewer).
+ * Only under the end-of-turn state folder (lib/duty-files.js refuses anything else). A failure is
+ * named on stderr and costs that ask its file — the reviewer then says it could not read its brief.
+ */
+function keepDutyFiles(cwd, ctx, askedIds) {
+  for (const id of Array.isArray(askedIds) ? askedIds : []) {
+    const duty = duties.byId(id);
+    if (!duty || typeof duty.files !== 'function') continue;
+    try {
+      const out = dutyFiles.writeDutyFiles(cwd, duty.files(ctx), Date.now());
+      for (const e of out.errors) process.stderr.write(`[turn-end] ${id}: file not written (${e.rel || 'no path'}): ${e.error}\n`);
+    } catch (err) {
+      process.stderr.write(`[turn-end] ${id}: files not written: ${(err && err.message) || err}\n`);
+    }
   }
 }
 
