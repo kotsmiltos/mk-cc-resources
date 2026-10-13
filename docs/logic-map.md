@@ -226,8 +226,251 @@ opened, `/next` says "type /reload-plugins first". Built after the reviewer.
   Serena's start-up line led to setup calls in 35 of 69 first turns.
 - Once (20 Sep) a note carried scope he never asked for and cost hours (fixed 09-20: kickoffs open
   with his words quoted exactly).
+- What has worked (his sessions, 13 Oct helper study): notes under 1,500 words started smoothly 64%
+  of the time, 2,400+ words 14%; opened by one typed line (31 of 34); a multi-agent workflow or
+  "waves" in the first turns 0 of 5 smooth; twin-game's 7–8 Oct notes (his words with the time, his
+  asks one line each, a line saying which words are not his, numbered next steps, his rules
+  carried) 6 of 8 smooth — "it seems to have been working well for me" (8 Oct). Re-asking a settled
+  point: "why do you pose this question? is this not what we have already agreed upon?" (8 Oct).
+- @prompt (thorough-mode) asks for DRAFT → VERIFY → COLD-READ → SAVE → SHOW plus five continuity
+  sections with verified line anchors — the heavy path. Any `.md` saved directly in
+  `.claude/prompts/` must open with its three header lines (OWNER ASKED verbatim / THIS PROMPT ADDS
+  / COST), or thorough-mode's save-check hands them back. Note names run ahead of their real date
+  (twin-game "prompt-2026-10-13-tutorial.md" says "written 2026-10-09").
 
----
+## Switching — his wants, round 2 (2026-10-13)
+
+- "help me also undersatnd how we make the session switching that i like so much better and easier?" (2026-10-13)
+- "work on the rest and we push together. what is next supposed to be?" (2026-10-13)
+
+## S0 · C0 — switching windows, top down — one job each
+
+Nothing he sees happen is a part: "the switch never goes wrong" comes out of these.
+
+1. **Controllers**
+   - The ending (plain skill `next-note`, model-invoked) — decides that the window is ending (his
+     own words: "save everything", "give me the kickoff", "let's continue in the next session") and
+     has the note written.
+   - The start (plain skill `next`, typed by him as /next) — decides which note this window opens.
+2. **Actuators**
+   - The note writer (Claude, following references/next-note-form.md) — writes the note in its
+     short shape into `.claude/prompts/`.
+   - The end line (plain bin/next.js `end`) — prints the one closing line he types from.
+   - The opener (plain bin/next.js `open`) — picks the note, marks it opened, prints its path.
+3. **The parts that answer**
+   - Note finder (lib/next/notes.js) — the newest note in `.claude/prompts/` by modified time,
+     not INDEX.md, not yet opened by a window.
+   - Opened record (lib/next/notes.js, `.claude/prompts/.opened.json`) — which notes a window has
+     opened, so /next never reopens one by surprise.
+   - Staleness reader (lib/next/stale.js) — whether THIS window runs older plugins than are
+     installed, from turn-end's own running record (`.claude/turn-end/running/<window>.json`, the
+     newest one: the ending window's own, refreshed at each of its turn ends). /clear keeps the
+     same process, so the ending window's answer is the next window's answer.
+4. **Readers** — the new window: reads the note whole, plays back in one or two lines what it will
+   do, never re-asks a settled point, goes step by step (no multi-agent workflow in its first turn
+   unless his words in the note ask for one).
+5. **Central places** — NOTES_DIR, OPENED_FILE, MAX_NOTE_WORDS (1,500), the two end lines,
+   RUNNING_DIR — each named once in lib/next/.
+
+```mermaid
+flowchart TD
+  subgraph Controllers
+    E[ending: next-note skill]
+    S[start: /next skill]
+  end
+  subgraph Actuators
+    W[note writer: the short form]
+    L[end line]
+    O[opener]
+  end
+  subgraph Parts[The parts that answer]
+    F[note finder]
+    R[opened record]
+    T[staleness reader]
+  end
+  subgraph Readers
+    N[the new window: play back, start]
+  end
+  D[(notes folder; opened record; word bound; end lines; turn-end running record)]
+  E --> W --> L
+  T --> L
+  S --> O --> N
+  F --> O
+  R --> F
+  O --> R
+  D -.-> F
+  D -.-> T
+  D -.-> W
+```
+
+**Two jobs today, and how they split**
+- The closing reply holds both the note and a one-line opener he copies → the note goes to its
+  file; the reply ends with the end line; nothing to copy.
+- @prompt is both "write a kickoff now" (his modifier) and the window-ending note → @prompt stays
+  his modifier, unchanged; ending a window in his own words uses `next-note`. (Claude's choice: a
+  scope note, not a change to @prompt — offer one line to fold them later.)
+
+**Design checks**
+- Every card's one job has no "and": checked below.
+- No card is named after a result ("the switch never breaks" is the result).
+- Every number in one place: lib/next/ constants.
+- Swap check: the finder is pure over a list of {name, mtime}; the staleness reader returns
+  "unknown" with no turn-end record, and the end line is then the plain one; /next works with no
+  opened record (all notes unopened).
+- Every want reaches a card: no copying → S2 + S3 + S5; faster to type → two short commands (S5,
+  S2); "what do I type" → S5's fixed line; old plugins after /clear → S4; notes going long / scope
+  added → S1; stale INDEX and misdated names → S2 reads modified time, never names or INDEX.
+
+## S1 · The note form — short, his words first
+
+**One job**
+Give the ending window one short shape for the next window's note.
+
+**What we need — his words**
+- "Can we make it faster even if it is for me to type?" (2026-10-11)
+- "it seems to have been working well for me" (2026-10-08, of twin-game's 7 Oct notes)
+
+**What we saw**
+- See "Switching — what we saw" above: under 1,500 words 64% smooth vs 14% at 2,400+; the twin-game
+  shape; workflows at the start 0 of 5; the thorough-mode header lines are required in the folder.
+
+**The logic, in order**
+1. The three header lines (OWNER ASKED verbatim / THIS PROMPT ADDS / COST), as thorough-mode's
+   contract says.
+2. One line: everything not inside quotes is the ending session's words, not his.
+3. His words: this window's asks verbatim with their times; his standing rules for this work
+   quoted and dated; his corrections.
+4. His asks, one line each, each "checked against his words above".
+5. Done — what was finished and the check that showed it; what the last review found that he has
+   not been told (the relay's open points), if any.
+6. Next — numbered; the first step with the check that proves it.
+7. Settled — decisions not to reopen.
+8. Read only these — at most a handful of files, each with why.
+9. How to start: read this whole; play back in one or two lines; never re-ask anything under
+   Settled; step by step, no multi-agent workflow in the first turn unless his words ask for one.
+10. Under MAX_NOTE_WORDS; the file name carries the real date and time (the shell's clock).
+
+**Retires**
+- The one-line opener he copied from the terminal; free-form notes of 2,000–9,000 words.
+
+**Plugs in at / its numbers live in**
+- Seam: plain skills/next-note/references/next-note-form.md. Numbers: MAX_NOTE_WORDS in lib/next/.
+
+**Tests written first, from his words**
+- plain tests/next.test.js: the form names the three header lines, the not-his-words line, each
+  section in order, the word bound, the step-by-step start; the skill points at the form.
+
+## S2 · Note finder — which note to open
+
+**One job**
+Return the newest note in the notes folder that no window has opened.
+
+**What we saw**
+- INDEX.md missed all 12 twin-game kickoffs since 7 Oct; names dated 1–4 days ahead of writing; 4 of
+  12 recent kickoffs never opened.
+
+**The logic, in order**
+1. Every `.md` directly in `.claude/prompts/`, except INDEX.md (any case).
+2. Newest first by modified time.
+3. The first not in the opened record is the one; none → the newest, flagged "opened before".
+
+**Retires**
+- Reading INDEX.md or names to find the latest.
+
+**Plugs in at / its numbers live in**
+- Seam: notes.pick(entries, opened) (pure) + notes.list(dir) (reads). Data: NOTES_DIR.
+
+**Tests written first, from his words**
+- In tests/next.test.js: newest by time, not by name; INDEX.md and other files skipped; an opened
+  note skipped; all opened → newest flagged; empty folder → none.
+
+## S3 · Opened record — a note is opened once
+
+**One job**
+Remember which notes a window has opened.
+
+**The logic, in order**
+1. `.claude/prompts/.opened.json` = [{ name, at }].
+2. Opening a note appends it (bounded at MAX_OPENED, newest kept).
+3. Unreadable or missing → no note counts as opened (the finder still works).
+
+**Retires**
+- Nothing.
+
+**Plugs in at / its numbers live in**
+- Seam: notes.markOpened(dir, name, now). Data: OPENED_FILE, MAX_OPENED.
+
+**Tests written first, from his words**
+- In tests/next.test.js: opening marks it; the next /next takes the next newest; a corrupt record
+  reads as empty and is rewritten.
+
+## S4 · Staleness reader — does this window run older plugins?
+
+**One job**
+Say whether this window's plugins are older than the installed ones.
+
+**What we saw**
+- 17 of 66 sessions ran an older turn-end after /clear; twin-game 10 days on 28 Sep plugins. /clear
+  keeps the process and its plugins; turn-end writes `running/<window>.json` = { running, installed,
+  stale } at each turn end where it keeps state.
+
+**The logic, in order**
+1. The newest `.claude/turn-end/running/*.json` in this project, if written within RECENT_MS (the
+   ending window's own record, refreshed at its last turn end).
+2. Its `stale` → stale; no record, an old one or an unreadable one → unknown.
+
+**Retires**
+- Nothing (statusline's hint stays; this one is said at the moment it matters).
+
+**Plugs in at / its numbers live in**
+- Seam: stale.ofProject(cwd, now). Numbers: RECENT_MS, RUNNING_DIR.
+
+**Tests written first, from his words**
+- In tests/next.test.js: a fresh stale record → stale; fresh not stale → fresh; old record or none
+  → unknown.
+
+## S5 · The two commands — what he types
+
+**One job**
+Give him the same two short things to type at every switch.
+
+**What we need — his words**
+- "Can we make it faster even if it is for me to type?" (2026-10-11); "now I need to remember even
+  more things" (2026-07-21).
+
+**What we saw**
+- 6 times he asked what to type; copying from the terminal broke 13+ times.
+
+**The logic, in order**
+1. Ending: after the note is saved, the reply ends with the line bin/next.js `end` prints: "Type
+   /clear, then /next." — or, when S4 says stale, "Type /reload-plugins, then /clear, then /next."
+2. Starting: /next runs bin/next.js `open` (S2 + S3), which prints the note's path and age; the
+   window reads it whole, says in one line which note, plays back in one or two lines, starts.
+3. No note → one plain line saying so, and how to make one.
+
+**Retires**
+- The copied one-line opener; "how do i kick it off".
+
+**Plugs in at / its numbers live in**
+- Seam: bin/next.js (two verbs). Data: END_LINE, END_LINE_STALE in lib/next/.
+
+**Tests written first, from his words**
+- In tests/next.test.js: `end` prints the plain line, or the reload line when stale; `open` prints
+  the picked note and marks it; the /next skill runs `open` and says to play back and start.
+
+## Switching — status (2026-10-13)
+
+S1–S5 built in plain 0.4.0, tests seen failing first (35 checks in plain tests/next.test.js), every
+plain suite passes. Tried live with `claude -p --plugin-dir` in throwaway projects: /next and
+/plain:next open the right note, say which in one line, play back and start; next-note saved a
+344-word note (header lines, his words verbatim) under auto mode and ended "Type /clear, then
+/next."; the loop /next → that note worked. A bare `-p` window without his settings blocks writes
+into `.claude/prompts/`; his own windows wrote 45 of 45 notes there in 30 days.
+
+## Results · What must come out on its own (never coded)
+
+- A switch is two short typed commands, with nothing copied — checked in his next real switches.
+- He never asks what to type next — measured after a week of use.
 
 # Part 3 · The reviewer: when it fires, what it gets, what reaches him (started 2026-10-11)
 

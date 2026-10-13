@@ -35,6 +35,17 @@ skills/map-the-logic/    # (0.3.0) his 7 Oct twin-game method as a how-to: wants
                          #   Why a form and not a line: in twin-game his 26 Sep "emergent, not rules"
                          #   memory line was there and the 7 Oct session still split by outcomes;
                          #   the map's layout by component is what held.
+skills/next/             # (0.4.0) /next, typed by him (disable-model-invocation): its `!` shell line runs
+                         #   bin/next.js open BEFORE the model reads the skill, so the script picks the
+                         #   note; then read it whole, one line on which, play back, start step by step
+skills/next-note/        # (0.4.0) model-invoked when he ends a window in his words: the note in the form
+                         #   of references/next-note-form.md (thorough-mode's three header lines first,
+                         #   his words verbatim, <1,500 words) into .claude/prompts/, named from the
+                         #   clock; the reply ends with the line bin/next.js end prints
+bin/next.js              # (0.4.0) `end` (the closing line; the reload variant when turn-end's newest
+                         #   running record says this window is stale) | `open` (pick + record the note)
+lib/next/                # constants (every name and number), notes (pick by mtime, never INDEX.md or
+                         #   names; .opened.json), stale (turn-end's running/<window>.json)
 bin/check-setup.js       # CLI: one JSON line per check; --apply <ids>; --home/--cwd for tests
 lib/runner.js            # loads lib/checks/*.js in file order — THE extension surface; contract
                          #   at the top; a throwing check becomes "could not check", never a pass
@@ -94,4 +105,13 @@ tests/helpers/machine.js # shared fixture homes (not a suite); HOME/USERPROFILE 
   specific proejct to other projects or machines". Check 15's quotes were each checked word for
   word against that day's twin-game session records; never reword them. Putting the how-to in
   plain (not a new plugin) is Claude's choice: nothing new to install or remember.
+- 0.4.0 (2026-10-13) adds /next, from his 11 Oct ask, verbatim: "improve how I switch sessions …
+  Can we make it faster even if it is for me to type?", and his 13 Oct "sounds good" to Claude's
+  proposal (the same closing line every time; /next finds the note; /reload-plugins first when
+  stale). Logic in the repo's docs/logic-map.md Part 4 (S0–S5). Tried live 2026-10-13 with
+  `claude -p --plugin-dir` in throwaway projects: /next and /plain:next both open the note (the
+  script's line runs before the model reads it); next-note saved its note in .claude/prompts/ under
+  auto mode (a bare `-p` window without his settings blocks writes there; his own windows wrote 45
+  of 45 notes there in 30 days). Testing `/next` from Git Bash needs MSYS_NO_PATHCONV=1, or the shell
+  turns "/next" into a folder path before Claude sees it.
 - Not in the mk-cc-all bundle: the bundle carries skills only and would drop the output style.

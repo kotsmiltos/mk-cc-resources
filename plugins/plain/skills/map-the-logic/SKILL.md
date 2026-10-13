@@ -93,9 +93,9 @@ message.
    what he will feel is one plain yes-or-no question carrying your guess.
 
 7. **When the window ends mid-work,** update each card's status in the map, then write the next
-   window's starting note: his words for this round verbatim, "logic first, by component, in the
-   map", the map's place, what is done and what is next. Give him the one line to open the next
-   window with: read that note first, whole, then do it.
+   window's starting note with the next-note skill (its form): his words for this round verbatim,
+   "logic first, by component, in the map", the map's place, what is done and what is next. The
+   reply ends with the line that skill gives him (/clear, then /next); nothing for him to copy.
 </instructions>
 
 <success_criteria>

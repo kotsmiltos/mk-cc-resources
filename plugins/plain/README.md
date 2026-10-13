@@ -65,6 +65,14 @@ twin-game was built on 7 Oct, from your words that day:
 The map has a fixed form, the same seven sections on every part, because in twin-game it was the
 map's layout that held the rules.
 
+**Switching windows (`/next`).** When you end a window in your own words ("save everything and give
+me the kickoff"), Claude writes a short note for the next window: your words first, copied exactly,
+then what is done, what is next and what is settled, under 1,500 words. It saves it in the project's
+`.claude/prompts/` and ends with the same line every time: "Type /clear, then /next." (with
+/reload-plugins first when the window runs older plugins than are installed). Then you type those
+two things. `/next` opens the newest note no window has opened yet, says in one line which, plays
+back what it is about to do, and starts. Nothing to copy from the terminal.
+
 ## Why this style
 
 Replayed on six of your real messages and judged blind: under the old setup 0 of 54 replies

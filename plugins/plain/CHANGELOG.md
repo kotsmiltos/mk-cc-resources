@@ -4,6 +4,15 @@ All notable changes to **plain** are recorded here, newest first, in the terms t
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-10-13
+
+### Added
+- **`/next`: switching windows with two short commands and nothing to copy.** Asked on 11 Oct ("improve how I switch sessions … Can we make it faster even if it is for me to type?"), then on 13 Oct "help me also undersatnd how we make the session switching that i like so much better and easier?" and "work on the rest and we push together".
+  - **Ending:** you say it in your own words, as now ("save everything and give me the kickoff"). Claude writes a short note for the next window: your words first, copied exactly, your asks one line each, what is done, what is next, what is settled, under 1,500 words. It saves it in the project's `.claude/prompts/` under the real date and time, and its reply ends with "Type /clear, then /next." When the window runs older plugins than are installed (which /clear does not fix), the line starts with /reload-plugins.
+  - **Starting:** you type `/clear`, then `/next`. It opens the newest note no window has opened yet, by the time the note was written, never by its name or the index (both had gone wrong). It tells you in one line which note it opened, plays back in a line or two what it is about to do, and starts. It does not re-ask what the note marks as settled, and it does not open with a multi-agent workflow unless your words ask for one.
+  - Measured before building it: copying the opener from the terminal broke at least 13 times; 6 times you had to ask what to type; notes under 1,500 words started smoothly two times in three, very long ones one in seven.
+- The logic-first how-to's window-end step now writes its note the same way.
+
 ## [0.3.0] - 2026-10-08
 
 ### Added
