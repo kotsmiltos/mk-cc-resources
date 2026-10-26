@@ -16,88 +16,71 @@ and have my vision made and progress captured." Public repo; built first for his
 - "The engine works through the inbox without me — that is totally false. This can never happen." (07-21) For test runs he sets up: "the sessions don't come back, you don't interfere, we just let them ahve a go" (09-20).
 - "this cannot be poitning me to files. it needs to be giving me eveyrhting i need in a digestible manner within this environment" (09-08)
 - "not just numbers but in general not speaking and doing things in my voice" (07-27)
+- "ask me for things you are assuming dude this needs to be an always thing, you need to be asking for these so taht we can have clear communication, not take it and run." (10-14)
+- His three standing rules live in his personal instructions, each in his words: tests before code (09-10, 10-01), logic before code (10-07), everything is your job (10-25).
 - Nothing personal in shipped files (his global rule; `repo-guard` checks it).
 
-## Where we are (2026-10-08)
+## Where we are (2026-10-26)
 
-- **6 Oct, his words:** "I don't know if it's working. And I, I don't really understand how they
-  work." Then: "I've lost track of what's built and how it works. And I, I feel kind of helpless."
-  Claude first answered with mechanics and numbers, which was the wrong reading. The second answer
-  told the story instead: every plugin sits under one part of his 17 Sep sentence (chat freely /
-  vision made / progress captured), with the problem that caused each one. Claude's offer, not yet
-  taken: go through turn-end step by step next.
-- **8 Oct, his ask:** take the way twin-game was built on 7 Oct ("it seems to have been working
-  well for me") and carry it to his other projects and machines, "like the check my setup thing".
-  How twin-game used it (Claude's reading of that day's records): each window ended by writing the
-  next one's starting note with his words in it, and he opened each new window with one line; his
-  corrections were saved word for word; the ride's logic map had the same sections on every part.
-  He had to step in five times that day before every rule was written down. A 26 Sep note ("model
-  the cause, never the outcome") was already there and did not stop the session from splitting the
-  logic by results; the map's layout by parts did.
-- **8 Oct, built, pushed (his "sounds good") and installed on this machine: plain 0.3.0.** His
-  logic-first words are now in his personal instructions here, right after tests-first (backed up
-  first); "check my setup" reads that line as fine. It takes effect in a newly opened window.
-  - The how-to "map the logic": wants in his words → the logic by component, written for Claude
-    before any test or code → tests first → build. He is never asked to review the map, and each
-    window ends with the next one's starting note.
-  - "Check my setup" gets a fifteenth line, which puts his five 7 Oct messages, word for word, into
-    his personal instructions after tests-first.
-  - Checks: all 10 plain suites pass. Across the repo, 113 of 114 suites pass (4,038 checks); the
-    one red, essense-flow, timed out on a file lock and passed alone. Registry check and repo-guard
-    are clean.
-- **8 Oct, his question:** do the reviewer and the other checkers carry his rules? Checked: the
-  reviewer judges against his words in the current request and the plan; tests-first reaches it
-  only as one yes/no fact; nothing checks logic-first. Found while checking: twin-game has run
-  none of the 2 Oct release. Every window there since 2 Oct began with /clear in a Claude opened
-  before that install, so all 69 end-of-turn checks ran the old version. On 7 Oct the reviewer ran
-  0 times there: it was put off 47 times while helpers were still working. His personal
-  instructions do reload on /clear; plugins do not.
-- **8 Oct, built (his "ok, let's do that."), pushed (his "yes") and installed on this machine:
-  turn-end 0.16.0 and verifiability-lens 0.9.0.** Takes effect in newly opened windows. The reviewer's brief now names his standing rules (every "(his
-  words)" section of his personal instructions) with the facts the record has, including a new one:
-  was a logic map written before the first code change. The reviewer judges each one kept, broken
-  or cannot tell, and a broken rule counts as not done. Nothing new blocks. The logic was written
-  first, in docs/logic-map.md. Checks: turn-end's and the reviewer's suites all pass; across the
-  repo 115 of 116 suites pass (4,071 checks). The one red, essense-flow, timed out on a file lock in
-  both full runs today and passed alone both times. Registry check and repo-guard are clean.
-- **8 Oct, his question "have the changes about the results not appearing as my words worked?"**
-  (Claude's reading: helper reports reaching Claude as if he had typed them). Measured over every
-  project on this machine: before the 2 Oct fix, 132 of 132 helper reports got hook text; since
-  then, 113 of 117 still do. His own rules hook went from 132 to 0, so that part worked. What is
-  left: the kb session summary (Claude's 2 Oct choice to keep it; it is labelled as a session
-  summary), plus old patterns and thorough-mode text in windows opened before the fix and continued
-  with /clear (twin-game 40 of 40). His website project ran the 2 Oct versions and only the summary
-  rode there (55 of 59). He asked "why would you do that?" about taking the summary off; Claude's
-  only reason was tidiness, so it stays (his "yes" to pushing just the reviewer change).
-- **Still true:** everything else is pushed. Setup changes take effect in a newly opened window or after
-  `/reload-plugins`, not after `/clear`.
-- **Earlier (30 Sep – 2 Oct, Claude's summary):** the thorough review found that twin-game round 1
-  flipped the wheelie/stoppie tests to pass, and that his hooks read helper reports as if he had
-  typed them. The 2 Oct release fixed the hook side, and his tests-first words reached his personal
-  instructions.
+- **11 Oct, mods:** studied and dropped. His words: "it sounds like we need to drop the mods for now
+  and see what improvements we can do to the reviewer."
+- **11–13 Oct, the reviewer.** His words: "I'm losing track and I don't know if what I said is being
+  followed or what if Claude understood is being followed." Measured: in 20 of 35 reviewed requests
+  he typed again before the review came back, and only about a quarter of what it found reached his
+  last message. He chose to keep the review outside the turn ("i like the ability to add things or
+  the option not to wait for it"), then "sounds good let's do it" to Claude's six fixes. Built
+  (turn-end 0.17.0, verifiability-lens 0.10.0):
+  - Claude says when the review starts: "its findings follow in about 8 minutes";
+  - the reviewer reads all his words since the last review, whole, from a file;
+  - its findings are carried to him in whatever request he is on, once per review;
+  - its instructions follow Anthropic's current prompting guidance;
+  - its list for him: You asked / Claude took it as / Done / Not done / Needs your yes /
+    Not checked / Tests changed.
+  Committed, not pushed. Logic: docs/logic-map.md Part 3.
+- **13 Oct, switching windows.** Claude built `/next` from a misreading. His correction: "tbh i care
+  more about how i'll close the session. that is where things needs to be kept, cleaned and prepared.
+  the new kickoff is somethign that the previous session should give me to copy". `/next` sits in
+  plain 0.4.0, committed, not pushed; it comes out if he says yes to question 10.
+- **14 Oct:** his "ask me for things you are assuming" (above). Claude put 15 questions to him
+  (closing a window, and choices in the reviewer work); they are waiting for his answers, word for
+  word in the next window's note.
+- **25–26 Oct, his third standing rule, "Everything is your job".** His words (25 Oct): "One more
+  thing I want to add like a rule as we have the tests before code. … Is the rule of not being lazy",
+  and its limits: "this doesn't mean go ahead and implement things I haven't asked or you're not sure
+  how … Things that are meant to be done in the future, this doesn't mean you go ahead and do them."
+  He approved Claude's reading ("do it"). It is in his personal instructions on this machine (backed
+  up first); "check my setup" carries it to other machines (its 16th item); the reviewer judges it.
+  Under it, three things that should have been working were fixed: essense-flow's temporary names
+  could repeat, its lock waiters gave up together (0.27.2), and turn-end's notes stated old limits.
+- **Checks at the last commit:** all 125 test suites pass (4,206 checks), the registry check is
+  consistent, repo-guard is clean. 3 commits on main are not pushed.
+- **Still true:** idle compaction is switched off in his personal settings (12 Oct). Setup changes take
+  effect in a newly opened window or after `/reload-plugins`, not after `/clear`.
 
 ## Next (whose each is)
 
-0. **See the reviewer judge his rules** (Claude, in the first review in a newly opened window).
-   Check: its report gives each of his rules kept / broken / cannot tell.
-1. **twin-game: one new window, or /reload-plugins there** (his; one command). Check: that
-   project's end-of-turn record shows the installed version, not an older one.
-2. **See logic-first live** (Claude, in his next feature ask in any project, in a newly opened
-   window). Check: his wants shown back in plain words, then a logic map by component, before any
-   test or code; he is never asked to review the map.
-3. **twin-game push** (his, one command, given to him in the chat on 1 Oct). Checked 8 Oct: his
-   folder still knows no pushed copy of its branch. Check:
+0. **Answer the 15 questions, then build and push together** (his answers; Claude builds; his yes to
+   push). His words: "let's prepare to go to the next session where you can ask me the questions, I
+   can answer, and we can deploy this." The note is
+   `.claude/prompts/prompt-2026-10-26-1344-questions-then-deploy.md`. Check:
+   `git rev-list --count origin/main..main` is 0, and each window gets `/reload-plugins`.
+1. **See the new reviewer flow live** (Claude, in his next real work in another project after the
+   install). Check: the one line when the review starts, its findings told to him even mid-request,
+   and its seven-line list.
+2. **twin-game: one new window, or /reload-plugins there** (his; one command). Check: that project's
+   end-of-turn record shows the installed version, not an older one.
+3. **twin-game push** (his, one command, given to him on 1 Oct). Check:
    `git rev-list --count origin/spinoff-toy..spinoff-toy` is 0.
-4. **Rotate the three keys pasted on 28 Sep** (his; only he can). Check: the old keys are revoked
-   at each provider.
-5. **Run "check my setup" on each of his other machines** (his: "i wanna add it to my other
-   machines at least"). Check: every line fine, or the ones left are the ones he chose to keep.
-6. **twin-game's locked tests** (Claude, with one question to him): not rechecked 8 Oct. The
-   7 Oct rebuild redid wheelies and stoppies by component. Check: the locked list quotes only words
-   he typed, with dates.
+4. **Rotate the three keys pasted on 28 Sep** (his; only he can). Check: the old keys are revoked at
+   each provider.
+5. **Run "check my setup" on each of his other machines** (his: "i wanna add it to my other machines at
+   least"). Check: every line fine, or the ones left are the ones he chose to keep.
+6. **twin-game's locked tests** (Claude, with one question to him). Check: the locked list quotes only
+   words he typed, with dates.
 7. **Whobe's payment code still says VAT-exempt** (Claude, in the Whobe project, before any real
    charge). His certificate settled 24% VAT on 29 Sep.
 
 ## Open decisions
 
+- Claude's 15 questions (closing a window; `/next` in or out; five reviewer choices) — in the note.
 - Claude's remaining proposed removal: the Serena "too many reads" guard. Needs his yes.

@@ -458,6 +458,15 @@ Give him the same two short things to type at every switch.
 - In tests/next.test.js: `end` prints the plain line, or the reload line when stale; `open` prints
   the picked note and marks it; the /next skill runs `open` and says to play back and start.
 
+## Next window (written 2026-10-26)
+
+His words: "tbh i care more about how i'll close the session. that is where things needs to be
+kept, cleaned and prepared. the new kickoff is somethign that the previous session should give me to
+copy" (2026-10-13) — so S2/S3/S5's `/next` is likely to come out (his answer to question 10), and
+the closing (kept / cleaned / prepared) is the part to map next, from his answers to questions 1–9
+in `.claude/prompts/prompt-2026-10-26-1344-questions-then-deploy.md`. Logic first, by component, in
+this map; tests first; nothing built before his answers (his 10-14 rule).
+
 ## Switching — status (2026-10-13)
 
 S1–S5 built in plain 0.4.0, tests seen failing first (35 checks in plain tests/next.test.js), every
