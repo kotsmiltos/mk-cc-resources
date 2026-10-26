@@ -44,8 +44,8 @@ const applyOne = (m, id) => T.cli(h, m, ['--apply', id]).lines.find((l) => l.id 
   const expected = ['style-plugin', 'marketplace-current', 'caveman-off', 'commit-trailer-off', 'no-generalize-first-hook',
     'verification-rules-hook', 'global-claude-md', 'rejected-memory-frame',
     'tests-before-code', 'patterns-reuse-gate-off', 'reviewer-on', 'reviewer-here', 'helper-reports-unmarked', 'windows-terminal',
-    'logic-before-code'];
-  check('fifteen checks load in file order, logic-before-code (8 Oct) last', JSON.stringify(ids) === JSON.stringify(expected), ids.join(','));
+    'logic-before-code', 'everything-is-your-job'];
+  check('sixteen checks load in file order, everything-is-your-job (26 Oct) last', JSON.stringify(ids) === JSON.stringify(expected), ids.join(','));
   const good = T.makeMachine(h, 'all-good');
   const r = T.cli(h, good);
   const notFine = r.lines.filter((l) => l.ok !== true);

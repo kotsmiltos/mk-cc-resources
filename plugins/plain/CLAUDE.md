@@ -52,7 +52,7 @@ lib/runner.js            # loads lib/checks/*.js in file order — THE extension
 lib/his-words-section.js # (0.3.0) one of his rules in his words in his personal CLAUDE.md, built
                          #   from a spec (heading, sentence, quotes, plain labels): 09 tests-first
                          #   and 15 logic-first are its two users; a third rule = a third spec file
-lib/checks/NN-*.js       # one check each (15); a fix is offered only when the fixed state passes the
+lib/checks/NN-*.js       # one check each (16; 16 = everything-is-your-job, his 25 Oct rule); a fix is offered only when the fixed state passes the
                          #   same check (06 runs the edited hook from a temp copy; 07, 09 and 15 re-run
                          #   their predicate on the edited text; 11/12 only when every problem found
                          #   is fixable) — otherwise exact manual steps. 13 and 14 never fix.

@@ -26,8 +26,9 @@
  * rewritten by line-ending conversion), the restricted one 0.09 s.
  *
  * ONE DEADLINE (the review of 2026-10-02): each git call had its own 10 s limit and nothing bounded
- * the sum — about 2 + 4 calls per worktree (26 with the owner's six) could pass the hook's 90 s
- * timeout, which loses EVERY duty's output for that fire. A budget now spans every call of the read
+ * the sum — about 2 + 4 calls per worktree (26 with the owner's six, up to 260 s) beside the recall
+ * judge's 300 s could pass the hook's 420 s timeout (hooks/hooks.json), which loses EVERY duty's
+ * output for that fire. (Corrected 2026-10-26: this said a 90 s hook timeout.) A budget now spans every call of the read
  * (readChangeSet hands it on to readBaseFiles); past it, reading stops, what was read is kept, and
  * `error` says "deadline".
  *
@@ -46,8 +47,9 @@ const { spawnSync } = require('child_process');
 
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 const GIT_TIMEOUT_MS = 10000;
-// The whole read's budget (Claude's number): well under the hook's 90 s timeout, which must also
-// cover the judge (60 s) on a fire where context-recall runs; measured reads take 0.27–0.93 s.
+// The whole read's budget (Claude's number): well inside the hook's 420 s timeout, which must also
+// cover the recall judge (up to 300 s, lib/judges/claude-p.js) on a fire where context-recall runs;
+// measured reads take 0.27–0.93 s. (Corrected 2026-10-26: this said 90 s and 60 s.)
 const DEFAULT_DEADLINE_MS = 15000;
 const DEADLINE_ERROR = 'deadline';
 const MAX_BUFFER_BYTES = 64 * 1024 * 1024;

@@ -44,7 +44,10 @@ runs on and tells you, here, what is fine and what is not:
 13. how many recent helper reports got text from your hooks (a count; nothing to fix here);
 14. on Windows, Claude Code's window opens in Windows Terminal;
 15. your personal CLAUDE.md carries your logic-before-code rule in your words (your 7 Oct
-    twin-game messages), pointing at the how-to below.
+    twin-game messages), pointing at the how-to below;
+16. your personal CLAUDE.md carries your everything-is-your-job rule in your words (your 25 Oct
+    messages): what should be working and is found broken gets fixed at its cause, within what
+    you asked.
 
 The helper-report and terminal lines never change anything. It changes nothing until you say yes, backs up every file before changing it (under
 `~/.claude/backups/plain-check-setup/`), and for what it cannot change gives you the exact step.

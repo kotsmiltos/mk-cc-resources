@@ -1,6 +1,6 @@
 ---
 name: check-setup
-description: Check whether this machine has the owner's plain setup (the plain reply style on, plugins up to date, caveman/patterns/reuse-gate off, no commit trailer, no generalize-first hook, the verification hook quiet on ++, helper reports and other sessions, personal CLAUDE.md clean and carrying his tests-before-code and logic-before-code rules, the second-opinion reviewer on for him and in this project, helper reports reaching Claude without hook text, Windows Terminal), fix what it can after one yes, and give the exact steps for the rest. Use only when he asks — "check my setup", "is my setup right", "set this machine up".
+description: Check whether this machine has the owner's plain setup (the plain reply style on, plugins up to date, caveman/patterns/reuse-gate off, no commit trailer, no generalize-first hook, the verification hook quiet on ++, helper reports and other sessions, personal CLAUDE.md clean and carrying his tests-before-code, logic-before-code and everything-is-your-job rules, the second-opinion reviewer on for him and in this project, helper reports reaching Claude without hook text, Windows Terminal), fix what it can after one yes, and give the exact steps for the rest. Use only when he asks — "check my setup", "is my setup right", "set this machine up".
 ---
 
 > Read this before doing anything:
@@ -44,6 +44,10 @@ every machine the same setup.
      by component, one job per part, swappable, the map for Claude and not for him to review)
      go into the same personal instructions, right after tests-first, pointing at the
      map-the-logic how-to that comes with this plugin.
+   - **everything is your job** — his two 25 Oct messages (what should work and is found broken
+     gets fixed at its cause; nothing beyond what he asked, nothing for later, no money unasked)
+     go into the same personal instructions, right after logic-first, with Claude's reading as
+     working instructions.
    - **patterns and reuse-gate** — the two hooks he said to turn off on 1 Oct stay off.
    - **the second-opinion reviewer, for him** — a second Claude checks work that changed files.
      Say how often exactly as `found` says it: it is read from the turn-end he has installed

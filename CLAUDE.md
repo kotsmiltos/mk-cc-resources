@@ -24,6 +24,9 @@ under that plugin's directory. This root file is orientation + the rules that ap
 
 plugins/
   essense-flow/             # Multi-phase AI development pipeline (headline plugin).
+                            #   0.27.2: temp-file names are a per-process counter (never repeat in
+                            #   65,536 writes); lock waiters re-check after random short waits inside
+                            #   the same ~1.5 s budget (no longer wake and fail together).
                             #   0.27.1: context-inject carries the canonical machine-text guard.
                             #   bin/ = essense-flow-tools.cjs, the single gateway for state ops;
                             #   lib/ = 19 Node modules; agents/ = 12 sub-agent defs (librarian

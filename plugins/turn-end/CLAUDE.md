@@ -206,11 +206,12 @@ hooks/                  # the one Stop registration + (0.8.0) the exec-result RE
                         #   trace) anchors to resolveProjectRoot — nearest ancestor with
                         #   .git, never HOME or above; raw cwd if none. payload.cwd follows
                         #   the shell's cd (measured: stray subdir ledgers + a session-span
-                        #   duty re-asking from the split bucket). timeout: 90 (0.3.1) — the hook budget
-                        #   MUST exceed the judge's own 60s budget, or the platform kills the
-                        #   whole runner mid-fire and every duty's output is lost, not just
-                        #   the verdict (measured: 30s killed 39/52 in-window fires; one real
-                        #   fire with the judge measures ~40-46s)
+                        #   duty re-asking from the split bucket). timeout: 420 (hooks.json; was
+                        #   90 in 0.3.1) — the hook budget must exceed the judge's own 300 s
+                        #   budget (lib/judges/claude-p.js, 60 → 300 on 2026-09-14), or the
+                        #   platform kills the whole runner mid-fire and every duty's output is
+                        #   lost, not just the verdict (measured: 30s killed 39/52 in-window
+                        #   fires; judge runs median 24 s over 127 runs to 2026-10-11)
 tests/turn-end.test.js  # 246 checks (one suite of many — every tests/*.test.js is a suite), own temp fixtures, ~1 s, no real judge spawn. Three replay measured failures
                         #   (ten work turns do not oscillate; lens asked once per request;
                         #   done/ + .gitkeep are not inbox items); self-check's ladder is

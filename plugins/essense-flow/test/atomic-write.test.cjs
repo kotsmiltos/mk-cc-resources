@@ -91,10 +91,9 @@ record('AC-2 tmpName conforms to /\\.tmp-<pid>-<ms>-<4hex>$/ over 1000 invocatio
 });
 
 // AC-3: 100 invocations in a tight loop (same PID, same-or-adjacent ms window)
-// yield 100 distinct names. Bound by the 16-bit nonce — birthday collision
-// probability ~0.076 per 100-draw window from 65536 space; nondeterministic
-// failure is theoretically possible but vanishingly rare. If it ever fires
-// we want to know — re-running confirms whether real bug or rare collision.
+// yield 100 distinct names. Until 2026-10-26 the nonce was random and this
+// failed by chance about 1 run in 13 (birthday bound ~0.076); the nonce is now
+// a per-process counter, so this holds every run (AC-3b checks a full cycle).
 record('AC-3 100 tight-loop invocations yield 100 distinct names', () => {
   const sample = '/x/y/concurrent.txt';
   const set = new Set();
@@ -106,6 +105,21 @@ record('AC-3 100 tight-loop invocations yield 100 distinct names', () => {
     100,
     `expected 100 distinct tmp names, got ${set.size} (collision detected)`,
   );
+});
+
+// AC-3b (2026-10-26): uniqueness is GUARANTEED within one process, not likely. AC-3 failed by
+// chance about 1 run in 13 (the random 16-bit nonce's birthday bound, ~0.076 per 100 draws) — and
+// that same chance is two atomic writes in one process and one millisecond sharing a temp file.
+// The owner's rule that day: "things that should be working and you find broken, you fix" — at the
+// cause. A full cycle of the 4-hex space in one process must give every name once.
+record('AC-3b a full 65536-name cycle in one process repeats no name', () => {
+  const sample = '/x/y/cycle.txt';
+  const NONCE_SPACE = 0x10000;
+  const seen = new Set();
+  for (let i = 0; i < NONCE_SPACE; i += 1) {
+    seen.add(aw.tmpName(sample).split('-').pop());
+  }
+  assert.strictEqual(seen.size, NONCE_SPACE, `expected ${NONCE_SPACE} distinct nonces, got ${seen.size}`);
 });
 
 // AC-4: atomicWriteFile writes content to target + leaves no .tmp-* artifact.

@@ -68,6 +68,24 @@ const SPEC_LOGIC_FIRST_SECTION = [
   "- Claude's reading: before building or changing a feature or a behaviour he asked for, follow the map-the-logic skill (/plain:map-the-logic): his wants in his words, then the logic written by component for Claude (never handed to him to review), then tests, then code.",
 ].join('\n');
 
+// The everything-is-your-job section exactly as agreed 2026-10-26 ("do it"): his two 25 Oct
+// messages, each copied word for word from the session record (the first from "One more thing";
+// the gap where dictation lost his words marked "…"; the second without its "Yeah, but for
+// three," which answered Claude's numbered question), then Claude's reading as working
+// instructions, marked as Claude's. His words that day: "These need to be what the instructions
+// are. These are good to have instructions. Generic, that work, and help improve the product."
+const SPEC_JOB_SECTION = [
+  '### Everything is your job (his words)',
+  '- 2026-10-25: "One more thing I want to add like a rule as we have the tests before code. That this seems to be working at the moment. So one more rule like that. Is the rule of not being lazy. If you see something broken . It\'s not somebody else\'s job to solve it. You need to be solving things at their core when you\'re finding them. You notice something is not working somewhere while you\'re testing, you … Everything is your job. Everything you can do, everything you\'re willing to do. And you will be there to do it. You will never say this is  somebody else\'s job. "This is not my job is nothing", is something that you will not say. And same goes for being bored and leaving things for the next time. Things that can be solved now, we solve. We do and we fix them at their core. We don\'t just patch over them."',
+  '- 2026-10-25: "the idea is that it doesn\'t go overboard and fix more than what I have asked. Or do more than we have asked. But things that we have talked about and should be working that you find not working, and you know what the desired outcome is, you fix. Or things that change, or break because of something that you need to do, you don\'t leave them broken, you fix it. You\'re don\'t be lazy. But once again, this doesn\'t mean go ahead and implement things I haven\'t asked or you\'re not sure how, like you\'re never meant to spend money I haven\'t told you to, you\'re never meant to go above board. Things that we have already discussed and you\'re working on or side to those, or yeah, I\'m not quite sure how to best say it, but the idea is that things that should be working and you find broken, you fix. Things that are meant to be done in the future, this doesn\'t mean you go ahead and do them."',
+  "- Claude's reading, as working instructions:",
+  '  - Own the outcome of the work you are on. When something that was agreed and should be working turns out broken while you work, or breaks because of your change, fix it before you call the work done, and say what you fixed. "Not my job", "out of scope", "a separate issue" and "for next time" are not reasons to leave it.',
+  '  - Fix the cause, not the symptom: find why it broke, change that, and check that it works. Never cover it over just to make a check pass.',
+  '  - Fix it only when you know what working looks like. When you are not sure how something should behave, ask, with your best guess.',
+  '  - Stay inside what was asked. This rule covers agreed things that are broken, not new work: no features he has not asked for, nothing meant for later, no money or time he has not agreed to. For those, ask him in one line.',
+  '  - When a fix needs his decision (it costs money, cannot be undone, or reaches outside this machine), ask instead of skipping it, and carry on with the rest.',
+].join('\n');
+
 /** A REAL helper hand-back (Claude Code 2.1.283, 2026-09-29; report body and ids replaced). */
 const HANDBACK = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'handback-fixture.json'), 'utf8'));
 
@@ -283,7 +301,7 @@ function baselineForNewChecks({ home, project, mk = MK }) {
   writeJson(path.join(claude, 'verifiability-lens.json'), { enabled: true });
   const md = path.join(claude, 'CLAUDE.md');
   const before = fs.existsSync(md) ? fs.readFileSync(md, 'utf8') : '';
-  write(md, `${before.replace(/\n*$/, '\n')}\n${SPEC_TESTS_FIRST_SECTION}\n\n${SPEC_LOGIC_FIRST_SECTION}\n`);
+  write(md, `${before.replace(/\n*$/, '\n')}\n${SPEC_TESTS_FIRST_SECTION}\n\n${SPEC_LOGIC_FIRST_SECTION}\n\n${SPEC_JOB_SECTION}\n`);
   writeTranscript(home, project, cleanTranscript(Date.now()));
 }
 
@@ -340,7 +358,7 @@ function cli(h, machine, extra = [], vars = {}) {
 const byId = (lines) => Object.fromEntries(lines.filter((l) => l.id).map((l) => [l.id, l]));
 
 module.exports = {
-  PLUGIN, CLI, FIXTURES, MK, MARKERS_NAME, SPEC_MARKER_LIST, SPEC_TESTS_FIRST_SECTION, SPEC_LOGIC_FIRST_SECTION, HANDBACK, REAL_HOOK_0924, GOOD_HOOK,
+  PLUGIN, CLI, FIXTURES, MK, MARKERS_NAME, SPEC_MARKER_LIST, SPEC_TESTS_FIRST_SECTION, SPEC_LOGIC_FIRST_SECTION, SPEC_JOB_SECTION, HANDBACK, REAL_HOOK_0924, GOOD_HOOK,
   OLD_DAYS, HOUR_MS, RULES_TEXT,
   hookWithSpecMarkers, projectSlug, makeHarness, write, writeJson, readJson, patchJson,
   hookSuccess, handbackRecord, queuedHandback, ownerRecord, assistantRecord, sampleTranscript, cleanTranscript, toJsonl, writeTranscript,

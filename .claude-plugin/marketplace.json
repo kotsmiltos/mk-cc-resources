@@ -13,7 +13,7 @@
       "source": "./plugins/essense-flow",
       "displayName": "Essense Flow",
       "description": "Multi-phase development pipeline: elicit, research, triage, architect, build, review, verify. Closed task specs, evidence-bound review, and every agent self-report re-checked against disk.",
-      "version": "0.27.1",
+      "version": "0.27.2",
       "author": {
         "name": "kotsmiltos"
       },

@@ -75,7 +75,7 @@ user terms). **B** marks what the `mk-cc-all` bundle carries; everything else in
 
 | Plugin | | Version | What it is for |
 |---|---|---|---|
-| [essense-flow](plugins/essense-flow/README.md) | B | 0.27.1 | A multi-phase pipeline from pitch to shipped code: elicit → research → triage → architect → build → review → verify, with every agent claim re-checked against disk |
+| [essense-flow](plugins/essense-flow/README.md) | B | 0.27.2 | A multi-phase pipeline from pitch to shipped code: elicit → research → triage → architect → build → review → verify, with every agent claim re-checked against disk |
 | [essense-autopilot](plugins/essense-autopilot/README.md) | | 0.5.0 | Advances that pipeline between phases without you typing, and halts loudly at the human gates |
 
 ### Keep the work honest

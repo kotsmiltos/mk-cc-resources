@@ -4,6 +4,13 @@ All notable changes to **essense-flow** are recorded here, newest first, in the 
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.27.2] - 2026-10-26
+
+### Fixed
+- **Two writes in one program can no longer share a temporary file.** Temporary file names ended in a random four-character tag, so two writes in the same program and the same millisecond drew the same name about 1 time in 13 per hundred writes (the test for it failed that often). The tag is now a counter that starts at a random value, so a program's names never repeat within 65,536 writes; the name's shape is unchanged.
+- **Writers waiting on a busy lock no longer give up together.** Every waiter waited the same fixed steps (50, 100, 200, 400, 800 ms), so waiters that collided woke together and only one got in each round; with 16 writers at once some gave up while the lock was free most of the time (the 16-writer test failed 1 run in 3). Each waiter now re-checks after its own short random wait, inside the same ~1.5 s limit, so a released lock is taken within milliseconds. 32 waiters in one program now all get it; before, 27 of 32 gave up.
+- Both found while checking the repo, under the owner's 25 Oct rule: "things that should be working and you find broken, you fix."
+
 ## [0.27.1] - 2026-10-02
 
 ### Fixed
