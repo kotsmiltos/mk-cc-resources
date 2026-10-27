@@ -165,6 +165,48 @@ check('through the runner: the relay asks with the reviewer duty silent (the rev
   assert.deepStrictEqual(r.unsatisfied, ['request-closure']);
 });
 
+// ---------------------------------------------------------------- a review from before /clear
+/*
+ * His words: "4 if i go on ahead the result feed into the new session" (2026-10-27). Measured that
+ * day: a helper still running at /clear keeps running and its report lands in the new window, which
+ * holds no launch for it (docs/logic-map.md K3, R1 step 4, R10 step 7).
+ */
+function newWindow({ final, report = REPORT, name } = {}) {
+  const s = sequence();
+  s.owner(0, 'p1', 'Read .claude/prompts/prompt-2026-10-27-0100-camera.md first, whole, then do it.');
+  s.tool(5, 'tu-read', 'Read', { file_path: '/work/project/.claude/prompts/prompt-2026-10-27-0100-camera.md' });
+  s.result(6, 'p1', 'tu-read', 'the note');
+  s.carriedOver(200, 'a-old-lens', report, name === undefined ? {} : { name });
+  s.say(210, final);
+  return s;
+}
+
+check('a review launched before /clear, delivered in the new window, not carried: asked there', () => {
+  const ctx = ctxOf(newWindow({ final: 'I read the note; starting on the first step.' }), { promptId: 'p1' });
+  assert.strictEqual(relay.applies(ctx), true);
+  const ask = relay.ask(ctx);
+  assert.ok(ask.includes(NOT_DONE) && ask.includes(YES_Q), ask);
+  assert.deepStrictEqual(relay.askKey(ctx), ['a-old-lens']);
+});
+
+check('a review from before /clear that the new window\'s message carries: silent', () => {
+  const final = 'The review from the last window is back. Still open: the camera does not turn back when you let go. ' +
+    'Your question: should the camera snap back at once, or ease back over half a second (my default)?';
+  assert.strictEqual(relay.satisfied(ctxOf(newWindow({ final }), { promptId: 'p1' })), true);
+});
+
+check('a helper of another kind from before /clear: not a review, nothing to carry', () => {
+  const ctx = ctxOf(newWindow({ final: 'Starting.', name: 'steward:steward' }), { promptId: 'p1' });
+  assert.strictEqual(relay.applies(ctx), false);
+});
+
+check('a hand-back from before /clear that names no agent: a review when its report carries the FOR HIM list', () => {
+  const asReview = ctxOf(newWindow({ final: 'Starting.', name: null }), { promptId: 'p1' });
+  assert.strictEqual(relay.applies(asReview), true);
+  const plain = ctxOf(newWindow({ final: 'Starting.', name: null, report: 'Found three files that read the config.' }), { promptId: 'p1' });
+  assert.strictEqual(relay.applies(plain), false);
+});
+
 // ---------------------------------------------------------------- a review that never finished
 check('a review stopped before it reported, in this request: one plain line that the work is unchecked', () => {
   const s = sequence();

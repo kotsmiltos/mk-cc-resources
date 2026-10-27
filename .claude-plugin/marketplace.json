@@ -357,7 +357,7 @@
       "name": "plain",
       "source": "./plugins/plain",
       "displayName": "Plain",
-      "description": "Short answers in plain words; how your words were read before costly work. A setup check, logic-first building, and /next to switch windows with nothing to copy.",
+      "description": "Short answers in plain words; how your words were read before costly work. A setup check, logic-first building, and closing a window with one line to copy.",
       "version": "0.4.0",
       "author": {
         "name": "kotsmiltos"

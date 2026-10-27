@@ -154,6 +154,48 @@ check('a report folded into his next request (absorbed mid-turn) is still the he
   assert.ok(!t.window.ownerMessages.some((m) => m.text.includes('Another Claude session')), 'not his words');
 });
 
+/*
+ * MEASURED 2026-10-27 (docs/logic-map.md K3, R1 step 4): a helper still running when he types /clear
+ * keeps running, and its report is delivered into the NEW window — a queued_command attachment whose
+ * origin names the helper's agent type (`name`), then the task notification. The new window holds no
+ * launch for it. His words: "4 if i go on ahead the result feed into the new session" (2026-10-27).
+ */
+/** The new window after /clear: his pasted line, Claude working, the old window's review lands. */
+function afterClear(report = REPORT, opts) {
+  const s = sequence();
+  s.owner(0, 'p1', 'Read .claude/prompts/prompt-2026-10-27-0100-camera.md first, whole, then do it.');
+  s.tool(5, 'tu-read', 'Read', { file_path: '/work/project/.claude/prompts/prompt-2026-10-27-0100-camera.md' });
+  s.result(6, 'p1', 'tu-read', 'the note');
+  s.carriedOver(30, 'a-old-lens', report, opts);
+  s.say(60, 'Reading the note now.');
+  return s.records;
+}
+
+check('a review launched before /clear and delivered here is in the window record, launched before, named by its own hand-back', () => {
+  const t = extract(afterClear());
+  const hs = t.window.helpers.filter((x) => x.agentId === 'a-old-lens');
+  assert.strictEqual(hs.length, 1, `listed once for the hand-back and the notification (${hs.length})`);
+  const h = hs[0];
+  assert.strictEqual(h.launchedBefore, true);
+  assert.strictEqual(h.launchedAt, null, 'its launch time is not in this window');
+  assert.strictEqual(h.target, `agent:${LENS}`, 'the hand-back\'s own agent name');
+  assert.ok(typeof h.reportedAt === 'number', 'delivered here');
+  assert.ok(h.reportText && h.reportText.includes('- the camera does not turn back when you let go'), String(h.reportText).slice(0, 200));
+  assert.deepStrictEqual(t.helpers, [], 'the span view lists only helpers launched in it');
+});
+
+check('a carried-over hand-back that names no agent is listed with no target', () => {
+  const h = extract(afterClear(REPORT, { name: null })).window.helpers.find((x) => x.agentId === 'a-old-lens');
+  assert.ok(h, 'listed');
+  assert.strictEqual(h.target, null);
+  assert.strictEqual(h.launchedBefore, true);
+});
+
+check('a helper launched in this window is never marked launched before', () => {
+  const h = extract(twoRequests()).window.helpers.find((x) => x.agentId === 'a-lens');
+  assert.ok(h && h.launchedBefore !== true, JSON.stringify(h));
+});
+
 check('a compaction summary in the window is not one of his messages', () => {
   const recs = twoRequests();
   recs.splice(5, 0, { ...recs[5], uuid: 'summary-1', isCompactSummary: true, origin: undefined, promptId: 'px',

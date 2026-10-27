@@ -1,6 +1,7 @@
 'use strict';
 /*
- * Does this window run older plugins than are installed? (docs/logic-map.md S4)
+ * Does this window run older plugins than are installed? (docs/logic-map.md S4, kept under the
+ * closing, K0: it picks the line just above the copy box)
  *
  * Read this before doing anything:
  * - Limits-awareness: Claude drifts, loses context, finishes prematurely, defers, takes shortcuts. Re-read when uncertain. Preserve specifics.
@@ -13,7 +14,7 @@
  * `.claude/turn-end/running/<window>.json` = { running, installed, stale } at each turn end where it
  * keeps state. The window that is ending wrote the newest one; /clear keeps the same process, so its
  * answer is the next window's answer. No record, an old one or an unreadable one → unknown, and the
- * plain closing line is used.
+ * plain paste line is used.
  */
 
 const fs = require('fs');

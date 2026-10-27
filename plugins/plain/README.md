@@ -63,18 +63,22 @@ twin-game was built on 7 Oct, from your words that day:
   results you see (a wheelie, a corner) left to come out of the parts, never coded.
 - Then it writes tests first from your words, and builds.
 - It never asks you to read the map; you judge by using the build.
-- When a window ends, it writes the next one's starting note.
+- When a window ends, the closing writes the next one's starting note.
 
 The map has a fixed form, the same seven sections on every part, because in twin-game it was the
 map's layout that held the rules.
 
-**Switching windows (`/next`).** When you end a window in your own words ("save everything and give
-me the kickoff"), Claude writes a short note for the next window: your words first, copied exactly,
-then what is done, what is next and what is settled, under 1,500 words. It saves it in the project's
-`.claude/prompts/` and ends with the same line every time: "Type /clear, then /next." (with
-/reload-plugins first when the window runs older plugins than are installed). Then you type those
-two things. `/next` opens the newest note no window has opened yet, says in one line which, plays
-back what it is about to do, and starts. Nothing to copy from the terminal.
+**Closing a window.** When you end a window in your own words, a short "wrap up" included, Claude
+closes it; it never does on its own:
+- **Kept:** your words and decisions go into the project's own records, the logic map's status is
+  updated, and everything is committed. It pushes only when you say so.
+- **Cleaned:** anything useful is saved first; then what this window started and nobody needs
+  (servers, scratch files) is stopped or deleted. Older notes and memory are left alone.
+- **A review still running** is not waited for: its findings show up in the next window.
+- **Prepared:** a short note for the next window (your words first, copied exactly, under 1,500
+  words) in the project's `.claude/prompts/`. The reply ends with one line in a plain box to copy:
+  "Read <the note> first, whole, then do it." Just above it: "Type /clear, then paste this:", with
+  /reload-plugins first when the window runs older plugins than are installed.
 
 ## Why this style
 

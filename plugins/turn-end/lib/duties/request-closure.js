@@ -92,6 +92,16 @@ function carriedIn(point, message) {
 
 const reviewKey = (h) => h.agentId || h.toolUseId || null;
 
+/*
+ * A REVIEW is a helper launched as the reviewer agent. A helper launched before /clear (R10 step 7,
+ * 2026-10-27) is known only by its hand-back: the reviewer agent it names, or — when the hand-back
+ * names no agent (older platform versions) — the FOR HIM list its report carries.
+ */
+function isReview(h) {
+  if (typeof h.target === 'string') return AGENT_RX.test(h.target);
+  return h.launchedBefore === true && typeof h.reportText === 'string' && findings.read(h.reportText) !== null;
+}
+
 /** Every delivered reviewer report of the window with its still-open points (none open → left out). */
 function pendingReviews(ctx) {
   const t = (ctx && ctx.turn) || {};
@@ -100,7 +110,7 @@ function pendingReviews(ctx) {
   const yields = list(w.yields);
   const out = [];
   for (const h of list(w.helpers)) {
-    if (!h || typeof h.target !== 'string' || !AGENT_RX.test(h.target)) continue;
+    if (!h || !isReview(h)) continue;
     if (typeof h.reportText !== 'string' || !isTime(h.reportedAt)) continue;
     const key = reviewKey(h);
     if (!key || keyed.has(key)) continue;

@@ -151,6 +151,16 @@ function reportOf(origin, said) {
   return said.text || null;
 }
 
+/*
+ * The helper's AGENT TYPE as its own hand-back names it (origin.name, e.g.
+ * "verifiability-lens:verifiability-lens"; measured 2026-10-27 on 239 hand-backs — older ones carry
+ * none). The only way to know what a helper launched before /clear was: this window has no launch.
+ */
+function helperNameOf(origin, said) {
+  if (!reportOf(origin, said)) return null;
+  return origin && typeof origin.name === 'string' && origin.name ? origin.name : null;
+}
+
 function extractTurn(transcriptPath) {
   const EMPTY = {
     text: '', toolNames: [], toolTargets: [], toolCalls: [], assistantTexts: [], userRequest: '', userRequestAt: null,
@@ -183,7 +193,8 @@ function extractTurn(transcriptPath) {
     if (obj.attachment && typeof obj.attachment === 'object') {
       // Only a queued_command is a delivery (owner typing mid-turn, or a queued report).
       if (said.who === whose.OWNER || said.who === whose.WAKE) {
-        msgs.push({ role: 'attachment', who: said.who, wake: said.wake, text: said.text, report: reportOf(obj.attachment.origin, said), tools: [], targets: [], calls: [], hasToolResult: false, at, promptId });
+        const origin = obj.attachment.origin;
+        msgs.push({ role: 'attachment', who: said.who, wake: said.wake, text: said.text, report: reportOf(origin, said), helperName: helperNameOf(origin, said), tools: [], targets: [], calls: [], hasToolResult: false, at, promptId });
       }
       continue;
     }
@@ -246,7 +257,7 @@ function extractTurn(transcriptPath) {
     // 'end_turn' marks the text the session STOPPED on (verified on 2.1.283 records, 2026-10-01).
     // A record without one (older transcripts) is never taken for a yield.
     const endTurn = m.stop_reason === END_TURN;
-    msgs.push({ role, who: role === 'user' ? said.who : null, wake: said.wake, text: text.trim(), report, tools, targets, calls, texts, endTurn, hasToolResult, at, promptId });
+    msgs.push({ role, who: role === 'user' ? said.who : null, wake: said.wake, text: text.trim(), report, helperName: helperNameOf(obj.origin, said), tools, targets, calls, texts, endTurn, hasToolResult, at, promptId });
   }
   if (!msgs.length) return EMPTY;
 
@@ -449,7 +460,40 @@ function windowOf(msgs, launches, agentIdOf, wakeKey, firstReportAt) {
       });
     }
   }
-  return { ownerMessages, helpers, yields };
+  return { ownerMessages, helpers: helpers.concat(launchedBeforeHelpers(msgs, launches, wakeKey, firstReportAt)), yields };
+}
+
+/*
+ * HELPERS LAUNCHED BEFORE /clear (2026-10-27, docs/logic-map.md K3 + R1 step 4). His words: "4 if i
+ * go on ahead the result feed into the new session". Measured that day: a helper still running when
+ * he types /clear keeps running, and its report is delivered into the NEW window, which holds no
+ * launch for it — so a review he left running was never carried to him. Each such report is listed
+ * once, `launchedBefore`, its target from the hand-back's own agent name (none when it names none).
+ */
+function launchedBeforeHelpers(msgs, launches, wakeKey, firstReportAt) {
+  const launched = new Set();
+  for (const [toolUseId, launch] of launches) {
+    launched.add(toolUseId);
+    if (launch.agentId) launched.add(launch.agentId);
+  }
+  const out = [];
+  const seen = new Set();
+  for (const msg of msgs) {
+    if (msg.who !== whose.WAKE || !msg.wake || typeof msg.report !== 'string') continue;
+    const key = wakeKey(msg.wake);
+    if (!key || launched.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      toolUseId: null,
+      agentId: key,
+      target: msg.helperName ? `agent:${msg.helperName}` : null,
+      launchedAt: null,
+      launchedBefore: true,
+      reportedAt: firstReportAt.has(key) ? firstReportAt.get(key) : msg.at,
+      reportText: boundReport(msg.report),
+    });
+  }
+  return out;
 }
 
 /**

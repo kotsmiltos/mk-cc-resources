@@ -109,10 +109,11 @@ plugins/
   reuse-gate/               # Reuse-first reminder on first SOURCE write (PreToolUse hook,
                             #   once per user message; never blocks, opt-in OFF, fail-open)
 
-  plain/                    # (0.4.0: /next — next-note writes the next window's short note into
-                            #   .claude/prompts/ and ends "Type /clear, then /next." (/reload-plugins
-                            #   first when stale); /next's `!` line runs bin/next.js open (newest note
-                            #   by mtime, not yet opened) before the model reads it. Logic: Part 4.)
+  plain/                    # (0.4.0: the close skill — on his own words ("wrap up"): kept + committed,
+                            #   cleaned keeping what is useful, a running review reports into the next
+                            #   window, the note in .claude/prompts/, and the reply ends with one line
+                            #   in a plain box, "Read <note> first, whole, then do it." (bin/close.js
+                            #   end checks the note first). /next is gone. Logic: Part 4, K0–K6.)
                             # (0.3.0: /plain:map-the-logic — his 7 Oct twin-game method, logic first
                             #   by component for Claude, one job per part, results never coded; check
                             #   15 carries his logic-first words into his personal CLAUDE.md.)

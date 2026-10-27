@@ -458,16 +458,314 @@ Give him the same two short things to type at every switch.
 - In tests/next.test.js: `end` prints the plain line, or the reload line when stale; `open` prints
   the picked note and marks it; the /next skill runs `open` and says to play back and start.
 
-## Next window (written 2026-10-26)
+## Closing a window — his wants (2026-10-13 to 2026-10-27)
 
-His words: "tbh i care more about how i'll close the session. that is where things needs to be
-kept, cleaned and prepared. the new kickoff is somethign that the previous session should give me to
-copy" (2026-10-13) — so S2/S3/S5's `/next` is likely to come out (his answer to question 10), and
-the closing (kept / cleaned / prepared) is the part to map next, from his answers to questions 1–9
-in `.claude/prompts/prompt-2026-10-26-1344-questions-then-deploy.md`. Logic first, by component, in
-this map; tests first; nothing built before his answers (his 10-14 rule).
+- "tbh i care more about how i'll close the session. that is where things needs to be kept, cleaned
+  and prepared. the new kickoff is somethign that the previous session should give me to copy"
+  (2026-10-13)
+- "ask me for things you are assuming dude this needs to be an always thing, you need to be asking
+  for these so taht we can have clear communication, not take it and run." (2026-10-14)
+- His answers to Claude's 15 questions (questions of 2026-10-14, word for word in
+  `.claude/prompts/prompt-2026-10-26-1344-questions-then-deploy.md`): "1 yes, ideally i'd say
+  something shorter though. 4 if i go on ahead the result feed into the new session. 5 i am not
+  sure about this, as long as everyhting useful is kept then ok. the rest is yes" (2026-10-27)
 
-## Switching — status (2026-10-13)
+What each answer settles (Claude's reading, said back to him on 2026-10-27):
+1. Starts only on his own words; a couple of short ones are enough (Claude asked whether "wrap
+   up" is right — the phrase is one line in the skill's description).
+2. His words and decisions go into the project's own records (here: the page and the decisions
+   list); each logic-map card's status is updated.
+3. Everything is committed at close; pushed only when he says so.
+4. Never waits for a review still running: the kickoff is given now, and the review's findings
+   are shown to him in the new window when they land.
+5. Nothing useful is thrown away: what is worth keeping goes into the note or the project's
+   records first; only what this window started and nobody needs is stopped or deleted.
+6. Older notes, the notes list and memory are not touched.
+7. He copies one short line: "Read <the note> first, whole, then do it."
+8. That line is the last thing in the reply, in a plain copy box, nothing after it.
+9. When this window runs older plugins, "type /reload-plugins" sits just above the copy box.
+10. `/next` comes out completely (S2, S3, S5's opener and the /next skill). S1 (the note form)
+    and S4 (the staleness reader) stay, under the closing.
+11–15. The reviewer stays as built (Part 3).
+
+What we saw (2026-10-27, every project's records on this machine): a helper still running when he
+types /clear KEEPS RUNNING — its record continues under the new window's id (twin-game, 8 Oct: a
+steward helper launched 19:00:56, /clear at 19:03:59, its report delivered into the new window at
+19:04:34 as a queued_command attachment whose origin names the helper's agent type, `name:
+"steward:steward"`). 105 reviewer hand-backs carry `name: "verifiability-lens:verifiability-lens"`;
+older hand-backs carry no name. The new window has no launch record for such a helper, so turn-end's
+window record (R1) did not list it and the relay (R10) never carried it → R1 and R10 amended below
+(2026-10-27). A fresh terminal instead of /clear is a different process: the report then lands in
+the old window, if it is still open.
+
+## K0 · C0 — closing a window, top down — one job each
+
+Nothing he sees happen is a part: "the next window starts where this one stopped" comes out of
+these.
+
+1. **Controllers**
+   - The closing (plain skill `close`, model-invoked; also typed as /close) — decides the window is
+     ending, from his own words only.
+2. **Actuators**
+   - Keeper (the skill's step) — puts this window's words, decisions and card status into the
+     project's own records, then commits.
+   - Cleaner (the skill's step) — stops what this window started that nobody needs, after saving
+     what is useful.
+   - Note writer (the skill's step, the form of S1) — writes the next window's note.
+   - Ending printer (plain bin/close.js `end <note>`) — checks the saved note's shape and prints
+     the end of the reply.
+3. **The parts that answer**
+   - Clock stamp (bin/close.js `start`, run by the skill's `!` line) — the date and time for the
+     note's name, from the machine's clock.
+   - Note check (lib/close/note.js) — is the saved note in the notes folder, with the three header
+     lines, under MAX_NOTE_WORDS?
+   - Staleness reader (lib/close/stale.js, S4 unchanged) — does this window run older plugins?
+   - Carried-over reports (turn-end, R1 + R10 amended) — a review launched before /clear is
+     recognised in the new window by its own hand-back.
+4. **Readers**
+   - The next window — reads the note whole from the line he pasted; its "How to start" section.
+   - turn-end's relay in the next window — carries a review that lands there.
+5. **Central places** — lib/close/constants.js: NOTES_DIR, NOTE_PREFIX, NOTE_EXT, MAX_NOTE_WORDS,
+   HEADER_LINES, RUNNING_DIR, RECENT_MS, KICKOFF (the line he copies), PASTE_LINE and
+   PASTE_LINE_STALE (the line above the box).
+
+```mermaid
+flowchart TD
+  subgraph Controllers
+    CL[closing: his own words]
+  end
+  subgraph Actuators
+    KP[keeper: records + commit]
+    CN[cleaner: stop what nobody needs]
+    NW[note writer: the S1 form]
+    EP[ending printer]
+  end
+  subgraph Parts[The parts that answer]
+    CS[clock stamp]
+    NC[note check]
+    ST[staleness reader]
+    CO[carried-over reports: turn-end]
+  end
+  subgraph Readers
+    NX[next window: reads the note whole]
+    RL[relay in the next window]
+  end
+  D[(notes folder; header lines; word bound; kickoff + paste lines; running record)]
+  CL --> KP --> CN --> NW --> EP
+  CS --> NW
+  NC --> EP
+  ST --> EP
+  EP --> NX
+  CO --> RL
+  D -.-> NC
+  D -.-> ST
+  D -.-> EP
+```
+
+**Two jobs today, and how they split**
+- next-note both wrote the note AND decided the ending line → the closing decides and keeps; the
+  ending printer alone prints the end, after the note check.
+- bin/next.js did the ending line AND opened notes → `open` is retired with /next; the ending
+  lives in bin/close.js.
+- The note's "Done" carried both finished work and reviews still running → still one section,
+  with one line per review still running (what it checks, and that its findings will land in the
+  next window).
+
+**Design checks**
+- Every card's one job has no "and": checked card by card below.
+- No card is named after a result ("the switch never goes wrong" is the result).
+- Every number and fixed text in one place: lib/close/constants.js; turn-end's in context.js /
+  request-closure.js as before.
+- Swap check: the note check is pure over a text; the ending printer with no running record
+  prints the plain paste line; the relay with a hand-back that names no agent falls back to the
+  report's own FOR HIM list.
+- Every want reaches a card: 1 → K1; 2, 3 → K2; 4 → K3 + R1/R10 amendment; 5, 6 → K4; 7, 8, 9 →
+  K5 + K6; 10 → retired cards below; 11–15 → Part 3 unchanged.
+
+**Retires**: S2 (note finder), S3 (opened record), S5 (the two commands), the /next skill,
+bin/next.js and `.claude/prompts/.opened.json`.
+
+## K1 · The closing — when it starts
+
+**One job**
+Start the closing only on his own words.
+
+**What we need — his words**
+- "1 yes, ideally i'd say something shorter though" (2026-10-27), to "only when you say it in your
+  own words … never on its own".
+
+**What we saw**
+- 33 of 45 endings were in his own words ("save anything you need and give me the kickoff"); 10
+  were @prompt (2026-10-11).
+
+**The logic, in order**
+1. The skill's description names short phrases first ("wrap up", "close up"), then the long ones
+   he has used.
+2. It is never started by Claude on its own, by a time, or by a hook.
+3. @prompt stays his modifier for a kickoff mid-window; it does not close the window.
+
+**Retires**
+- next-note's description (long phrases only).
+
+**Plugs in at / its numbers live in**
+- Seam: the skill's frontmatter. No numbers.
+
+**Tests written first, from his words**
+- plain tests/close.test.js: the skill is model-invoked, named `close`, its description carries a
+  short phrase and says "his own words" and never on its own.
+
+## K2 · Keeper — what is kept, and the commit
+
+**One job**
+Put this window's words, decisions and card status into the project's own records before the note.
+
+**What we need — his words**
+- "that is where things needs to be kept" (2026-10-13); "the rest is yes" (2026-10-27) to questions
+  2 and 3.
+
+**The logic, in order**
+1. His words and decisions of this window go where this project's own instructions keep them
+   (here: the page rewritten whole, one dated line per decision); each logic-map card touched gets
+   its status line.
+2. Commit everything this window changed, on the current branch, with the project's commit rules.
+3. Push only when he said so in this window.
+4. Not a git project → say so in one line, nothing else.
+
+**Retires**
+- next-note step 1's "Commit or push only when he asked for it".
+
+**Plugs in at / its numbers live in**
+- Seam: the skill's steps. No numbers.
+
+**Tests written first, from his words**
+- In tests/close.test.js: the steps name the project's records, the logic map's status, a commit
+  of everything, and push only on his word.
+
+## K3 · A review still running
+
+**One job**
+Hand a review that is still running to the next window instead of waiting for it.
+
+**What we need — his words**
+- "4 if i go on ahead the result feed into the new session" (2026-10-27).
+
+**What we saw**
+- See "Closing — his wants" above: the helper keeps running after /clear and its report lands in
+  the new window.
+
+**The logic, in order**
+1. Never wait, never stop it.
+2. The note's Done names each one: what it checks, and that its findings will arrive in this
+   window — "tell him what it found, in its list".
+3. The reply says in one line that its findings will show in the next window.
+4. In the next window, turn-end's relay (R10) carries it like any other review (R1 lists it).
+
+**Retires**
+- Question 4's first guess ("wait").
+
+**Plugs in at / its numbers live in**
+- Seam: the skill's steps + the note form's Done section; turn-end R1/R10.
+
+**Tests written first, from his words**
+- In tests/close.test.js: the steps say never wait or stop a running review and to name it in the
+  note; the form's Done section has the line for a review still running.
+- turn-end tests/window-record.test.js + tests/relay.test.js (see R1, R10).
+
+## K4 · Cleaner — what is cleaned, and how far
+
+**One job**
+Stop what this window started that nobody needs, keeping everything useful.
+
+**What we need — his words**
+- "5 i am not sure about this, as long as everyhting useful is kept then ok" and "the rest is yes"
+  (2026-10-27) to question 6.
+
+**The logic, in order**
+1. Anything useful in what this window made (scratch files, a measurement, a server's output) is
+   saved first: into the note, the project's records or the repo.
+2. Servers, watchers and shells this window started are stopped; helpers still working are left
+   to finish (K3).
+3. Scratch files this window made are deleted only once nothing useful is left in them; when
+   unsure, keep it and name it in the note.
+4. Anything half-finished is named in the note's Next.
+5. Never touched: older notes, the notes list, memory, anything another window started.
+
+**Retires**
+- Nothing (no cleaning step existed).
+
+**Plugs in at / its numbers live in**
+- Seam: the skill's steps. No numbers.
+
+**Tests written first, from his words**
+- In tests/close.test.js: the steps say useful things are kept first, only this window's things
+  are stopped or deleted, older notes / the notes list / memory are left alone.
+
+## K5 · Note check — is the note right before he copies its line
+
+**One job**
+Say whether a saved note has the shape the next window needs.
+
+**What we saw**
+- thorough-mode's save-check hands back any `.md` in `.claude/prompts/` without its three header
+  lines; notes under 1,500 words started smoothly 64% of the time, 2,400+ 14%.
+
+**The logic, in order**
+1. The path is inside the project's notes folder and ends in `.md`.
+2. The file exists and opens with OWNER ASKED / THIS PROMPT ADDS / COST, in that order.
+3. Its words number at most MAX_NOTE_WORDS.
+4. Each failure is one plain line naming what to fix.
+
+**Retires**
+- Nothing.
+
+**Plugs in at / its numbers live in**
+- Seam: note.check(text, rel) (pure) + note.checkFile(cwd, rel). Data: HEADER_LINES, MAX_NOTE_WORDS.
+
+**Tests written first, from his words**
+- In tests/close.test.js: a right note passes; missing header, wrong order, over the bound, outside
+  the folder, missing file → each named.
+
+## K6 · Ending printer — the end of the reply
+
+**One job**
+Print the end of the reply he copies from.
+
+**What we need — his words**
+- "the new kickoff is somethign that the previous session should give me to copy" (2026-10-13);
+  "the rest is yes" (2026-10-27) to questions 7, 8 and 9.
+
+**What we saw**
+- Copying broke 13+ times: openings split, the quote bar copied, the opener typed on the /clear
+  line; a one-line opener he pasted worked 31 of 34 times.
+
+**The logic, in order**
+1. `start` (the skill's `!` line): the clock stamp for the note's name, and the command for `end`.
+2. `end <note>`: the note check (K5); a failure → its lines, exit 1, nothing to copy.
+3. Pass → the paste line ("Type /clear, then paste this:", or with /reload-plugins first when S4
+   says stale), then a plain copy box holding only KICKOFF with the note's path. Nothing after.
+
+**Retires**
+- END_LINE / END_LINE_STALE ("Type /clear, then /next.").
+
+**Plugs in at / its numbers live in**
+- Seam: bin/close.js (two verbs). Data: KICKOFF, PASTE_LINE, PASTE_LINE_STALE.
+
+**Tests written first, from his words**
+- In tests/close.test.js: `end` on a right note prints the paste line, then the box with
+  "Read <path> first, whole, then do it." and nothing after; the reload line when stale; a bad
+  note prints why and exits 1; `start` prints a stamp from the clock it is given.
+
+## Closing — status (2026-10-27)
+
+K1–K6 built in plain 0.4.0 (skills/close, bin/close.js, lib/close/), tests seen failing first (1 of
+29 passing before the code; 46 of 46 after). R1 step 4 and R10 step 7 built in turn-end 0.17.0,
+tests seen failing first (4 failing, then 9/9 and 16/16); all 50 turn-end suites pass. /next is
+removed: skills/next, skills/next-note, bin/next.js, lib/next/notes.js and tests/next.test.js (its
+checks of which note /next opened and the opened record went with it; the staleness checks moved to
+tests/close.test.js unchanged). Not tried live yet: his first real "wrap up" is the live check.
+Open with him: whether "wrap up" is the short phrase he wants (asked 2026-10-27).
+
+## Switching — status (2026-10-13, /next — retired 2026-10-27)
 
 S1–S5 built in plain 0.4.0, tests seen failing first (35 checks in plain tests/next.test.js), every
 plain suite passes. Tried live with `claude -p --plugin-dir` in throwaway projects: /next and
@@ -719,7 +1017,8 @@ Nothing he sees happen is a part: "he always knows what the review found" comes 
 4. **Readers**
    - The reviewer (verifiability-lens agent, instructions rewritten) — judges against his words;
      writes the short FOR HIM list.
-   - The next window (/next, Part 4) — reads reviews never carried, from the window's record.
+   - The next window (Part 4, K3 since 2026-10-27; /next retired) — a review still running at
+     close lands there, and the relay carries it.
 5. **Central places** — the FOR HIM headings (one list in the reviewer's file, one copy in
    turn-end's findings reader, a contract test keeps them in step); every prompt text a named
    constant; sizes (WORDS_FILE_CHARS, the brief's section budgets, MINUTES_TO_FINDINGS);
@@ -807,6 +1106,10 @@ Give the duties every owner message and every helper of the window, each with it
    END is kept when cut).
 3. Expose both as `turn.window.ownerMessages` and `turn.window.helpers`; the span fields stay as
    they are.
+4. (Amended 2026-10-27, K3: his "if i go on ahead the result feed into the new session".) A helper
+   report delivered in this window with no launch in it was launched before /clear: list it too,
+   `launchedBefore: true`, launch time unknown, its target from the hand-back's own agent name
+   (`origin.name`) when the hand-back carries one, else none.
 
 **Retires**
 - Nothing; the span view stays for every duty that uses it.
@@ -817,7 +1120,8 @@ Give the duties every owner message and every helper of the window, each with it
 **Tests written first, from his words**
 - tests/window-record.test.js: three owner messages across two requests all listed with times; a
   helper launched in request 1 and reporting in request 2 is listed with its report text; a cut
-  report keeps its end.
+  report keeps its end; (2026-10-27) a report arriving after /clear with no launch in the window is
+  listed as launched before, with its agent name as the target, once (hand-back + notification).
 
 ## R2 · Whose words — a compaction summary is never his
 
@@ -1086,6 +1390,8 @@ Ask the session to carry a delivered review's open points to him, once per revie
    what is still open, and ask him the questions that are his." Keyed on the review (R11): never
    asked twice for one review.
 6. Held while helpers launched in this request are still running (an interim yield), as today.
+7. (Amended 2026-10-27, K3.) A helper launched before /clear (R1 step 4) is a review when its
+   hand-back names the reviewer agent, or names no agent and its report carries a FOR HIM list.
 
 **Retires**
 - request-closure's "RESTATE THE ANSWER IN FULL" ask and its "WARNING … UNCHECKED" text;
@@ -1099,7 +1405,9 @@ Ask the session to carry a delivered review's open points to him, once per revie
 - tests/judge-request-closure.test.js (rewritten — each changed check told to him in one line): a
   review launched in request 1, delivered in request 2, not carried → asked in request 2; carried
   → silent; asked once already for that review → silent; a "needs your yes" missing → named; a lost
-  review → the unchecked line; helpers still running → held.
+  review → the unchecked line; helpers still running → held. (2026-10-27, in tests/relay.test.js) a
+  review launched before /clear and delivered in the new window → asked there; a carried-over
+  helper of another kind → silent; one whose hand-back names no agent but carries FOR HIM → asked.
 
 ## R11 · Keyed asks — once per review, across the window
 

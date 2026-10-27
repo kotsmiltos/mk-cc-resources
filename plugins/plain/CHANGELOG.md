@@ -4,14 +4,17 @@ All notable changes to **plain** are recorded here, newest first, in the terms t
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.4.0] - 2026-10-13
+## [0.4.0] - 2026-10-27
 
 ### Added
-- **`/next`: switching windows with two short commands and nothing to copy.** Asked on 11 Oct ("improve how I switch sessions … Can we make it faster even if it is for me to type?"), then on 13 Oct "help me also undersatnd how we make the session switching that i like so much better and easier?" and "work on the rest and we push together".
-  - **Ending:** you say it in your own words, as now ("save everything and give me the kickoff"). Claude writes a short note for the next window: your words first, copied exactly, your asks one line each, what is done, what is next, what is settled, under 1,500 words. It saves it in the project's `.claude/prompts/` under the real date and time, and its reply ends with "Type /clear, then /next." When the window runs older plugins than are installed (which /clear does not fix), the line starts with /reload-plugins.
-  - **Starting:** you type `/clear`, then `/next`. It opens the newest note no window has opened yet, by the time the note was written, never by its name or the index (both had gone wrong). It tells you in one line which note it opened, plays back in a line or two what it is about to do, and starts. It does not re-ask what the note marks as settled, and it does not open with a multi-agent workflow unless your words ask for one.
-  - Measured before building it: copying the opener from the terminal broke at least 13 times; 6 times you had to ask what to type; notes under 1,500 words started smoothly two times in three, very long ones one in seven.
-- The logic-first how-to's window-end step now writes its note the same way.
+- **Closing a window: kept, cleaned, prepared, and one line to copy.** Asked on 13 Oct: "tbh i care more about how i'll close the session. that is where things needs to be kept, cleaned and prepared. the new kickoff is somethign that the previous session should give me to copy". Built from your answers on 27 Oct: "1 yes, ideally i'd say something shorter though. 4 if i go on ahead the result feed into the new session. 5 i am not sure about this, as long as everyhting useful is kept then ok. the rest is yes".
+  - **When:** only when you end the window in your own words; a short "wrap up" is enough. Never on its own.
+  - **Kept:** your words and decisions go into the project's own records, the logic map's status is updated, and everything is committed. It pushes only when you say so.
+  - **Cleaned:** anything useful is saved first; then the servers, shells and scratch files this window started are stopped or deleted. Older notes, the notes list and memory are left alone.
+  - **A review still running** is not waited for and not stopped: it keeps running after /clear, and its findings show up in the next window (turn-end 0.17.0 carries them there).
+  - **Prepared:** a short note for the next window, your words first, under 1,500 words, named from the clock. Before you get anything to copy, the note is checked (in the notes folder, its three header lines, under the bound). The reply ends with "Type /clear, then paste this:" (with /reload-plugins first when the window runs older plugins than are installed) and a plain box holding only "Read <the note> first, whole, then do it.", with nothing after it.
+  - Measured before building it: copying an opener out of the terminal broke at least 13 times, while a one-line opener you pasted worked 31 of 34 times; notes under 1,500 words started smoothly two times in three, very long ones one in seven.
+- The logic-first how-to's window-end step closes the same way.
 - **A sixteenth check: your everything-is-your-job rule.** Asked on 25 Oct: "One more thing I want to add like a rule as we have the tests before code. … Is the rule of not being lazy." Your two messages that day go word for word into your personal instructions, right after logic-first, then Claude's reading as working instructions: what was agreed and should be working, found broken while working or broken by Claude's own change, is fixed at its cause before the work is called done; never "not my job" or "for next time"; nothing beyond what you asked, nothing meant for later, no money you have not agreed to. You read the reading on 26 Oct ("These need to be what the instructions are … Generic, that work, and help improve the product.") and said "do it." Like your other two rules, the reviewer judges it on its own.
 
 ## [0.3.0] - 2026-10-08

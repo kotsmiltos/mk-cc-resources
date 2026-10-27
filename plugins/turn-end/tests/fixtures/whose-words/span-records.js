@@ -86,6 +86,21 @@ function sequence() {
         '<summary>Agent "background work" finished</summary>\n<result>This agent\'s report was delivered to you as a message.</result>\n</task-notification>';
       return push({ ...common(seconds), promptId, type: 'user', message: { role: 'user', content: text }, permissionMode: 'auto', origin: { kind: 'task-notification' } });
     },
+    /**
+     * A report from a helper launched BEFORE /clear, delivered into this window (measured
+     * 2026-10-27, twin-game 8 Oct): a queued_command attachment whose origin names the helper's
+     * agent type (`name`; older hand-backs carry none), then its task notification as a second one.
+     * `report` is the helper's text; `name: null` drops the agent name.
+     */
+    carriedOver(seconds, agentId, report, { name = 'verifiability-lens:verifiability-lens', launchId = 'tu-old-launch' } = {}) {
+      const body = `[Subagent hand-back] The report follows:\n${String(report).split('\n').map((l) => `  ${l}`).join('\n')}`;
+      const origin = { kind: 'peer', from: agentId, senderTaskId: agentId, handback: true, body };
+      if (name) origin.name = name;
+      push({ ...common(seconds), type: 'attachment', attachment: { type: 'queued_command', commandMode: 'prompt', prompt: `<agent-message from="${agentId}">\n${body}\n</agent-message>`, origin } });
+      const note = `<task-notification>\n<task-id>${agentId}</task-id>\n<tool-use-id>${launchId}</tool-use-id>\n<status>completed</status>\n` +
+        '<summary>Agent "review" finished</summary>\n</task-notification>';
+      return push({ ...common(seconds), type: 'attachment', attachment: { type: 'queued_command', commandMode: 'prompt', prompt: note, origin: { kind: 'task-notification', producer: 'session-task' } } });
+    },
     /** The owner typing while Claude works (queued_command attachment, real field set). */
     midTurn(seconds, text) {
       const base = common(seconds);

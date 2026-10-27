@@ -238,7 +238,11 @@ repo's docs/logic-map.md Part 3 (R0–R12), with the measurements behind each ca
   beside the span fields: every owner message (time, prompt id, mid-turn), every helper launch with
   its first report time and report text (origin.body of a hand-back, top-level OR a queued_command
   attachment — 13 of 81 reviewer reports arrived folded into a running turn; REPORT_TEXT_CHARS keeps
-  the END), and every text Claude stopped on.
+  the END), and every text Claude stopped on. (2026-10-27) A report delivered with NO launch in the
+  transcript came from a helper launched before /clear (measured: such a helper keeps running and
+  reports into the new window): listed once, `launchedBefore: true`, `launchedAt: null`, target
+  from the hand-back's own `origin.name` (null on older hand-backs); the relay counts it as a review
+  by that name, or by its FOR HIM list when it names none. brief.js skips it (no launch time).
 - **lib/whose-words.js** — rule 0: `isCompactSummary` → MACHINE before origin and text rules.
 - **lib/brief.js** (pure) — wordsForBrief (his window messages from the start of the request the
   last earlier review was launched in; WORDS_FILE_CHARS / PER_MESSAGE_CHARS, newest first, oldest

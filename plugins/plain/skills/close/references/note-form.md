@@ -32,6 +32,7 @@ Everything below that is not inside quotes is the ending window's words, not his
 ## Done
 - <what was finished, and the check that showed it>
 - What the last review found that he has not been told yet: <each open point, or "nothing">
+- Still running at close: <each review or helper still working — what it checks — "its findings arrive in this window; tell him what it found, in its list" — or "nothing">
 
 ## Next
 1. <the first step, and the check that proves it done>
