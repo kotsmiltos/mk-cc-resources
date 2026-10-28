@@ -20,7 +20,7 @@ and have my vision made and progress captured." Public repo; built first for his
 - His three standing rules live in his personal instructions, each in his words: tests before code (09-10, 10-01), logic before code (10-07), everything is your job (10-25).
 - Nothing personal in shipped files (his global rule; `repo-guard` checks it).
 
-## Where we are (2026-10-27)
+## Where we are (2026-10-28)
 
 - **11 Oct, mods:** studied and dropped. His words: "it sounds like we need to drop the mods for now
   and see what improvements we can do to the reviewer."
@@ -38,8 +38,8 @@ and have my vision made and progress captured." Public repo; built first for his
   "1 yes, ideally i'd say something shorter though. 4 if i go on ahead the result feed into the new
   session. 5 i am not sure about this, as long as everyhting useful is kept then ok. the rest is
   yes". Built (plain 0.4.0, the close skill):
-  - it starts only on his words; a short "wrap up" is enough (Claude asked whether "wrap up" is the
-    phrase he wants; his answer is pending);
+  - it starts only on his words; a short "wrap up" is enough (28 Oct, asked whether "wrap up" is
+    the phrase he wants: "right");
   - kept: his words and decisions into the project's records, the logic map's status, a commit;
     pushed only when he says so;
   - cleaned: anything useful saved first; only what that window started is stopped or deleted;
@@ -57,35 +57,34 @@ and have my vision made and progress captured." Public repo; built first for his
 - **Checks at the last change (27 Oct):** every test suite of the repo is run before the commit;
   the registry check is consistent; repo-guard is clean. Not tried live yet: his first real "wrap up"
   is the live check.
-- **Nothing of 13–27 Oct is pushed yet.** It goes out together, on his yes ("work on the rest and we
-  push together").
+- **28 Oct, pushed.** Asked "shall I push all of it now (5 commits)?", he said "right"; the 13–27 Oct
+  work went out together, as he had said ("work on the rest and we push together").
+- **28 Oct, a sample taken for the real thing.** The 27 Oct reply showed a sample of the closing's
+  copy box with a real-looking note name; he pasted it after /clear and no such note existed, so
+  that window was never wrapped up. Claude now writes any sample box with a `<placeholder>`.
 - **Still true:** idle compaction is switched off in his personal settings (12 Oct). Setup changes take
   effect in a newly opened window or after `/reload-plugins`, not after `/clear`.
 
 ## Next (whose each is)
 
-0. **Push and install together** (his yes; Claude pushes). His words: "we can deploy this." Check:
-   `git rev-list --count origin/main..main` is 0, and each open window gets `/reload-plugins`.
-1. **Say whether "wrap up" is the short phrase** (his; one word). Check: the close skill's
-   description carries his phrase.
-2. **See the closing and the reviewer live** (Claude, in his next real work after the install).
+1. **Every open window, twin-game's included, gets `/reload-plugins`** (his; one command per window;
+   pushed and installed on this machine 28 Oct). Check: that window's end-of-turn record shows the
+   installed version, not an older one.
+2. **See the closing and the reviewer live** (Claude, in his next real work after the reload).
    Check: his first "wrap up" ends with the copy box and nothing after it; a review left running
    shows its findings in the next window; the review's one line when it starts, and its seven-line
    list.
-3. **twin-game: one new window, or /reload-plugins there** (his; one command). Check: that project's
-   end-of-turn record shows the installed version, not an older one.
-4. **twin-game push** (his, one command, given to him on 1 Oct). Check:
+3. **twin-game push** (his, one command, given to him on 1 Oct). Check:
    `git rev-list --count origin/spinoff-toy..spinoff-toy` is 0.
-5. **Rotate the three keys pasted on 28 Sep** (his; only he can). Check: the old keys are revoked at
+4. **Rotate the three keys pasted on 28 Sep** (his; only he can). Check: the old keys are revoked at
    each provider.
-6. **Run "check my setup" on each of his other machines** (his: "i wanna add it to my other machines at
+5. **Run "check my setup" on each of his other machines** (his: "i wanna add it to my other machines at
    least"). Check: every line fine, or the ones left are the ones he chose to keep.
-7. **twin-game's locked tests** (Claude, with one question to him). Check: the locked list quotes only
+6. **twin-game's locked tests** (Claude, with one question to him). Check: the locked list quotes only
    words he typed, with dates.
-8. **Whobe's payment code still says VAT-exempt** (Claude, in the Whobe project, before any real
+7. **Whobe's payment code still says VAT-exempt** (Claude, in the Whobe project, before any real
    charge). His certificate settled 24% VAT on 29 Sep.
 
 ## Open decisions
 
-- Whether "wrap up" is his short phrase for closing (asked 27 Oct).
 - Claude's remaining proposed removal: the Serena "too many reads" guard. Needs his yes.
