@@ -68,7 +68,10 @@ lib/checks/NN-*.js       # one check each (16; 16 = everything-is-your-job, his 
                          #   gets WT_SESSION — microsoft/terminal#13006).
 lib/samples/helper-prompts.json  # the REAL hand-back hook prompt + a real-shaped cross-session prompt
 lib/transcripts.js       # read-only transcript readers for check 13; counts and hook names only
-lib/windows.js           # read-only `reg query` reader (exit code only, never the localised message)
+lib/windows.js           # read-only `reg query` reader (exit code only, never the localised message);
+                         #   gitBashPath() for check 06: CLAUDE_CODE_GIT_BASH_PATH, else the bash beside
+                         #   the first git.exe on PATH — NEVER bare `bash` (from PowerShell/cmd that is
+                         #   System32's WSL launcher; measured 2026-10-28, 5 suites red, check 06 null)
 lib/env.js               # paths from the home folder, the project root and the plugin's own location
                          #   only; shownPath() names a file for a manual step from ~ or the project;
                          #   platform / env vars / clock / OS release / registry reader injectable
@@ -80,6 +83,7 @@ tests/replicate-setup.test.js          # checks 09/10/11, the registry, one yes 
 tests/reviewer.test.js                 # checks 11 + 12: timing, force-on, project-only installs, records
 tests/helper-reports.test.js           # check 13 over real record shapes
 tests/windows-terminal.test.js         # check 14 on every default-terminal setting
+tests/git-bash.test.js                 # which bash is Git Bash; check 06 with PowerShell's PATH order
 tests/shown-text.test.js               # no path in what he reads; wrapped tests-first sentence
 tests/logic-first.test.js              # check 15 on his file's real shape, wrapped, edited, CRLF, one yes
 tests/map-the-logic.test.js            # the how-to + its form: his rules, the seven sections, his quotes

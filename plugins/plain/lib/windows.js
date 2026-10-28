@@ -1,7 +1,8 @@
 'use strict';
 /*
  * Read-only Windows readers for the setup check: one registry key at a time, through the
- * system's own `reg query` (no dependency). Used by the Windows Terminal check.
+ * system's own `reg query` (no dependency), used by the Windows Terminal check; and where Git
+ * Bash is, used by the hook check.
  *
  * Read this before doing anything:
  * - Limits-awareness: Claude drifts, loses context, finishes prematurely, defers, takes shortcuts. Re-read when uncertain. Preserve specifics.
@@ -14,7 +15,15 @@
  * in the machine's language, so only the exit code is read, never the message.
  */
 
+const fs = require('fs');
+const path = require('path');
 const { spawnSync } = require('child_process');
+
+const GIT_BASH_VAR = 'CLAUDE_CODE_GIT_BASH_PATH';
+const GIT_EXE = 'git.exe';
+// Git for Windows puts git.exe in cmd\, bin\ or mingw64\bin\ and its bash in bin\: from each,
+// the bash is one or two folders up, then bin\. Tried in this order; the first that exists wins.
+const BASH_FROM_GIT_DIR = [['..', 'bin', 'bash.exe'], ['..', '..', 'bin', 'bash.exe']];
 
 // "Default terminal application" lives here (DelegationConsole / DelegationTerminal); the key
 // name is literally "%%Startup" (policies/WindowsTerminal.admx in microsoft/terminal).
@@ -49,4 +58,28 @@ function readRegistryKey(key) {
   return { values: parseRegQuery(r.stdout) };
 }
 
-module.exports = { readRegistryKey, parseRegQuery, DEFAULT_TERMINAL_KEY };
+/** PATH's value, whatever its key's case: a copied Windows environment is case-sensitive. */
+function pathValue(vars) {
+  const key = Object.keys(vars || {}).find((k) => k.toLowerCase() === 'path');
+  return key ? String(vars[key] || '') : '';
+}
+
+/**
+ * Git Bash's full path, or null. Never the bare name `bash`: from PowerShell or cmd the first
+ * `bash` on PATH is System32\bash.exe, the launcher for Linux on Windows (WSL), which cannot run
+ * a Windows hook command (measured 2026-10-28). So: the variable Claude Code honours for this,
+ * else the bash that ships beside the first git.exe on PATH.
+ */
+function gitBashPath(vars, exists = fs.existsSync) {
+  if (vars && vars[GIT_BASH_VAR]) return vars[GIT_BASH_VAR];
+  for (const dir of pathValue(vars).split(path.delimiter).filter(Boolean)) {
+    if (!exists(path.join(dir, GIT_EXE))) continue;
+    for (const rel of BASH_FROM_GIT_DIR) {
+      const bash = path.resolve(dir, ...rel);
+      if (exists(bash)) return bash;
+    }
+  }
+  return null;
+}
+
+module.exports = { readRegistryKey, parseRegQuery, gitBashPath, DEFAULT_TERMINAL_KEY };

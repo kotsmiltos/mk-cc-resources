@@ -54,8 +54,11 @@ and have my vision made and progress captured." Public repo; built first for his
 - **25–26 Oct, his third standing rule, "Everything is your job".** In his personal instructions on
   this machine; "check my setup" carries it to other machines (its 16th item); the reviewer judges
   it.
-- **Checks at the last change (27 Oct):** every test suite of the repo is run before the commit;
-  the registry check is consistent; repo-guard is clean. Not tried live yet: his first real "wrap up"
+- **28 Oct, found broken before the push and fixed:** "check my setup" said his verification-rules
+  hook "did not run" whenever it was started from PowerShell or cmd: it asked Windows for any bash
+  and got the one for Linux on Windows (WSL) instead of Git Bash. It now finds Git Bash beside Git.
+- **Checks at the last change (28 Oct):** all 126 test suites pass, started from PowerShell; the
+  registry check is consistent; repo-guard is clean. Not tried live yet: his first real "wrap up"
   is the live check.
 - **28 Oct, pushed.** Asked "shall I push all of it now (5 commits)?", he said "right"; the 13–27 Oct
   work went out together, as he had said ("work on the rest and we push together").

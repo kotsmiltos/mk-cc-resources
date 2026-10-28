@@ -17,6 +17,9 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The logic-first how-to's window-end step closes the same way.
 - **A sixteenth check: your everything-is-your-job rule.** Asked on 25 Oct: "One more thing I want to add like a rule as we have the tests before code. … Is the rule of not being lazy." Your two messages that day go word for word into your personal instructions, right after logic-first, then Claude's reading as working instructions: what was agreed and should be working, found broken while working or broken by Claude's own change, is fixed at its cause before the work is called done; never "not my job" or "for next time"; nothing beyond what you asked, nothing meant for later, no money you have not agreed to. You read the reading on 26 Oct ("These need to be what the instructions are … Generic, that work, and help improve the product.") and said "do it." Like your other two rules, the reviewer judges it on its own.
 
+### Fixed
+- **The hook check no longer says "the hook did not run" when started from PowerShell or cmd.** It meant to run your verification-rules hook through Git Bash, as Claude Code does, but asked for any `bash`; from PowerShell or cmd the first one Windows finds is the launcher for Linux on Windows (WSL), which cannot run your hook. It now finds Git Bash beside Git itself (or where `CLAUDE_CODE_GIT_BASH_PATH` points), never by the bare name.
+
 ## [0.3.0] - 2026-10-08
 
 ### Added

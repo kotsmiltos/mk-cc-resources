@@ -30,6 +30,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { userSettings, userPromptHooks, USER_PROMPT_EVENT } = require('../settings');
 const { shownPath, withoutHome } = require('../env');
+const { gitBashPath } = require('../windows');
 const SAMPLES = require('../samples/helper-prompts.json');
 
 const HOOK_RX = /verification-rules/i;
@@ -111,18 +112,18 @@ function spawnResult(r) {
   return { out: String(r.stdout || '') };
 }
 
-/** Run one registered hook with a sample prompt; { out } or { error }. */
-function runHook(h, prompt, cwd) {
+/** Run one registered hook with a sample prompt; { out } or { error }. `vars`: where to look for Git Bash. */
+function runHook(h, prompt, cwd, vars) {
   const opts = { input: payload(prompt), encoding: 'utf8', timeout: HOOK_TIMEOUT_MS, cwd };
   if (h.args) return spawnResult(spawnSync(h.command, h.args, { ...opts, shell: false }));
   if (h.shell === POWERSHELL_SHELL) {
     return spawnResult(spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', h.command], opts));
   }
   if (IS_WINDOWS) {
-    const bash = process.env.CLAUDE_CODE_GIT_BASH_PATH || 'bash';
-    const viaBash = spawnResult(spawnSync(bash, ['-c', h.command], opts));
+    const bash = gitBashPath(vars);
+    const viaBash = bash ? spawnResult(spawnSync(bash, ['-c', h.command], opts)) : { missing: true };
     if (!viaBash.missing) return viaBash;
-    // No Git Bash on PATH: the platform shell is the closest stand-in, and says so on failure.
+    // No Git Bash found: the platform shell is the closest stand-in, and says so on failure.
     const viaCmd = spawnResult(spawnSync(h.command, { ...opts, shell: true }));
     return viaCmd.error ? { error: `${viaCmd.error} (Git Bash not found; tried cmd)` } : viaCmd;
   }
@@ -198,7 +199,7 @@ function fixPasses(text) {
 function inspect(env) {
   const hooks = userPromptHooks(userSettings(env)).filter((h) => HOOK_RX.test(h.text));
   return hooks.map((h) => {
-    const verdict = judge((prompt) => runHook(h, prompt, env.projectRoot));
+    const verdict = judge((prompt) => runHook(h, prompt, env.projectRoot, env.vars));
     const file = scriptPathOf(h, env.home);
     let fixed = null;
     if (!verdict.error && isBad(verdict) && file && fs.existsSync(file)) {
