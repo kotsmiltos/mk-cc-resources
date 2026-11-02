@@ -20,7 +20,26 @@ and have my vision made and progress captured." Public repo; built first for his
 - His three standing rules live in his personal instructions, each in his words: tests before code (09-10, 10-01), logic before code (10-07), everything is your job (10-25).
 - Nothing personal in shipped files (his global rule; `repo-guard` checks it).
 
-## Where we are (2026-10-28)
+## Where we are (2026-11-02)
+
+- **2 Nov, the five-week review.** His words: "review how it's been going overall. there have been a
+  lot of thigns running. you know what i want and what i am trying to achieve with all this. do soem
+  research, read some stuff see what techniques we can transplant into this to achieve the goal. try
+  to produce understandable things in the way i understand them based on how you get it from our
+  chats and also produce some diagnostics for me and my behaviour and the thigns i seem good at and
+  bad at whileworking and understanding and conveying stuff". Done as a private page for him (17
+  helpers, about 3.3 million tokens, about an hour; every quote and number checked by skeptics).
+  Claude's reading of the result: his projects moved a long way; "progress captured" is the weakest
+  part of his goal (he still asks where things stand about once in 14 messages in Whobe); most misses
+  are Claude's (reading his words bigger, guessing now-or-later wrong, paperwork endings, spending
+  before saying the cost). Six techniques proposed (Claude's, from aviation read-back, hospital alarm
+  management and handovers, specification by example, Shape Up): none built; three questions wait
+  for his yes (Next 0).
+- **2 Nov, found broken during the review and fixed (committed, not pushed):** the scorecard's
+  old-code share divided by every versioned line, so the bike game read about 1 in 4 replies on old
+  plugin code where the truth is 54% (238 of 445); it now counts over the lines that carry the flag
+  (plugin-toolkit 1.24.1). And a 28 Oct test comment named a full Windows system path; repo-guard had
+  not seen it because the file was untracked when it ran.
 
 - **11 Oct, mods:** studied and dropped. His words: "it sounds like we need to drop the mods for now
   and see what improvements we can do to the reviewer."
@@ -70,6 +89,12 @@ and have my vision made and progress captured." Public repo; built first for his
 
 ## Next (whose each is)
 
+0. **His three yeses from the review** (his; one line, "1 yes 2 yes 3 yes" settles it). Claude's
+   guess is yes to each: (1) push the scorecard fix and the test-comment fix; (2) start technique 1,
+   stop re-sending the full session summary each time it changes; (3) replace twin-game's "a
+   datapoint, not a finding" rule with "a concrete complaint is the go". Check: each answered, then
+   done. In the ant game, Claude puts back the tests it loosened without asking (his tests rule
+   already decides it).
 1. **Every open window, twin-game's included, gets `/reload-plugins`** (his; one command per window;
    pushed and installed on this machine 28 Oct). Check: that window's end-of-turn record shows the
    installed version, not an older one.

@@ -5,6 +5,11 @@ matter to someone who installs it. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.24.1] - 2026-11-02
+
+### Fixed
+- **The scorecard's "old plugin code was running" share is now counted honestly.** Only the end-of-reply line records whether old code ran; the helpers' lines carry a version but no such flag. Dividing by every versioned line made the bike game read about 1 in 4 replies on old code when the truth was more than half. Two new keys: `running.flagged_trace_lines` (the lines that carry the flag) and `running.stale_pct` (the share over those; empty, never 0, when no line carries it). `running.versioned_trace_lines` stays a plain count.
+
 ## [1.24.0] - 2026-10-02
 
 ### Added

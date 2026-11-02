@@ -239,6 +239,20 @@ const BLOCK_TEXT = '[turn-end] still unmet after a prior nudge:\n  1. (self-chec
   check('lens: lines, parsed share, verified/refuted/escalations sums, ms p50; dispatches need transcripts', v('lens.lines') === 2 && v('lens.parsed_pct') === 50 && v('lens.verified') === 7 && v('lens.escalations') === 1 && v('lens.dispatches') === 0 && v('trace.lines_per_dispatch') === null);
   check('checks: lines, sessions, checks, failed, mutations, per session', v('checks.lines') === 4 && v('checks.sessions') === 2 && v('checks.checks') === 2 && v('checks.failed') === 1 && v('checks.mutations') === 1 && v('checks.checks_per_session') === 1);
   check('running-vs-installed: stale lines counted among versioned lines; installed vs checkout drift named', v('running.stale_trace_lines') === 1 && v('running.versioned_trace_lines') === 5 && v('running.installed_vs_checkout').kb.checkout === '0.14.0' && !('turn-end' in v('running.installed_vs_checkout')));
+  // Only the reply-end (hook) line carries `stale`; duty lines carry a version and no flag. The
+  // share of fires that ran old code is stale over FLAGGED lines — over versioned lines it read
+  // 27% where the truth was 58% (bike game, measured 2026-11-02).
+  check('running-vs-installed: stale share is over lines that carry the flag, not over every versioned line',
+    v('running.flagged_trace_lines') === 1 && v('running.stale_pct') === 100);
+  {
+    const riv = require('../lib/metrics/running-vs-installed');
+    const hook = (stale) => t({ plugin: 'turn-end', hook: 'turn-end', version: '0.16.0', stale });
+    const duty = (id) => t({ plugin: 'turn-end', duty: id, version: '0.16.0' });
+    const mixed = riv.run({ traces: { 'turn-end': { lines: [hook(true), hook(false), hook(false), duty('context-recall'), duty('session-digest'), duty('acted-on')] } }, installs: {} }).metrics;
+    check('running-vs-installed: 1 stale of 3 flagged reply ends is 33.3%, whatever the 3 duty lines', mixed['running.stale_trace_lines'] === 1 && mixed['running.flagged_trace_lines'] === 3 && mixed['running.versioned_trace_lines'] === 6 && mixed['running.stale_pct'] === 33.3, JSON.stringify(mixed));
+    const none = riv.run({ traces: { 'turn-end': { lines: [duty('context-recall')] } }, installs: {} }).metrics;
+    check('running-vs-installed: no flagged line → stale_pct null, never 0', none['running.flagged_trace_lines'] === 0 && none['running.stale_pct'] === null, JSON.stringify(none));
+  }
   check('briefing-vs-log: registered, honestly null, with the #8 note', v('briefing.contradictions') === null && r.notes.some((n) => n.source === 'briefing-vs-log' && /#8/.test(n.note)));
   // digest-uptake: the COST half rides on the same kb lines (pre-0.13.0 `digest: true` counts as
   // text, the cut one counts as cut). live_used_pct is null BY DESIGN and must SAY so — a silent

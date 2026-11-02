@@ -4,8 +4,8 @@
  * Which bash the hook check (check 6) runs his hook through on Windows (found 2026-10-28).
  *
  * Why: check 6 meant to run his hook through Git Bash, as Claude Code does, but asked for the
- * bare name `bash`. From PowerShell or cmd, the first `bash` on PATH is C:\Windows\System32\bash.exe
- * — the launcher for Linux on Windows (WSL), not Git Bash. Measured on the owner's machine that
+ * bare name `bash`. From PowerShell or cmd, the first `bash` on PATH is the bash.exe in Windows' own
+ * System32 folder — the launcher for Linux on Windows (WSL), not Git Bash. Measured on the owner's machine that
  * day: run from PowerShell, five plain suites failed with "WSL … execvpe(/bin/bash) failed" and
  * check 6 said "the hook did not run when I tried it", although his hook runs on every message.
  * Git Bash is now found from Git's own folder (or CLAUDE_CODE_GIT_BASH_PATH), never by bare name.
