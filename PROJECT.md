@@ -22,6 +22,19 @@ and have my vision made and progress captured." Public repo; built first for his
 
 ## Where we are (2026-11-02)
 
+- **2 Nov, the solution, from eight months.** After the five-week review his words were: "i was
+  hoping for solutions. you read only the recent stuff. i have been using claude for 8 months now.
+  you know what it is i wanna build with this plugin and you know what i overall value and my vision
+  for my workflow with claude." Claude read all 8,551 prompts he typed since 15 Feb (Claude Code's
+  prompt history; full conversations only go back to 28 Sep), the memory of ~30 projects, this repo's
+  history and its earlier versions, and designed ONE workflow solution (Claude's design, three
+  angles, judged, merged, checked by skeptics; 33 helpers, about 6.6 million tokens). His day stays
+  his words only ("where are we", "wrap up", "done", "yes"); new: his asks said back numbered and
+  tagged before work, one project list changed only on proof (target, limits newest-wins, pieces in
+  three states, what waits on him), his week on the status line, "See it:" endings, his liked
+  behaviours as protected examples. Built in 8 slices, each on one word from him. Nothing built yet:
+  13 questions wait (Next 0). Shown to him as a private page with his eight-month habits; the design
+  files are kept untracked in .claude/workflow-redesign-2026-11-02/ for the build.
 - **2 Nov, the five-week review.** His words: "review how it's been going overall. there have been a
   lot of thigns running. you know what i want and what i am trying to achieve with all this. do soem
   research, read some stuff see what techniques we can transplant into this to achieve the goal. try
@@ -89,12 +102,16 @@ and have my vision made and progress captured." Public repo; built first for his
 
 ## Next (whose each is)
 
-0. **His three yeses from the review** (his; one line, "1 yes 2 yes 3 yes" settles it). Claude's
-   guess is yes to each: (1) push the scorecard fix and the test-comment fix; (2) start technique 1,
-   stop re-sending the full session summary each time it changes; (3) replace twin-game's "a
-   datapoint, not a finding" rule with "a concrete complaint is the go". Check: each answered, then
-   done. In the ant game, Claude puts back the tests it loosened without asking (his tests rule
-   already decides it).
+0. **His 13 yeses on the workflow solution** (his; one line, "1 yes 2 yes …" or "the rest is yes").
+   They replace the five-week review's three. Claude's guess is yes to each: (1) build it in slices,
+   only from the toolkit's windows; (2) each slice pushed on one word, windows to reload named;
+   (3) keep full conversations a year; (4) record-keeper off in agent-game for the one list; (5)
+   delete the five memory notes it makes redundant, after their content moves; (6) retire @verify
+   and @fresh; (7) the reload line in game windows too; (8) reword twin-game's "a datapoint, not a
+   finding"; (9) kb hints off in twin-game; (10) the paid replay before each reply-style change;
+   (11) what he meant by "Why can't kb add to my prompts?"; (12) push twin-game's 437 local commits;
+   (13) remove the Serena reads guard, and push today's two fixes. Check: each answered, then done.
+   In the ant game, Claude puts back the tests it loosened without asking (his tests rule decides).
 1. **Every open window, twin-game's included, gets `/reload-plugins`** (his; one command per window;
    pushed and installed on this machine 28 Oct). Check: that window's end-of-turn record shows the
    installed version, not an older one.
