@@ -35,7 +35,7 @@ his own projects.
   specifically the parts that i am habitually using", then: "sounds good lets do it along with
   anything else you might think i could benefit from based on the way i work". What Claude measured:
   helpers do nearly all the work now, and the end-of-turn checks only saw the deciding window. Built,
-  committed, not pushed (so not live anywhere yet):
+  pushed on his "yes" and installed on this machine the same day:
   - The reviewer is given finished helper jobs while others still work, a few at a time. Replayed
     over five real windows: 160 jobs in 76 reviews, where 15 reviews really ran. More reviewer runs
     is the cost.
@@ -58,7 +58,8 @@ his own projects.
 
 ## Next (whose each is)
 
-1. **Push** (his word). Then update the plugins and `/reload-plugins` in open windows.
+1. **`/reload-plugins` in each window that was open on 22 Dec** (his; one command per window). Other
+   machines: update the plugins, then "check my setup".
 2. **See it live** (Claude, in his next window with helpers). Check: a finished job gets its review while
    others work, and no changed test is told twice. If the reviews cost more than they find, the two
    numbers (three jobs, half an hour) are in one place.
