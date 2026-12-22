@@ -46,13 +46,43 @@ const SPEC_MARKER_LIST = [
   'Another Claude session sent a message',
 ];
 
-// The tests-before-code section exactly as the workstream specifies it (his words quoted, then
-// Claude's reading, marked as Claude's).
-const SPEC_TESTS_FIRST_SECTION = [
+// The tests-before-code section as it shipped from 2026-10-02 to 2026-12-22: what a machine set up
+// before his 22 Dec words carries.
+const EARLIER_TESTS_FIRST_SECTION = [
   '### Tests before code (his words)',
   '- 2026-09-10: "while we create this we will need to be creating unit tests before we write the code. the code is then tested on them to see if we hit our targets."',
   '- 2026-10-01: "tests were bent to pass. This is unacceptable."',
   "- Claude's reading: write the test from the ask, run it and see it fail, then write the code. Never change what a test expects in order to make it pass; when a test must change, tell him in one plain line what it checked before and what it checks now.",
+].join('\n');
+
+// The section since 2026-12-22: his answer that day, when Claude asked him test by test whether five
+// changed tests should stay, joins the two quotes; then Claude's reading, marked as Claude's.
+const SPEC_TESTS_FIRST_SECTION = [
+  '### Tests before code (his words)',
+  '- 2026-09-10: "while we create this we will need to be creating unit tests before we write the code. the code is then tested on them to see if we hit our targets."',
+  '- 2026-10-01: "tests were bent to pass. This is unacceptable."',
+  '- 2026-12-22: "the tests are there to help you understand if you hit the marks, not be obstacles or soemthing you can sidestep. if what they are testing is valid or changed then you don\'t need to ask"',
+  "- Claude's reading: write the test from the ask, run it and see it fail, then write the code. Never change, loosen or switch off a test to get work past it. When the behaviour it checks was changed on purpose, change the test with it and do not ask him; tell him in one plain line what it checked before and what it checks now.",
+].join('\n');
+
+// The main-window-and-helpers section (2026-12-22): his December words, each checked word for word
+// against the session records; the list he pasted was Claude's and is marked so; then Claude's
+// reading as working instructions, marked as Claude's.
+const SPEC_HELPERS_SECTION = [
+  '### The main window and its helpers (his words)',
+  '- 2026-12-03: "ideally using this session as a fable brain and use opus helpers to do any of the work"',
+  '- 2026-12-06: "we will from now on work under the rule that this main session will be the brain using fable model and it will use workers of opus to do any work necessary. the brain makes deceisions with only the important context. take this rule that will be propagated into future sessions"',
+  '- 2026-12-11, about test runs that open the game: "they should be used only for thigns that can\'t be tested in code!"',
+  '- 2026-12-15: "Lets incorporate this into the way we work here", under a list of Claude\'s he pasted: "1. Smaller jobs: one or two reports per worker, not four, so no worker grows to 900 thousand. 2. Have the reader check the test plan before the code is written, not the result after. That should remove most second and third rounds. 3. Skip the reader for small, low-risk fixes such as the log clearing. 4. Fix the slow Unity runs: make the runner change, or switch the laptop out of quiet mode. 5. Fewer, bigger landings. 6. Fewer no-news replies from me."',
+  "- Claude's reading, as working instructions for the main window, the one he talks to (a helper does the one job in its brief and does not apply this section to itself):",
+  '  - The main window reads his words, decides, briefs, checks results and talks to him. Work that takes many steps goes to helpers: reading a lot of code, building, long checks, research. Plain talk, a question or a small edit needs no helper: do it directly.',
+  '  - The main window runs on the model he picked for it; helpers run on Opus.',
+  '  - One or two things per helper. Independent helpers run side by side; two never edit the same files at once.',
+  "  - A brief is the helper's whole world: his words that matter, exact and dated; the one job; what done looks like, as a check; the rules that bind it; what to send back, and how short.",
+  '  - For anything large or risky, a second helper checks the plan and its tests before the code is written. A small, low-risk fix needs no second reader.',
+  '  - A helper\'s "done" is not proof: read its check\'s result, or look at the thing itself, before telling him.',
+  '  - Write to him when there is news: something finished, something found, a decision that is his. "Still running" is not news.',
+  '  - Long or heavy runs (the game, a model, a whole test set) are few, and only for what nothing lighter can show: he uses this computer while you work.',
 ].join('\n');
 
 // The logic-before-code section exactly as specified 2026-10-08: his five 7 Oct messages in
@@ -301,7 +331,7 @@ function baselineForNewChecks({ home, project, mk = MK }) {
   writeJson(path.join(claude, 'verifiability-lens.json'), { enabled: true });
   const md = path.join(claude, 'CLAUDE.md');
   const before = fs.existsSync(md) ? fs.readFileSync(md, 'utf8') : '';
-  write(md, `${before.replace(/\n*$/, '\n')}\n${SPEC_TESTS_FIRST_SECTION}\n\n${SPEC_LOGIC_FIRST_SECTION}\n\n${SPEC_JOB_SECTION}\n`);
+  write(md, `${before.replace(/\n*$/, '\n')}\n${SPEC_TESTS_FIRST_SECTION}\n\n${SPEC_LOGIC_FIRST_SECTION}\n\n${SPEC_JOB_SECTION}\n\n${SPEC_HELPERS_SECTION}\n`);
   writeTranscript(home, project, cleanTranscript(Date.now()));
 }
 
@@ -358,7 +388,7 @@ function cli(h, machine, extra = [], vars = {}) {
 const byId = (lines) => Object.fromEntries(lines.filter((l) => l.id).map((l) => [l.id, l]));
 
 module.exports = {
-  PLUGIN, CLI, FIXTURES, MK, MARKERS_NAME, SPEC_MARKER_LIST, SPEC_TESTS_FIRST_SECTION, SPEC_LOGIC_FIRST_SECTION, SPEC_JOB_SECTION, HANDBACK, REAL_HOOK_0924, GOOD_HOOK,
+  PLUGIN, CLI, FIXTURES, MK, MARKERS_NAME, SPEC_MARKER_LIST, SPEC_TESTS_FIRST_SECTION, SPEC_LOGIC_FIRST_SECTION, SPEC_JOB_SECTION, SPEC_HELPERS_SECTION, EARLIER_TESTS_FIRST_SECTION, HANDBACK, REAL_HOOK_0924, GOOD_HOOK,
   OLD_DAYS, HOUR_MS, RULES_TEXT,
   hookWithSpecMarkers, projectSlug, makeHarness, write, writeJson, readJson, patchJson,
   hookSuccess, handbackRecord, queuedHandback, ownerRecord, assistantRecord, sampleTranscript, cleanTranscript, toJsonl, writeTranscript,

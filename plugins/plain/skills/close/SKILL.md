@@ -1,6 +1,6 @@
 ---
 name: close
-description: Close this window when he says so in his own words, short ones included — "wrap up", "close up", "save everything and give me the kickoff", "let's continue in the next session". Keeps what the window did, cleans up what it started, writes the next window's note, and ends the reply with one line for him to copy. Never on its own.
+description: Close this window when he says so in his own words, short ones included — "wrap up", "close up", "save everything and give me the kickoff", "let's continue in the next session", "prepare to go to the next session", "i wanna clear the session and continue work in a new one", "prepare a prompt to kick off the next session". Keeps what the window did, cleans up what it started, writes the next window's note, and ends the reply with one line for him to copy. Never on its own.
 allowed-tools: Bash(node:*), Bash(git:*)
 ---
 

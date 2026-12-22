@@ -35,6 +35,9 @@ function load(rel) {
 }
 const testsFirst = load('../lib/checks/09-tests-before-code');
 
+/** A file shaped like his, holding `section` in the middle of its Rules part. */
+const RULES_LIKE_HIS_WITH = (section) => ['# Global Instructions', '', '## Rules', '', '### Git', '- NEVER push', '', section, '', '### Approach', '- plan first', '', '## Schema Scout', 'text', ''].join('\n');
+
 const run = (m, extra, vars) => T.byId(T.cli(h, m, extra, vars).lines);
 const applyOne = (m, id) => T.cli(h, m, ['--apply', id]).lines.find((l) => l.id === id) || {};
 
@@ -44,8 +47,8 @@ const applyOne = (m, id) => T.cli(h, m, ['--apply', id]).lines.find((l) => l.id 
   const expected = ['style-plugin', 'marketplace-current', 'caveman-off', 'commit-trailer-off', 'no-generalize-first-hook',
     'verification-rules-hook', 'global-claude-md', 'rejected-memory-frame',
     'tests-before-code', 'patterns-reuse-gate-off', 'reviewer-on', 'reviewer-here', 'helper-reports-unmarked', 'windows-terminal',
-    'logic-before-code', 'everything-is-your-job'];
-  check('sixteen checks load in file order, everything-is-your-job (26 Oct) last', JSON.stringify(ids) === JSON.stringify(expected), ids.join(','));
+    'logic-before-code', 'everything-is-your-job', 'main-window-and-helpers'];
+  check('seventeen checks load in file order, main-window-and-helpers (22 Dec) last', JSON.stringify(ids) === JSON.stringify(expected), ids.join(','));
   const good = T.makeMachine(h, 'all-good');
   const r = T.cli(h, good);
   const notFine = r.lines.filter((l) => l.ok !== true);
@@ -114,8 +117,27 @@ const RULES_LIKE_HIS = [
 }
 {
   const m = T.makeMachine(h, 'tf-odd');
-  T.write(m.claudeMd, '# Mine\n\n- While we create this we will need to be creating unit tests before we write\n  the code. The code is then tested on them to see if we hit our targets.\n');
-  check('tests-first worded across two lines and capitalised: still his sentence, fine', (run(m)['tests-before-code'] || {}).ok === true);
+  T.write(m.claudeMd, '# Mine\n\n- While we create this we will need to be creating unit tests before we write\n  the code. The code is then tested on them to see if we hit our targets.\n- The tests are there to help you understand if you hit the marks, not be\n  obstacles or soemthing you can sidestep. If what they are testing is valid or changed then you don\'t need to ask\n');
+  check('tests-first: his 10 Sep and 22 Dec sentences wrapped and capitalised: still his, fine', (run(m)['tests-before-code'] || {}).ok === true);
+}
+{
+  // A machine set up before 22 Dec: the section as the check used to write it.
+  const old = RULES_LIKE_HIS_WITH(T.EARLIER_TESTS_FIRST_SECTION);
+  const m = T.makeMachine(h, 'tf-earlier');
+  T.write(m.claudeMd, old);
+  const r = run(m)['tests-before-code'] || {};
+  check('tests-first as it shipped before 22 Dec: not fine, fixable, and says what is missing', r.ok === false && r.canFix === true && /22 Dec/.test(r.found || '') && /22 Dec/.test(r.fix || ''), JSON.stringify(r));
+  const a = applyOne(m, 'tests-before-code');
+  const after = fs.readFileSync(m.claudeMd, 'utf8');
+  check('the earlier section is replaced where it stands, nothing else changed', a.applied && a.nowOk === true && after === RULES_LIKE_HIS_WITH(SECTION), JSON.stringify(a));
+}
+{
+  // His 10 Sep sentence in a section he reworded: never overwritten, the 22 Dec line handed over.
+  const m = T.makeMachine(h, 'tf-earlier-edited');
+  T.write(m.claudeMd, RULES_LIKE_HIS_WITH(T.EARLIER_TESTS_FIRST_SECTION.replace("- Claude's reading:", '- My own note:')));
+  const r = run(m)['tests-before-code'] || {};
+  check('an earlier section he reworded: not fixable, the exact 22 Dec line to add', r.ok === false && r.canFix === false
+    && (r.guidance || '').includes('not be obstacles or soemthing you can sidestep') && !(r.guidance || '').includes('2026-09-10'), JSON.stringify(r));
 }
 {
   const m = T.makeMachine(h, 'tf-other-words');

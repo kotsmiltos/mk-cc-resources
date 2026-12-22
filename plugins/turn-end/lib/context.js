@@ -83,6 +83,7 @@ const whose = require('./whose-words');
  * as ctx.evidence; evidence.js never requires this module (that would be a cycle).
  */
 const evidence = require('./evidence');
+const { callOf } = require('./transcript-calls');
 
 const { MACHINE_TEXT_MARKERS, TRANSCRIPT_ONLY_MARKERS, WAKE_MARKERS, isMachineText, isWakeText } = whose;
 const MACHINE_TEXT_PREFIXES = MACHINE_TEXT_MARKERS; // prior name, kept for callers
@@ -223,21 +224,9 @@ function extractTurn(transcriptPath) {
           tools.push(c.name);
           // The ORDERED record as well: "did a check run AFTER the last change?" is an
           // ordering fact, and the flat name/target lists cannot express it (self-check).
-          const call = { name: c.name };
-          if (typeof c.id === 'string') call.id = c.id;
-          if (c.input && typeof c.input.file_path === 'string') {
-            targets.push(c.input.file_path);
-            call.target = c.input.file_path;
-          }
-          if (c.input && typeof c.input.subagent_type === 'string') {
-            targets.push(`agent:${c.input.subagent_type}`);
-            call.target = `agent:${c.input.subagent_type}`;
-          }
-          if (c.input && typeof c.input.command === 'string') call.command = c.input.command;
-          // An id-shaped argument (a kb_read of a hinted entry) and WHEN the call happened —
-          // acted-on derivation (task #30) asks "was the hint followed, and after what?"
-          if (c.input && typeof c.input.id === 'string') call.ref = c.input.id;
-          if (at !== null) call.at = at;
+          // One reader for a window's calls and a helper's (lib/transcript-calls.js).
+          const call = callOf(c, at);
+          if (call.target) targets.push(call.target);
           calls.push(call);
         } else if (c.type === 'tool_result') {
           hasToolResult = true;

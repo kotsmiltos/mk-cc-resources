@@ -88,6 +88,7 @@ const path = require('path');
 const fileTouch = require('../file-touch');
 const evidence = require('../evidence');
 const { whileAgentsRun, PRESUMED_GONE_MS } = require('../deferral');
+const helperWork = require('../helper-work');
 
 const MS_PER_MINUTE = 60 * 1000;
 const PRESUMED_GONE_MINUTES = Math.round(PRESUMED_GONE_MS / MS_PER_MINUTE);
@@ -431,6 +432,18 @@ const looksAfter = (ctx, pos) => runsAfter(ctx, pos).filter((r) => LOOK_CHECK_KI
 const refusedCheckAfter = (ctx, pos) => runsAfter(ctx, pos).find((r) => r.refused && r.kind === evidence.KIND.CHECK) || null;
 
 /*
+ * A FINISHED HELPER'S CHECKS after `pos` (2026-12-22, docs/logic-map.md H6). The window changes the
+ * code, then sends a helper to run the tests: that run is the check. Only a helper SENT after the
+ * change speaks for it (one sent before may have run on an older copy).
+ */
+function helperChecksAfter(ctx, pos) {
+  const calls = orderedCalls(ctx) || [];
+  const at = pos && calls[pos.index] ? calls[pos.index].at : null;
+  if (typeof at !== 'number') return [];
+  return helperWork.of(ctx).runs.filter((r) => r.kind === evidence.KIND.CHECK && r.helperStartedAt > at);
+}
+
+/*
  * THE OBLIGATIONS a request's changes create (2026-10-02). Replaying all 129 self-check fires
  * since 19 Sep through the first run-based version showed what closing the wording hatch did to
  * the commonest honest shape — edit code, run the tests, THEN write the notes, copy a screenshot,
@@ -478,6 +491,11 @@ const EVIDENCE = [
     detect(ctx, pos, scope) {
       return (scope === SCOPE.LOOK ? looksAfter(ctx, pos) : checksAfter(ctx, pos)).some(counts);
     },
+  },
+  {
+    id: 'helper-check-after-last-change',
+    serves: () => true,
+    detect: (ctx, pos) => helperChecksAfter(ctx, pos).some(counts),
   },
   {
     /*
@@ -553,7 +571,8 @@ function verdict(ctx) {
  */
 function greenAfterLastChange(ctx) {
   const latest = new Map();
-  for (const r of checksAfter(ctx, obligations(ctx).codeAt)) if (counts(r)) latest.set(r.head, r);
+  const { codeAt } = obligations(ctx);
+  for (const r of [...checksAfter(ctx, codeAt), ...helperChecksAfter(ctx, codeAt)]) if (counts(r)) latest.set(r.head, r);
   const runs = [...latest.values()];
   return runs.length > 0 && runs.every((r) => !r.failed && r.exit === 0);
 }

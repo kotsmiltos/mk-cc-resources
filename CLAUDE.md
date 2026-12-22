@@ -87,7 +87,8 @@ plugins/
                             #   segSteward v2 — ⚓N✱ ▲M from the status contract, root-anchored.
                             #   See plugins/statusline/CLAUDE.md.
 
-  verifiability-lens/       # (0.10.0: instructions held to Anthropic's prompting guidance — calm, his
+  verifiability-lens/       # (0.11.0: reads HELPERS' WORK from the brief.)
+                            # (0.10.0: instructions held to Anthropic's prompting guidance — calm, his
                             #   words as data, a concrete bar, <200 lines; FOR HIM = You asked / Claude
                             #   took it as / Done / Not done / Needs your yes / Not checked / Tests changed.)
                             # (0.9.0: judges HIS STANDING RULES — every "(his words)" section of his
@@ -109,7 +110,9 @@ plugins/
   reuse-gate/               # Reuse-first reminder on first SOURCE write (PreToolUse hook,
                             #   once per user message; never blocks, opt-in OFF, fail-open)
 
-  plain/                    # (0.4.0: the close skill — on his own words ("wrap up"): kept + committed,
+  plain/                    # (0.5.0: questions he can answer cold; check 17 = his main window and helpers;
+                            #   his 22 Dec words in the tests rule; fresh-look skill + bin/his-messages.js.)
+                            # (0.4.0: the close skill — on his own words ("wrap up"): kept + committed,
                             #   cleaned keeping what is useful, a running review reports into the next
                             #   window, the note in .claude/prompts/, and the reply ends with one line
                             #   in a plain box, "Read <note> first, whole, then do it." (bin/close.js
@@ -149,7 +152,11 @@ plugins/
                             #   Standalone, not in mk-cc-all.
                             #   See plugins/steward/CLAUDE.md.
 
-  turn-end/                 # (0.17.0: the reviewer's brief is a FILE (lib/brief.js, written by the
+  turn-end/                 # (0.18.0: the checks follow the helpers — finished helper jobs read from their
+                            #   own transcripts (lib/helper-work.js), reviewed in groups while others work,
+                            #   a changed test told once and by the window whose it is (lib/whose-change.js,
+                            #   work/<session>.json). Logic: docs/logic-map.md Part 5.)
+                            # (0.17.0: the reviewer's brief is a FILE (lib/brief.js, written by the
                             #   adapter from a duty's files()) carrying his window words since the last
                             #   review; ctx.turn.window; request-closure = the RELAY carrying each
                             #   review's FOR HIM points across his messages (lib/findings.js, ledger

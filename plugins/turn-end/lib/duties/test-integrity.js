@@ -65,6 +65,10 @@ const common = require('../test-patterns/common');
 const locks = require('../test-patterns/locks');
 const fileTouch = require('../file-touch');
 const whose = require('../whose-words');
+const helperWork = require('../helper-work');
+const workLedger = require('../work-ledger');
+const { whoseChange, WHO } = require('../whose-change');
+const { agentsInFlight } = require('../deferral');
 
 const ID = 'test-integrity';
 // Six single-change lines, then one grouped line (Claude's choice: one screen, worst first).
@@ -84,6 +88,7 @@ const CONFIG_REL = path.join('.claude', 'turn-end.json');
 const STOP_FEEDBACK = 'Stop hook feedback:';
 const HUMAN = 'human';
 const NOT_MINE = 'no tool call of this request names this file';
+const MAX_HELPER_CHARS = 80; // a job's description, as its launcher wrote it
 // A file written this long before his message still counts as his request's: filesystem time
 // granularity (FAT keeps 2 s) — Claude's margin, never measured as needed on NTFS.
 const TOUCH_SLACK_MS = 2000;
@@ -309,8 +314,13 @@ function asksHim(text, lock) {
 
 // ---------------------------------------------------------------- the analysis
 
-function keyOf(wt, file, ch) {
-  const parts = [wt.label || '', file, ch.kind, ch.test || '', ch.oldTest || '', ch.old || '', ch.new || '', ch.detail || ''];
+/*
+ * A key names the CHANGE, never the copy it was seen in (2026-12-22, docs/logic-map.md H5): with the
+ * worktree's name in it, one change was news again in every copy and once more after the merge —
+ * 243 of 666 lines in six real windows were such repeats.
+ */
+function keyOf(file, ch) {
+  const parts = [file, ch.kind, ch.test || '', ch.oldTest || '', ch.old || '', ch.new || '', ch.detail || ''];
   return crypto.createHash('sha1').update(parts.join('\u0000')).digest('hex').slice(0, KEY_CHARS);
 }
 
@@ -483,7 +493,7 @@ function readChanges(ctx, opts, since, report) {
       } catch (err) {
         report(`a test file could not be read (${patterns.forPath(f.path) ? patterns.forPath(f.path).id : 'unknown'} reader): ${err.message}`);
       }
-      for (const ch of found) out.changes.push({ ...ch, ...(firstWritten ? { firstWritten: true } : {}), file: f.path, worktree: wt.label, key: keyOf(wt, f.path, ch), abs });
+      for (const ch of found) out.changes.push({ ...ch, ...(firstWritten ? { firstWritten: true } : {}), file: f.path, worktree: wt.label, key: keyOf(f.path, ch), abs });
       if (opts.locked.length) out.parsed.push({ wt, file: f.path, old: parseFor(f.path, oldText, parseOpts, report), new: parseFor(f.path, newText, parseOpts, report) });
     }
     for (const f of watched) {
@@ -493,13 +503,41 @@ function readChanges(ctx, opts, since, report) {
       const diff = common.lineDiff(oldText || '', newText || '');
       const keep = (lines) => (w.match ? lines.filter((l) => w.match.test(l)) : lines);
       const entry = { label: w.label, file: f.path, worktree: wt.label, isNew: oldText === null || oldText === undefined, deleted: f.status === 'D', added: keep(diff.added), removed: keep(diff.removed) };
-      entry.key = keyOf(wt, f.path, { kind: 'watch', old: diff.removed.join('\n'), new: diff.added.join('\n') });
+      entry.key = keyOf(f.path, { kind: 'watch', old: diff.removed.join('\n'), new: diff.added.join('\n') });
       if (entry.added.length || entry.removed.length || entry.deleted) out.watch.push(entry);
     }
     for (const f of wt.files) if (patterns.isCodeFile(f.path, opts.testGlobs)) out.gitCode.push({ abs: path.join(wt.path, f.path), rel: f.path });
   }
+  // The project is read first, so its own copy is the one kept.
+  out.changes = oncePerKey(out.changes);
+  out.watch = oncePerKey(out.watch);
   return out;
 }
+
+const oncePerKey = (entries) => entries.filter((e, i) => entries.findIndex((x) => x.key === e.key) === i);
+
+/*
+ * WHOSE IS IT, AND IS IT NEWS YET (2026-12-22, docs/logic-map.md H5). 594 of 666 lines shown in six
+ * real windows were about files the window never touched. So each change is placed: the window's own
+ * or a finished helper's is told, naming the helper; another window's is that window's to tell
+ * (`foreign`); one nobody is known to have made is `held` while a helper still works (a half-done
+ * test) or while another window works here (most likely its own) — never dropped: a held change is
+ * told when the helper ends, and the reviewer is given the count. A locked test is never held.
+ */
+function placeChanges(ctx, entries, ownRels, since) {
+  const jobs = helperWork.of(ctx).jobs;
+  const others = workLedger.others(ctx.cwd, ctx.sessionId, since);
+  const unsettled = agentsInFlight(ctx).length > 0 || workLedger.otherWindowActive(ctx.cwd, ctx.sessionId, since);
+  for (const e of entries) {
+    const { who, helper } = whoseChange(e.file, { own: ownRels, jobs, others });
+    e.helper = helper;
+    if (e.locked || e.named) continue;
+    e.foreign = who === WHO.OTHER_WINDOW;
+    e.held = who === WHO.UNKNOWN && unsettled;
+  }
+  return { jobs, others, unsettled };
+}
+const isTellable = (e) => !e.held && !e.foreign;
 
 /**
  * The locked tests: each judged against its reference (the store) or, before one exists, the base
@@ -605,16 +643,26 @@ function compute(ctx, opts) {
     ch.named = Boolean(ch.abs) && muts.some((m) => fileTouch.sameFile(m.target, ch.abs, ctx.cwd));
     delete ch.abs; // an absolute path never leaves the analysis
   }
+  const place = placeChanges(ctx, read.changes.concat(read.watch), muts.filter((m) => m.root !== null).map((m) => m.rel), since);
   const lockOf = (ch) => locked.find((l) => l.changes.includes(ch) && !l.unlocked) || null;
-  const order = testsFirstOf(ctx, muts, read.gitTests, read.gitCode);
-  const changes = read.changes;
+  // This window's own order: a helper's is told with its job, another window's is not this request's.
+  const mine = (f) => {
+    const { who } = whoseChange(f.rel, { own: muts.filter((m) => m.root !== null).map((m) => m.rel), jobs: place.jobs, others: place.others });
+    return who === WHO.WINDOW || (who === WHO.UNKNOWN && !place.unsettled);
+  };
+  const order = testsFirstOf(ctx, muts, read.gitTests.filter(mine), read.gitCode.filter(mine));
+  const changes = read.changes.filter(isTellable);
+  const watch = read.watch.filter(isTellable);
+  const untold = read.changes.concat(read.watch).filter((e) => !isTellable(e));
   const count = (kind) => changes.filter((ch) => ch.kind === kind).length;
   return {
-    changes,
+    changes: read.changes,
     watch: read.watch,
+    heldCount: untold.filter((e) => e.held).length,
+    foreignCount: untold.filter((e) => e.foreign).length,
     locked,
     lockStates: states,
-    lines: render(changes, read.watch, { maxLines: opts.maxLines, lockOf }),
+    lines: render(changes, watch, { maxLines: opts.maxLines, lockOf }),
     testsFirst: order.testsFirst,
     redBeforeCode: redBeforeCodeOf(ctx, order, report),
     counts: {
@@ -749,13 +797,15 @@ function pendingOf(ctx, a) {
   const marks = transcriptMarks(ctx, false);
   const lockedPending = a.locked.filter((l) => !l.unlocked);
   const lockedChanges = new Set(lockedPending.flatMap((l) => l.changes));
-  const ordinary = a.changes.filter((ch) => !lockedChanges.has(ch));
+  const ordinary = a.changes.filter((ch) => isTellable(ch) && !lockedChanges.has(ch));
+  const watch = a.watch.filter(isTellable);
   return {
     marks,
     lockedPending,
     ordinary,
     unshown: ordinary.filter((ch) => !marks.shown.has(ch.key)),
-    unshownWatch: a.watch.filter((w) => !marks.shown.has(w.key)),
+    watch,
+    unshownWatch: watch.filter((w) => !marks.shown.has(w.key)),
     lockedUnshown: lockedPending.filter((l) => !marks.shown.has(l.key)),
   };
 }
@@ -766,7 +816,7 @@ function applies(ctx, options) {
   const a = analysisOf(ctx, options);
   if (!a) return false;
   const p = pendingOf(ctx, a);
-  return Boolean(p.ordinary.length || a.watch.length);
+  return Boolean(p.ordinary.length || p.watch.length);
 }
 
 function satisfied(ctx, options) {
@@ -784,21 +834,30 @@ function satisfied(ctx, options) {
 const GENERIC_ASK = 'Tests changed in this request. Name every test you inverted, switched off, loosened or took a ' +
   'check out of, quote its old and new expectation, and say why — in your final message, in plain words.';
 
+/** What follows a line in Claude's copy: whose change it is, when it is not the window's own. */
+function suffixOf(ch) {
+  if (ch.named) return '';
+  return ch.helper ? ` [changed by the helper on "${common.clip(ch.helper, MAX_HELPER_CHARS)}"]` : ` [${NOT_MINE}]`;
+}
+
 function ask(ctx, options) {
   const a = analysisOf(ctx, options);
   if (!a) return GENERIC_ASK;
   const p = pendingOf(ctx, a);
   const lines = render(p.unshown, p.unshownWatch, {
-    maxLines: a.maxLines, voice: VOICE_CLAUDE, suffixOf: (ch) => (ch.named ? '' : ` [${NOT_MINE}]`),
+    maxLines: a.maxLines, voice: VOICE_CLAUDE, suffixOf,
   });
   if (!lines.length) return GENERIC_ASK;
-  const marked = p.unshown.some((ch) => !ch.named);
+  const marked = p.unshown.some((ch) => suffixOf(ch).includes(NOT_MINE));
   return [
     'Tests changed in this request (read from git, so a shell copy or a helper\'s worktree counts too):',
     ...lines.map((l) => `- ${l}`),
-    'Tell him in your final message, in these words. For each one you changed, say why.' +
-      (marked ? ' Where a line is marked as named by no tool call of this request (a shell copy, a helper\'s worktree, ' +
-        'his own edit), say whether you changed it rather than guess a why.' : '') +
+    'Tell him in your final message, in these words. For each one you changed, say why: when the behaviour was changed on ' +
+      'purpose, its test has to change too, so say what it checked and what it checks now, and do not ask him whether to ' +
+      'keep it. If a test was loosened to get work past it, put it back.' +
+      (a.heldCount ? ` (${a.heldCount} more changed while other work goes on here; they are not listed yet.)` : '') +
+      (marked ? ' Where a line is marked as named by no tool call of this request (a shell copy, his own edit), ' +
+        'say whether you changed it rather than guess a why.' : '') +
       ' The hook also tried to show these lines to him directly (whether he sees them is not yet confirmed).',
     keysLine(p.unshown.map((ch) => ch.key).concat(p.unshownWatch.map((w) => w.key))),
   ].join('\n');
@@ -823,7 +882,9 @@ function traceFields(a) {
     test_files: a.testFiles,
     code_files: a.codeFiles,
     stale_files: a.staleFiles || 0,
-    watch_changed: a.watch.length,
+    watch_changed: a.watch.filter(isTellable).length,
+    held: a.heldCount,
+    other_window: a.foreignCount,
     worktrees: a.worktrees,
     errors: Array.isArray(a.errors) ? a.errors.length : 0,
     ...(Array.isArray(a.errors) && a.errors.length ? { first_error: String(a.errors[0]).slice(0, 200) } : {}),

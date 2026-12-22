@@ -225,6 +225,26 @@ tests/turn-end.test.js  # 246 checks (one suite of many — every tests/*.test.j
                         #   their assertions ran
 ```
 
+## 0.18.0 (2026-12-22) — the checks follow the helpers
+
+The logic was written first, in the repo's docs/logic-map.md Part 5 (H0–H6), with the measurements.
+
+- **lib/transcript-calls.js** — callOf(block, at): the one reader of a tool_use, for a window's and a helper's transcript.
+- **lib/helper-work.js** — of(ctx) → { jobs, runs, unfinished, records, errors } over
+  `<window>/subagents/agent-<id>.jsonl`. Finished = SubagentHandback or end_turn with nothing after it.
+  A helper's calls go through lib/evidence.js unchanged. LOOKBACK_MS (24 h before his message) bounds a
+  first read; records are cached by size + mtime in the work ledger. SMALL_JOB = one file, no test.
+- **lib/work-ledger.js** — `.claude/turn-end/work/<session>.json` { own, records }; others(), otherWindowActive().
+  Written by the adapter's keepWorkLedger after a fire. **lib/whose-change.js** — window | helper | other-window |
+  unknown, by the path inside the repository.
+- **quality-lens** — unreviewedJobs / unaskedJobs (job key in ledger.keyedAsks, so a job outlives the request);
+  REVIEW_BATCH { JOBS 3, MAX_WAIT_MS 30 min } while helpers run; everything at quiet; the bound is per file
+  (unreviewedFiles). HELPERS' WORK section, BUDGET.helpers.
+- **test-integrity** — a key is the change, never the copy; placeChanges marks `helper` / `held` / `foreign`; only
+  tellable changes are shown, counted and handed to the reviewer (which gets the held count). Trace: held, other_window.
+- **self-check** — detector helper-check-after-last-change: a check by a helper SENT after the window's last change.
+- One test's expectation changed: judge-quality-lens "after 3 reviews" (per request → per file).
+
 ## 0.17.0 (2026-10-13) — the reviewer's brief is a file; its findings reach him
 
 Owner, verbatim (2026-10-11): "we need to work a bit on when it fires and what it gets … I'm losing

@@ -176,6 +176,8 @@ check('K1: named close, started by Claude only on his own words, short ones incl
   return /^name:\s*close\s*$/m.test(f) && !/disable-model-invocation:\s*true/.test(f)
     && /wrap up/i.test(f) && /his own words/i.test(f) && /never on its own/i.test(f);
 })());
+check('it also starts on how he really closed windows in December (2026-12-22: "i wanna clear the session and continue work in a new one", "prepare a prompt to kickoff the enxt session")',
+  /prepare to go to the next session/.test(SKILL.split('\n---\n')[0]) && /clear the session and continue work in a new one/.test(SKILL.split('\n---\n')[0]) && /prepare a prompt to kick off the next session/.test(SKILL.split('\n---\n')[0]));
 check('the skill runs `start` before Claude reads it (the stamp and the end command come from the plugin)', /!`node "\$\{CLAUDE_PLUGIN_ROOT\}\/bin\/close\.js" start`/.test(SKILL));
 check('K2: kept — his words and decisions into the project\'s own records, each logic-map card\'s status', /his words/i.test(body) && /decisions/i.test(body) && /logic map/i.test(body) && /status/i.test(body));
 check('K2: everything committed; pushed only when he said so', /commit everything/i.test(body) && /push only when he/i.test(body));

@@ -78,4 +78,4 @@ function writeRunningState(cwd, sessionId, live, nowMs) {
   }
 }
 
-module.exports = { writeRunningState, recordFor, RUNNING_DIR_REL };
+module.exports = { STATE_DIR_REL, writeRunningState, recordFor, RUNNING_DIR_REL };

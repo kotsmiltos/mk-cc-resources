@@ -82,8 +82,8 @@ user terms). **B** marks what the `mk-cc-all` bundle carries; everything else in
 
 | Plugin | | Version | What it is for |
 |---|---|---|---|
-| [turn-end](plugins/turn-end/README.md) | | 0.17.0 | The single blocking end-of-turn hook, so no other plugin needs one. Plugins ship *duties*; one runner checks them against real state and emits ONE message per request |
-| [verifiability-lens](plugins/verifiability-lens/README.md) | | 0.10.0 | Sorts every claim into verified / unverifiable / cannot-tell, reads the code and docs to confirm or refute it, and presses unfinished work to continue |
+| [turn-end](plugins/turn-end/README.md) | | 0.18.0 | The single blocking end-of-turn hook, so no other plugin needs one. Plugins ship *duties*; one runner checks them against real state and emits ONE message per request |
+| [verifiability-lens](plugins/verifiability-lens/README.md) | | 0.11.0 | Sorts every claim into verified / unverifiable / cannot-tell, reads the code and docs to confirm or refute it, and presses unfinished work to continue |
 | [thorough-mode](plugins/thorough-mode/README.md) | | 1.17.0 | Keyword modifiers — `@verify`, `@debug`, `@ship`, `@fresh`, `@prompt`, `@present`, `@build`, `@fc` (fewer clicks) — and a check that kickoffs saved this sitting carry the `@prompt` header lines |
 | [reuse-gate](plugins/reuse-gate/README.md) | | 0.2.0 | One reuse-first reminder per message, at the moment code is first written |
 
@@ -99,7 +99,7 @@ user terms). **B** marks what the `mk-cc-all` bundle carries; everything else in
 
 | Plugin | | Version | What it is for |
 |---|---|---|---|
-| [plain](plugins/plain/README.md) | | 0.4.0 | Short answers in plain words, the same on every machine; before costly work the first line says how your words were read and what it costs. Plus "check my setup", logic-first building (map the logic by component before any code), and closing a window with one line to copy for the next |
+| [plain](plugins/plain/README.md) | | 0.5.0 | Short answers in plain words, the same on every machine; before costly work the first line says how your words were read and what it costs. Plus "check my setup", logic-first building (map the logic by component before any code), and closing a window with one line to copy for the next |
 | [statusline](plugins/statusline/README.md) | | 0.3.0 | Model · task · directory · steward anchor · a normalized context-usage bar · a "reopen this window" hint when plugins updated |
 | [alert-sounds](plugins/alert-sounds/README.md) | | 1.1.1 | Sound, notification, taskbar flash when Claude finishes or needs permission |
 | [schema-scout](plugins/schema-scout/README.md) | B | 1.2.1 | Explore any XLSX / CSV / JSON file's real schema from the CLI |

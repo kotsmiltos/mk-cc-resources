@@ -14,7 +14,8 @@ machine is set up the way you want.
 **The reply style.** Short answers in plain words. Before work that takes long, costs money or
 is hard to undo, the first sentence says what Claude thinks you want, in your words, and what it
 will cost. When one of your words could mean two things, it says so and which one it goes with.
-One plain question you can answer with "yes" or a correction, never a menu. Things are called
+A question makes sense on its own: what happens today, what would change, and a guess you can
+answer with "yes" or a correction, never a menu. Things are called
 what they are to you, not by folder names or symbols. It shows you the thing here instead of
 sending you to a file. "Done" means what you will see in your own sessions: if something still
 needs a push, it says so.
@@ -36,7 +37,8 @@ runs on and tells you, here, what is fine and what is not:
    receives), and still prints its rules on your own messages;
 7. your personal CLAUDE.md does not offer `++`, and its Generalize-First part is limited to code;
 8. no memory still carries the "six classes" frame you rejected;
-9. your personal CLAUDE.md carries your tests-before-code rule in your words;
+9. your personal CLAUDE.md carries your tests-before-code rule in your words, your 22 Dec ones
+   included;
 10. patterns and reuse-gate are off;
 11. the second-opinion reviewer is on for you, and how often it runs (read from the turn-end you
     have installed);
@@ -47,7 +49,9 @@ runs on and tells you, here, what is fine and what is not:
     twin-game messages), pointing at the how-to below;
 16. your personal CLAUDE.md carries your everything-is-your-job rule in your words (your 25 Oct
     messages): what should be working and is found broken gets fixed at its cause, within what
-    you asked.
+    you asked;
+17. your personal CLAUDE.md carries how the main window and its helpers work, in your December
+    words: one window decides and talks to you, helpers do the long work.
 
 The helper-report and terminal lines never change anything. It changes nothing until you say yes, backs up every file before changing it (under
 `~/.claude/backups/plain-check-setup/`), and for what it cannot change gives you the exact step.
@@ -80,11 +84,17 @@ closes it; it never does on its own:
   "Read <the note> first, whole, then do it." Just above it: "Type /clear, then paste this:", with
   /reload-plugins first when the window runs older plugins than are installed.
 
+**A fresh look.** Say something like "we have a new model, take a look at what we've been doing" or
+"pick out my requests and my gripes". Claude reads your own messages from the saved sessions,
+groups what you are still waiting for, checks each against what is really there, leaves out what
+you already turned down, fixes what was agreed and is broken, and answers in a few lines.
+
 ## Why this style
 
 Replayed on six of your real messages and judged blind: under the old setup 0 of 54 replies
 passed; under this style 29 of 54 did. Two lines were then reworded, and on the three messages
-that had failed, 21 of 27 replies passed (0 of 27 before).
+that had failed, 21 of 27 replies passed (0 of 27 before). The line on questions changed again on 22 Dec and has not
+been replayed since.
 
 ## Install
 

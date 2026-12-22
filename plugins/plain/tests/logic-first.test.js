@@ -43,7 +43,7 @@ const applyOne = (m, id = ID) => T.cli(h, m, ['--apply', id]).lines.find((l) => 
 // ---------------------------------------------------------------- the check and its text
 {
   const ids = loadChecks().map((c) => c.id);
-  check('the logic-first check loads in file order, right before everything-is-your-job (2026-10-26)', ids[ids.length - 2] === ID && ids[ids.length - 1] === 'everything-is-your-job', ids.join(','));
+  check('the logic-first check loads in file order, right before everything-is-your-job (2026-10-26)', ids.includes(ID) && ids[ids.indexOf(ID) + 1] === 'everything-is-your-job', ids.join(','));
   check('the section the check adds is word for word the specified one', logicFirst.SECTION === SECTION);
   check('the recognised sentence is his 7 Oct one', logicFirst.SENTENCE === SENTENCE, logicFirst.SENTENCE);
   check('the section quotes only his words, then one line marked as Claude\'s reading',

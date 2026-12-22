@@ -176,7 +176,7 @@
       "source": "./plugins/verifiability-lens",
       "displayName": "Verifiability Lens",
       "description": "A strict work-quality guardian: sorts every claim into verified, unverifiable or cannot-tell, reads the code and docs to confirm or refute it, and presses unfinished work to continue.",
-      "version": "0.10.0",
+      "version": "0.11.0",
       "author": {
         "name": "kotsmiltos"
       },
@@ -277,7 +277,7 @@
       "source": "./plugins/turn-end",
       "displayName": "Turn End",
       "description": "The single blocking Stop hook, so no other plugin needs one. Plugins ship duties; one runner checks each against real state and emits ONE consolidated tail per request.",
-      "version": "0.17.0",
+      "version": "0.18.0",
       "author": {
         "name": "kotsmiltos"
       },
@@ -358,7 +358,7 @@
       "source": "./plugins/plain",
       "displayName": "Plain",
       "description": "Short answers in plain words; how your words were read before costly work. A setup check, logic-first building, and closing a window with one line to copy.",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "author": {
         "name": "kotsmiltos"
       },

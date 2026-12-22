@@ -4,6 +4,17 @@ All notable changes to **plain** are recorded here, newest first, in the terms t
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-22
+
+### Added
+- **A seventeenth check: how the main window and its helpers work.** Your December words ("this main session will be the brain … it will use workers of opus to do any work necessary") go word for word into your personal instructions, so every project has them and you stop retyping them. After them comes Claude's reading, for the main window only: helpers for long work and none for plain talk or a small edit; one or two things per helper; a brief that carries everything the helper needs; a result checked before you are told; a message to you when there is news. It names no model version: the main window runs on the one you picked.
+- **Fresh look: "we have a new model, take a look at what we've been doing".** Say it in words like those; there is no command to remember. Claude reads your own messages (never helpers', notices or command output), groups what you still wait for, checks each against what is really there, reads what you already turned down so it is never offered again, fixes what was agreed and is broken, and answers in a few lines.
+- Closing a window also starts on the words you used in December: "prepare to go to the next session", "clear the session and continue work in a new one", "prepare a prompt to kick off the next session".
+
+### Changed
+- **Questions make sense on their own.** Each one says what you see or what happens today, what would change, and Claude's guess, so "yes" or a correction is enough. Names from the work are explained or left out, and what you could not know Claude decides and tells you in one line. Several questions are fine when each stands alone; before, the style asked for one. In three December exchanges 11 of 27 questions had come back as "I don't know what you're talking about".
+- **Your tests rule carries your 22 Dec words** ("the tests are there to help you understand if you hit the marks, not be obstacles …"). A test whose behaviour was changed on purpose is changed without asking you and told in one line; loosening one to get work past it is still never acceptable. On a machine that already has the rule, "check my setup" brings it up to date where it stands; if you reworded it, you get the line to add instead.
+
 ## [0.4.0] - 2026-10-27
 
 ### Added

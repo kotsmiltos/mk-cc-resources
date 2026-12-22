@@ -461,7 +461,10 @@ check('an old snapshot with no ordered calls: WHAT CHANGED lists the files the f
 
 // ---------------------------------------------------------------- the bound on re-reviews
 
-check(`after ${ql.MAX_REVIEWS_PER_REQUEST} reviews of one request, a later change is not sent back — the final message names it unchecked`, () => {
+// Changed 2026-12-22 (docs/logic-map.md H4, on purpose): the bound counted reviews of a REQUEST, whatever
+// they covered, so any later change stayed unchecked; now it counts passes over the same FILE, and a
+// file the reviewer has not had that often is still reviewed (his yes to "checks each finished job").
+check(`after ${ql.MAX_REVIEWS_PER_REQUEST} reviews of one file, a later change to it is not sent back — the final message names it unchecked; another file still is`, () => {
   const lensCall = (i) => ({ name: 'Agent', id: `toolu_L${i}`, target: 'agent:verifiability-lens:verifiability-lens', at: 1000 * (10 * i + 2) });
   const toolCalls = [];
   const helpers = [];
@@ -470,16 +473,20 @@ check(`after ${ql.MAX_REVIEWS_PER_REQUEST} reviews of one request, a later chang
     toolCalls.push(lensCall(i));
     helpers.push({ toolUseId: `toolu_L${i}`, agentId: `a00000000000000${i}0`, target: 'agent:verifiability-lens:verifiability-lens', launchedAt: 1000 * (10 * i + 2), reportedAt: 1000 * (10 * i + 8) });
   }
-  toolCalls.push({ name: 'Edit', target: `${J.PROJECT}/src/late.ts`, at: 100000 });
   const base = ctxFor(plain);
-  const ctx = { ...base, turn: { ...base.turn, toolCalls, helpers, agentsInFlight: [], toolNames: toolCalls.map((c) => c.name), toolTargets: toolCalls.map((c) => c.target) } };
+  const withLast = (target) => {
+    const calls = toolCalls.concat({ name: 'Edit', target, at: 100000 });
+    return { ...base, turn: { ...base.turn, toolCalls: calls, helpers, agentsInFlight: [], toolNames: calls.map((c) => c.name), toolTargets: calls.map((c) => c.target) } };
+  };
+  assert.ok(/subagent_type:/.test(ql.ask(withLast(`${J.PROJECT}/src/late.ts`))), 'a file it never had is reviewed');
+  const ctx = withLast(J.SOURCE_FILE);
   assert.strictEqual(ql.applies(ctx), true);
   assert.strictEqual(ql.satisfied(ctx), false, 'the late change is unreviewed, and unasked');
   const ask = ql.ask(ctx);
   assert.ok(!/subagent_type:/.test(ask), 'no further dispatch is asked for');
   // Changed 2026-10-13: the old ask named the FOR HIM label "Claimed without a check"; the list is
   // relabelled (Not checked), so the ask now says in plain words that the changes stay unchecked.
-  assert.ok(ask.includes('late.ts') && /unchecked/.test(ask) && /tell him/.test(ask), ask);
+  assert.ok(ask.includes('chat.ts') && /unchecked/.test(ask) && /tell him/.test(ask), ask);
   assert.deepStrictEqual(ql.files(ctx), [], 'no brief: nothing is asked of the reviewer');
 });
 

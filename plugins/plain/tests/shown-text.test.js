@@ -76,17 +76,27 @@ const SENTENCE_LINES = [
   'while we create this we will need to be creating unit tests before we write',
   'the code. the code is then tested on them to see if we hit our targets.',
 ];
+// The words that joined the rule on 2026-12-22.
+const ADDED_LINES = [
+  'the tests are there to help you understand if you hit the marks, not be obstacles or soemthing you can',
+  "sidestep. if what they are testing is valid or changed then you don't need to ask",
+];
+// name -> [what opens a sentence's first line, what opens its second]
 const WRAPS = {
-  'a blockquote over two lines': `# Mine\n\n> ${SENTENCE_LINES[0]}\n> ${SENTENCE_LINES[1]}\n`,
-  'a nested blockquote': `# Mine\n\n> > ${SENTENCE_LINES[0]}\n> > ${SENTENCE_LINES[1]}\n`,
-  'a quoted list item': `# Mine\n\n> - ${SENTENCE_LINES[0]}\n>   ${SENTENCE_LINES[1]}\n`,
-  'a numbered item with a continuation line': `# Mine\n\n1. ${SENTENCE_LINES[0]}\n   ${SENTENCE_LINES[1]}\n`,
+  'a blockquote over two lines': ['> ', '> '],
+  'a nested blockquote': ['> > ', '> > '],
+  'a quoted list item': ['> - ', '>   '],
+  'a numbered item with a continuation line': ['1. ', '   '],
 };
-for (const [name, text] of Object.entries(WRAPS)) {
+const wrapped = ([first, second], ...sentences) => `# Mine\n\n${sentences.map((s) => `${first}${s[0]}\n${second}${s[1]}\n`).join('')}`;
+for (const [name, marks] of Object.entries(WRAPS)) {
   const m = T.makeMachine(h, `wrap-${name.replace(/\W+/g, '-')}`);
-  T.write(m.claudeMd, text);
-  const r = T.byId(T.cli(h, m).lines)['tests-before-code'] || {};
-  check(`his sentence in ${name}: recognised, so no second section is offered`, r.ok === true, JSON.stringify(r));
+  const read = (text) => { T.write(m.claudeMd, text); return T.byId(T.cli(h, m).lines)['tests-before-code'] || {}; };
+  const both = read(wrapped(marks, SENTENCE_LINES, ADDED_LINES));
+  check(`his sentences in ${name}: recognised, so no second section is offered`, both.ok === true, JSON.stringify(both));
+  const first = read(wrapped(marks, SENTENCE_LINES));
+  check(`only his 10 Sep sentence in ${name}: no second section offered, just the 22 Dec line to add`,
+    first.ok === false && first.canFix === false && /2026-12-22/.test(first.guidance || '') && !/2026-09-10/.test(first.guidance || ''), JSON.stringify(first));
 }
 {
   const m = T.makeMachine(h, 'wrap-other-words');

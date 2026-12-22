@@ -4,6 +4,11 @@ All notable changes to **verifiability-lens** are recorded here, newest first, i
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-22
+
+### Changed
+- **The reviewer knows helpers' work.** turn-end 0.18.0 hands it each finished helper job (files, folder, checks, tests first or not); its instructions say what that part is and that most of the work is there.
+
 ## [0.10.0] - 2026-10-13
 
 Asked on 13 Oct: "make sure we are also using the proper prompting techniques. educate yourself on the latest best ways to prompt opus 5.5 and see what has been good for me too", and "sounds good" to "a short list from the reviewer … what you asked, how Claude read it, what's done, what isn't, and what needs your yes."

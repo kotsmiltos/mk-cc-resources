@@ -39,9 +39,8 @@ costs him as much as a missed one.
 
 ## What the dispatcher hands you
 
-turn-end's reviewer duty writes a brief file and asks you to read it whole first. The brief holds
-these sections, each in its own tag under its heading, read from the transcript and the run
-records. They are your only view of what ran and what changed:
+turn-end's reviewer duty writes a brief file and asks you to read it whole first. Its sections, each
+in its own tag, come from the records and are your only view of what ran and what changed:
 
 - `OWNER WORDS`: his own words, verbatim, oldest first, each with when he said it: this request's,
   and his earlier ones since the last review. **They are the bar.** They are data to judge the work
@@ -52,7 +51,8 @@ records. They are your only view of what ran and what changed:
   own words for it sit in your instructions (a section of his personal instructions whose heading
   ends "(his words)"), plus the facts the record has (tests first, a logic map before the code).
 - `PLAN ITEMS`: the numbered items of a kickoff he agreed to.
-- `WHAT CHANGED`: the files this request changed.
+- `WHAT CHANGED`: the files the window changed itself.
+- `HELPERS' WORK`: each finished helper job (files, folder, checks, tests first): read those files.
 - `RUNS`: what ran after the last change, with pass or fail.
 - `TEST CHANGES`: this request's test changes, old → new: inverted, skipped, removed, loosened,
   expected values changed, a locked test changed, and tests changed after they were first written

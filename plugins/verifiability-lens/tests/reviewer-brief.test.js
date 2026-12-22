@@ -70,7 +70,7 @@ const NON_ESCALATION_RX = /\b(do not|don't|does not|doesn't|not|no need to|need 
 const ASKED_FOR_EXEMPTION_RX = /asked[ -]for/i;
 
 // The dispatch sections, exactly as the turn-end dispatcher is asked to write them.
-const SECTIONS = ['OWNER WORDS', 'PLAN ITEMS', 'WHAT CHANGED', 'RUNS', 'TEST CHANGES'];
+const SECTIONS = ['OWNER WORDS', 'PLAN ITEMS', 'WHAT CHANGED', "HELPERS' WORK", 'RUNS', 'TEST CHANGES'];
 // The plain lines and lists, in order, under the exact heading `FOR HIM:`. Changed 2026-10-13 (his
 // "sounds good" to "what you asked, how Claude read it, what's done, what isn't, and what needs your
 // yes"): this checked the five lists Done / Not done / Claimed without a check / Tests changed /

@@ -4,6 +4,21 @@ All notable changes to **turn-end** are recorded here, newest first, in the term
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-12-22
+
+Your "sounds good lets do it" (22 Dec) to checks that follow the helpers. In one project's December windows helpers ran 27,207 commands and the windows themselves 535, and the end-of-turn checks only read the windows' own.
+
+### Added
+- **Helpers' work counts.** What each finished helper changed and ran is read from the helper's own record. The reviewer's brief has a new part, HELPERS' WORK: each job, its files, its checks after its last change, and whether its test came first.
+- **Whose change is it.** Each window keeps a small list of the files its work touched, under `.claude/turn-end/work/`, so one window's work is not reported in another.
+
+### Changed
+- **The reviewer no longer waits for silence.** It was put off at 600 of 779 stops because some helper was running. Now it is asked while others still work, once three jobs are finished or one has waited half an hour; small fixes wait for the quiet, and a job still waiting when you type again is kept. Replayed over five real windows: 160 finished jobs covered by 76 reviews, where 15 reviews really ran, so expect more reviewer runs in a day full of helpers.
+- **At most three reviews of the same file per request.** It used to be three reviews per request, whatever they covered.
+- **A changed test is told once.** The same change in a helper's copy and again after the merge is one change (243 of 666 lines in six windows were such repeats). The line names the helper's job. A half-done test is held until its helper ends; another window's is left to that window.
+- **You are not asked whether to keep a test** whose behaviour was changed on purpose: Claude tells you what it checked and what it checks now. A test loosened to get work past it goes back. Your words, 22 Dec: "if what they are testing is valid or changed then you don't need to ask".
+- **A check a helper ran for you counts:** the window changes code, a helper sent after that runs the tests, and the window is not asked to run them again.
+
 ## [0.17.0] - 2026-10-13
 
 Asked on 11 Oct ("we need to work a bit on when it fires and what it gets … I'm losing track and I don't know if what I said is being followed or what if Claude understood is being followed"), then on 13 Oct "sounds good" to the fixes below, with the review staying a background helper ("i like the ability to add things or the option not to wait for it") and every prompt held to Anthropic's current guidance and to what worked in your own sessions.

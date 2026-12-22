@@ -44,7 +44,7 @@ const applyOne = (m, id = ID) => T.cli(h, m, ['--apply', id]).lines.find((l) => 
 // ---------------------------------------------------------------- the check and its text
 {
   const ids = loadChecks().map((c) => c.id);
-  check('the check loads, last in file order', ids[ids.length - 1] === ID, ids.join(','));
+  check('the check loads, right after logic-first', ids.indexOf(ID) === ids.indexOf('logic-before-code') + 1 && ids.includes(ID), ids.join(','));
   check('the section the check adds is word for word the agreed one', job.SECTION === SECTION);
   check('the recognised sentence is his, and not in the heading', job.SENTENCE === SENTENCE && !HEADING.includes(SENTENCE) && SECTION.includes(SENTENCE));
   const lines = SECTION.split('\n');
@@ -59,7 +59,7 @@ const applyOne = (m, id = ID) => T.cli(h, m, ['--apply', id]).lines.find((l) => 
 {
   const m = T.makeMachine(h, 'job-good');
   const r = run(m);
-  check('a machine with all three sections: fine, nothing to fix', r.ok === true && r.canFix === false, JSON.stringify(r));
+  check('a machine with all his sections: fine, nothing to fix', r.ok === true && r.canFix === false, JSON.stringify(r));
 }
 
 // ---------------------------------------------------------------- his file today: logic-first is the last rule

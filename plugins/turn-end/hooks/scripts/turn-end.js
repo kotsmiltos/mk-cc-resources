@@ -31,6 +31,9 @@ const runningState = require('../../lib/running-state');
 const { fireFacts, inFlightCount } = require('../../lib/fire-facts');
 const testIntegrity = require('../../lib/duties/test-integrity');
 const dutyFiles = require('../../lib/duty-files');
+const evidence = require('../../lib/evidence');
+const helperWork = require('../../lib/helper-work');
+const workLedger = require('../../lib/work-ledger');
 
 const CONFIG_REL = path.join('.claude', 'turn-end.json');
 const PLUGIN_ROOT = path.join(__dirname, '..', '..');
@@ -248,6 +251,7 @@ async function main() {
     writeTrace(cwd, derived.line);
   }
   if (nextLedger !== ledger) ledgerStore.writeLedger(cwd, nextLedger);
+  keepWorkLedger(cwd, ctx, config, sessionId);
   // This window's running ≠ installed record for the statusline, refreshed every fire but only
   // where turn-end keeps state — AFTER this fire's own writes, so the fire on which a duty first
   // acts here records it too (lib/running-state.js). Fail-soft, never the decision.
@@ -320,6 +324,30 @@ function keepDutyFiles(cwd, ctx, askedIds) {
     } catch (err) {
       process.stderr.write(`[turn-end] ${id}: files not written: ${(err && err.message) || err}\n`);
     }
+  }
+}
+
+/*
+ * WHOSE WORK, KEPT (2026-12-22, docs/logic-map.md H2). After the fire: the files this window changed
+ * itself, and what its helpers' transcripts held, so another window can tell this one's work from
+ * its own and a finished helper is read once. Only where turn-end keeps state (lib/work-ledger.js)
+ * and only while a duty that reads it is on. Fail-soft, named on stderr, never the decision.
+ */
+const WORK_READERS = ['quality-lens', 'test-integrity', 'self-check'];
+
+function keepWorkLedger(cwd, ctx, config, sessionId) {
+  const off = (id) => Boolean(config.duties && config.duties[id] && config.duties[id].enabled === false);
+  if (WORK_READERS.every(off)) return;
+  try {
+    const own = { ...workLedger.read(cwd, sessionId).own };
+    const calls = (ctx.turn && ctx.turn.toolCalls) || [];
+    for (const m of evidence.of(ctx).changes) {
+      const at = calls[m.index] && calls[m.index].at;
+      if (typeof at === 'number') own[helperWork.placeOf(m.target, cwd).rel] = at;
+    }
+    workLedger.write(cwd, sessionId, { own, records: helperWork.of(ctx).records }, Date.now());
+  } catch (err) {
+    process.stderr.write(`[turn-end] work ledger not kept: ${err.message}\n`);
   }
 }
 

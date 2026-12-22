@@ -19,6 +19,10 @@ output-styles/plain.md   # THE MEASURED TEXT, unchanged except `force-for-plugin
                          #   frontmatter. Do not edit the body without re-measuring: the replay
                          #   (6 real messages, blind-judged) scored 0/54 before, 29/54 with it,
                          #   21/27 on the three failing messages after two lines were reworded.
+                         #   Point 3 (questions) was replaced 2026-12-22 on his yes: the scores
+                         #   above are the text before it. Point 3 alone, measured that day: the same twelve raw notes, two fresh Opus writers
+                         #   per version; questions that stand alone (Claude's judging): new 16 of 17,
+                         #   old about 18 of 24; the new ones also decided the technical ones themselves.
                          #   force-for-plugin was TESTED 2026-09-23 with --plugin-dir: the
                          #   session's instructions carried the style and not "Concise Style
                          #   Active"; the stream-json init line still says the SETTING — never
@@ -49,13 +53,20 @@ bin/close.js             # (0.4.0) `start` (the clock stamp + the exact `end` co
 lib/close/               # constants (every name, number and fixed line), note (the K5 check: in the
                          #   folder, three header lines in order, word bound), stale (turn-end's
                          #   running/<window>.json)
+skills/fresh-look/       # (0.5.0) starts on his words ("we have a new model, take a look …"): his messages,
+                         #   then what he turned down, each open ask checked against what is really there
+bin/his-messages.js      # (0.5.0) his own messages for this project (--all, --since); reads only
+lib/his-messages.js      # whose a record is (sender first, text last; script sessions out), keys redacted,
+                         #   long pastes cut. The marker list is check 06's, never a second copy
 bin/check-setup.js       # CLI: one JSON line per check; --apply <ids>; --home/--cwd for tests
 lib/runner.js            # loads lib/checks/*.js in file order — THE extension surface; contract
                          #   at the top; a throwing check becomes "could not check", never a pass
 lib/his-words-section.js # (0.3.0) one of his rules in his words in his personal CLAUDE.md, built
-                         #   from a spec (heading, sentence, quotes, plain labels): 09 tests-first
-                         #   and 15 logic-first are its two users; a third rule = a third spec file
-lib/checks/NN-*.js       # one check each (16; 16 = everything-is-your-job, his 25 Oct rule); a fix is offered only when the fixed state passes the
+                         #   from a spec (heading, sentence, quotes, plain labels): 09, 15, 16
+                         #   and 17 are its users; a new rule = a new spec file. `added` (0.5.0) = words
+                         #   that joined a section later: a section exactly as shipped before is replaced
+                         #   where it stands, one he reworded only gets the missing line as a manual step
+lib/checks/NN-*.js       # one check each (17; 16 = everything-is-your-job, 17 = the main window and its helpers); a fix is offered only when the fixed state passes the
                          #   same check (06 runs the edited hook from a temp copy; 07, 09 and 15 re-run
                          #   their predicate on the edited text; 11/12 only when every problem found
                          #   is fixable) — otherwise exact manual steps. 13 and 14 never fix.
@@ -89,6 +100,10 @@ tests/logic-first.test.js              # check 15 on his file's real shape, wrap
 tests/map-the-logic.test.js            # the how-to + its form: his rules, the seven sections, his quotes
 tests/close.test.js                    # closing: note check, stale line, `end`'s box, the skill's steps,
                                        #   /next gone from everything the plugin ships
+tests/everything-your-job.test.js      # check 16
+tests/main-window-helpers.test.js      # check 17: his words, the reading for the main window only
+tests/questions-cold.test.js           # the style's third point and the style's size
+tests/fresh-look.test.js               # whose messages are listed, on fixture sessions; the how-to
 tests/helpers/machine.js # shared fixture homes (not a suite); HOME/USERPROFILE sentinel stays empty
 ```
 
@@ -124,4 +139,9 @@ tests/helpers/machine.js # shared fixture homes (not a suite); HOME/USERPROFILE 
   completely). The note is saved under .claude/prompts/ (a bare `-p` window without his settings
   blocks writes there; his own windows wrote 45 of 45 notes there in 30 days). Testing a typed
   `/close` from Git Bash needs MSYS_NO_PATHCONV=1, or the shell turns it into a folder path.
+- 0.5.0 (2026-12-22): his "sounds good lets do it" to Claude's review of his habits. Logic in the
+  repo's docs/logic-map.md Part 5 (H7–H10). Measured that day: 11 of 27 of Claude's numbered
+  questions in three December exchanges came back as not understood; he had typed the
+  main-window-and-helpers setup out in five projects. Every quote in checks 09 and 17 was checked
+  word for word against the session records; never reword them.
 - Not in the mk-cc-all bundle: the bundle carries skills only and would drop the output style.

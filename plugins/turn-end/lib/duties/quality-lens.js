@@ -66,6 +66,8 @@ const { agentsInFlight, whileAgentsRun } = require('../deferral');
 const standingRules = require('../standing-rules');
 const logicFirst = require('../logic-first');
 const brief = require('../brief');
+const helperWork = require('../helper-work');
+const { relKey } = require('../whose-change');
 
 const DUTY_ID = 'quality-lens';
 const CONFIG_REL = path.join('.claude', 'verifiability-lens.json');
@@ -340,9 +342,11 @@ function computeTestRecord(ctx) {
     testsFirst: v.testsFirst,
     redBeforeCode: v.redBeforeCode,
     earlier: 0,
+    held: Number.isInteger(v.heldCount) ? v.heldCount : 0,
   };
-  const changes = list(v.changes).filter((x) => x && typeof x === 'object');
-  const watch = list(v.watch).filter((x) => x && typeof x === 'object');
+  const tellable = (x) => x && typeof x === 'object' && !x.held && !x.foreign;
+  const changes = list(v.changes).filter(tellable);
+  const watch = list(v.watch).filter(tellable);
   if (!changes.length && !watch.length) return whole; // the minimal shape: nothing to place
   const spanStart = turnOf(ctx).userRequestAt;
   const shown = changes.concat(watch).some((x) => typeof x.key === 'string') ? keysShownBefore(ctx, spanStart) : new Set();
@@ -432,7 +436,11 @@ function computeSpanChanges(ctx) {
   const lastAt = last && calls[last.index] && isTime(calls[last.index].at) ? calls[last.index].at : null;
   const files = [];
   for (const m of muts) if (!files.includes(m.target)) files.push(m.target);
-  return { ordered: true, muts, files, lastIndex: last ? last.index : -1, lastAt, any: muts.length > 0 || testChanged() };
+  const testsChanged = !muts.length && testChanged();
+  return {
+    ordered: true, muts, files, lastIndex: last ? last.index : -1, lastAt, testsChanged,
+    any: muts.length > 0 || testsChanged || unreviewedJobs(ctx).length > 0,
+  };
 }
 
 // ---------------------------------------------------------------- the reviews in this span
@@ -664,7 +672,7 @@ function askedSince(ctx, dutyId, since) {
  * to fit. His words now have the brief's own bounds (brief.WORDS_FILE_CHARS, PER_MESSAGE_CHARS); the
  * other sections keep the budgets below — each says what it left out. Every cut is SAID.
  */
-const BUDGET = Object.freeze({ rules: 450, plan: 550, changed: 350, runs: 450, tests: 700 });
+const BUDGET = Object.freeze({ rules: 450, plan: 550, changed: 350, helpers: 4000, runs: 450, tests: 700 });
 const MAX_ITEM_CHARS = 120;
 const MAX_HEADING_CHARS = 60;
 const MAX_PATH_CHARS = 120;
@@ -675,7 +683,7 @@ const MAX_TEST_LINE_CHARS = 260;
 const MAX_LOCKED_WORDS_CHARS = 120;
 const MAX_LOCKED_LINE_CHARS = 300;
 
-const SECTION_NAMES = Object.freeze(['OWNER WORDS', 'HIS STANDING RULES', 'PLAN ITEMS', 'WHAT CHANGED', 'RUNS', 'TEST CHANGES']);
+const SECTION_NAMES = Object.freeze(['OWNER WORDS', 'HIS STANDING RULES', 'PLAN ITEMS', 'WHAT CHANGED', "HELPERS' WORK", 'RUNS', 'TEST CHANGES']);
 const MAX_RULE_LINE_CHARS = 300;
 const MESSAGE_CUT = 'the rest of this message is left out here for size';
 const PASTED_KICKOFF_CUT = 'the rest is the kickoff he pasted; its numbered items are under PLAN ITEMS';
@@ -892,11 +900,47 @@ function changedSection(ctx, ch, budget = BUDGET.changed) {
   if (!ch.files.length) {
     // Ordered and empty: the only changes are the tests the record shows. Unordered and empty:
     // nothing names the files — left out, so the reviewer says what it could not see.
-    return ch.ordered ? 'WHAT CHANGED: no file this session edited itself — the changes are the tests under TEST CHANGES' : null;
+    if (!ch.ordered) return null;
+    return unreviewedJobs(ctx).length
+      ? "WHAT CHANGED: no file this session edited itself — its helpers did the work, listed in the next section"
+      : 'WHAT CHANGED: no file this session edited itself — the changes are the tests under TEST CHANGES';
   }
   const head = ch.ordered ? 'WHAT CHANGED (files, in the order first changed):' : 'WHAT CHANGED (files this request touched; the order was not recorded):';
   const lines = ch.files.map((f) => ({ text: `- ${clip(shownPath(ctx, f), MAX_PATH_CHARS)}`, item: true }));
   return [head, ...fitLines(lines, budget, (left) => `- … and ${left} more file(s)`)].join('\n');
+}
+
+/*
+ * HELPERS' WORK (2026-12-22, docs/logic-map.md H4). One line per finished helper job no review has
+ * covered: what it was asked for, its files, how its checks ended after its last change, and
+ * whether its test came before its code — all read from the helper's own transcript. A job done in
+ * a copy of the project names that folder: the files may not be in the project yet.
+ */
+const MAX_JOB_FILES = 8;
+const MAX_JOB_RUNS = 3;
+
+function jobLine(ctx, job) {
+  const files = job.changes.map((c) => clip(c.rel, MAX_PATH_CHARS));
+  const shown = files.slice(0, MAX_JOB_FILES).join(', ') + (files.length > MAX_JOB_FILES ? ` and ${files.length - MAX_JOB_FILES} more` : '');
+  const elsewhere = relKey(job.root) !== relKey(path.resolve(ctx.cwd || '.')) ? ` (in ${job.root})` : '';
+  const runs = job.runsAfter.filter((r) => r.finished && r.ran !== false);
+  const ran = runs.length
+    ? `after its last change: ${runs.slice(-MAX_JOB_RUNS).map((r) => runLine(r).replace(/^- /, '')).join('; ')}`
+    : 'no check after its last change';
+  const order = [factOf('tests first (written before the code)', job.testsFirst), factOf('a test failed before the code was written', job.redBeforeCode)].filter(Boolean);
+  return `- ${clip(oneLine(job.description), MAX_ITEM_CHARS)}: changed ${shown}${elsewhere}; ${ran}${order.length ? `; ${order.join('; ')}` : ''}`;
+}
+
+function helpersSection(ctx, budget = BUDGET.helpers) {
+  const jobs = unreviewedJobs(ctx);
+  if (!jobs.length) return null;
+  const lines = jobs.map((job) => ({ text: jobLine(ctx, job), item: true }));
+  const running = agentsInFlight(ctx).length;
+  return [
+    "HELPERS' WORK (each finished job no review has covered yet, from the helper's own record):",
+    ...fitLines(lines, budget, (left) => `- … and ${left} more finished job(s)`),
+    running ? `(${running} helper(s) still at work; their unfinished changes are not part of this review)` : null,
+  ].filter(Boolean).join('\n');
 }
 
 /*
@@ -1035,7 +1079,10 @@ function testsSection(tests, budget = BUDGET.tests) {
   const earlier = tests.earlier > 0
     ? `- (${tests.earlier} test change(s) made before this message are still uncommitted — not this request's, not listed)`
     : null;
-  if (!tests.lines.length && !locked.length) return ['TEST CHANGES: none', earlier, ...facts].filter(Boolean).join('\n');
+  const held = tests.held > 0
+    ? `- (${tests.held} more test change(s) nobody here is known to have made yet: other work is still going on in this project — not listed)`
+    : null;
+  if (!tests.lines.length && !locked.length) return ['TEST CHANGES: none', earlier, held, ...facts].filter(Boolean).join('\n');
   const lines = tests.lines.map((l) => ({ text: `- ${clip(oneLine(l), MAX_TEST_LINE_CHARS)}`, item: true }));
   const lockedText = locked.length ? clip(`- LOCKED (a test that carries his words) changed: ${locked.join('; ')}`, MAX_LOCKED_LINE_CHARS) : null;
   return [
@@ -1043,6 +1090,7 @@ function testsSection(tests, budget = BUDGET.tests) {
     ...fitLines(lines, budget, (left) => `- … and ${left} more test change(s)`),
     lockedText,
     earlier,
+    held,
     ...facts,
   ].filter(Boolean).join('\n');
 }
@@ -1054,6 +1102,7 @@ function briefSections(ctx, ch, kickoff) {
     rulesSection(ctx, BUDGET.rules),
     planSection(kickoff, BUDGET.plan),
     changedSection(ctx, ch, BUDGET.changed),
+    helpersSection(ctx, BUDGET.helpers),
     runsSection(ch, evidenceOf(ctx), BUDGET.runs),
     testsSection(testRecordOf(ctx), BUDGET.tests),
   ].filter(Boolean);
@@ -1067,7 +1116,8 @@ function briefText(ctx, ch = spanChanges(ctx)) {
 
 /** Where this request's brief lives, project-relative: one file per window, request and last change. */
 function briefRelOf(ctx, ch) {
-  const changeKey = isTime(ch.lastAt) ? ch.lastAt : ch.lastIndex;
+  const times = unreviewedJobs(ctx).map((j) => j.finishedAt).concat(isTime(ch.lastAt) ? [ch.lastAt] : []);
+  const changeKey = times.length ? Math.max(...times) : ch.lastIndex;
   return brief.briefRel(ctx && ctx.sessionId, turnOf(ctx).ownerPromptId || (ctx && ctx.promptId), changeKey);
 }
 
@@ -1109,24 +1159,96 @@ function askFor(where) {
 }
 
 /*
- * A BOUND ON RE-REVIEWS of one request (Claude's choice). Each new change after a review asks for
- * another; a reviewer that keeps finding something and a session that keeps editing would loop for
- * as long as the owner message lasts — the runner's fire budget resets on every wake. Measured in
- * the sitting that motivated this duty: passes 1-3 found real defects, passes 4-8 were the reviewer
- * repairing its own prior characterisations. So three finished reviews per owner message; a change
- * after the third is named to him as unchecked instead.
+ * THE WORK NO REVIEW HAS COVERED (2026-12-22, docs/logic-map.md H4). His "sounds good lets do it"
+ * to "The reviewer checks each finished job instead of waiting for silence". A request's work is the
+ * window's own changes plus its finished helper jobs; a job is covered by a review that did the
+ * work and STARTED after the job finished.
+ */
+const goodReviews = (ctx) => reviewsInSpan(ctx).filter((r) => r.finished && !r.lost);
+
+/** Did this review start after a piece of work ({ index, at })? By time where both have one, else by place. */
+function startedAfter(review, work) {
+  if (isTime(review.startedAt) && isTime(work.at)) return review.startedAt > work.at;
+  return review.index !== null && Number.isInteger(work.index) && review.index > work.index;
+}
+
+/*
+ * A job outlives the request it finished in: when he types again before its review, it is still
+ * waiting. So its reviews are read window-wide, and what was asked about it is kept by the job's own
+ * key across his messages (the ledger's keyedAsks), never by the request.
+ */
+const jobKey = (job) => `${job.id}@${job.finishedAt}`;
+
+function unreviewedJobs(ctx) {
+  return memo(ctx, 'unreviewedJobs', () => {
+    const inWindow = list((turnOf(ctx).window || {}).helpers).filter((h) => isReviewerHelper(h) && isTime(h.reportedAt) && isTime(h.launchedAt));
+    const requestStart = turnOf(ctx).userRequestAt;
+    const earlier = inWindow.filter((h) => isTime(requestStart) && h.launchedAt < requestStart).map((h) => ({ startedAt: h.launchedAt, index: null }));
+    const reviews = goodReviews(ctx).concat(earlier);
+    return helperWork.of(ctx).jobs.filter((job) => !reviews.some((r) => startedAfter(r, { at: job.finishedAt })));
+  });
+}
+
+/** The unreviewed jobs this duty has not asked about yet, in this request or an earlier one. */
+function unaskedJobs(ctx) {
+  const asked = new Set(list(((ctx.ledger || {}).keyedAsks || {})[DUTY_ID]));
+  return unreviewedJobs(ctx).filter((job) => !asked.has(jobKey(job)));
+}
+
+/*
+ * GROUPED WHILE HELPERS WORK. One review per finished job would have started 119 passes in five of
+ * his real windows, where these two numbers cover the same jobs in 76 (replayed 2026-12-22;
+ * Claude's numbers). A small fix never starts one by itself; at the quiet everything left is asked.
+ */
+const REVIEW_BATCH = Object.freeze({ JOBS: 3, MAX_WAIT_MS: 30 * 60 * 1000 });
+
+function batchReady(ctx) {
+  const waiting = unaskedJobs(ctx).filter((job) => !helperWork.isSmall(job));
+  return waiting.length >= REVIEW_BATCH.JOBS || waiting.some((job) => ctx.now - job.finishedAt >= REVIEW_BATCH.MAX_WAIT_MS);
+}
+
+/*
+ * A BOUND ON RE-REVIEWS of one FILE in one request (Claude's choice). A reviewer that keeps finding
+ * something and a session that keeps editing would loop for as long as the owner message lasts —
+ * the runner's fire budget resets on every wake. Measured in the sitting that motivated this duty:
+ * passes 1-3 found real defects, passes 4-8 were the reviewer repairing its own prior
+ * characterisations. Until 2026-12-22 the bound counted reviews, whatever they covered, so in a
+ * long request with many helpers the fourth job on went unreviewed. Now it counts the passes over
+ * the same file.
  */
 const MAX_REVIEWS_PER_REQUEST = 3;
 const MAX_BOUND_FILES = 5;
 
-function boundReachedAsk(ctx, ch, reviews) {
-  const lastReviewed = Math.max(-1, ...reviews.filter((r) => r.finished && !r.lost && r.index !== null).map((r) => r.index));
-  const late = [];
-  for (const m of ch.muts) if (m.index > lastReviewed && !late.includes(m.target)) late.push(m.target);
-  const files = late.slice(-MAX_BOUND_FILES).map((f) => shownPath(ctx, f)).join(', ') || 'files';
-  return `The reviewer has checked this request ${reviews.filter((r) => r.finished && !r.lost).length} times, the most one ` +
-    `request gets, and ${files} changed after its last pass. No further review is asked for this request, so those ` +
-    'changes stay unchecked: tell him so in plain words in your message, naming what changed.';
+/** Every piece of work of the request: [{ rel, index, at }] — a window change, or a job's file at its finish. */
+function workOf(ctx, ch) {
+  const calls = orderedCalls(ctx) || [];
+  const own = ch.muts.map((m) => ({ rel: shownPath(ctx, m.target), index: m.index, at: calls[m.index] ? calls[m.index].at : null }));
+  const waiting = new Set(unreviewedJobs(ctx));
+  const jobs = helperWork.of(ctx).jobs.filter((j) => waiting.has(j) || j.finishedAt > turnOf(ctx).userRequestAt);
+  return own.concat(jobs.flatMap((j) => j.changes.map((c) => ({ rel: c.rel, index: null, at: j.finishedAt }))));
+}
+
+/** The files with work no review has covered: Map(file key → { rel, passes }), passes = reviews it had. */
+function unreviewedFiles(ctx, ch) {
+  const reviews = goodReviews(ctx);
+  const byFile = new Map();
+  for (const w of workOf(ctx, ch)) {
+    const key = relKey(w.rel);
+    if (!byFile.has(key)) byFile.set(key, { rel: w.rel, passes: new Set(), open: false });
+    const f = byFile.get(key);
+    // The first review that started after this piece of work is the one that covered it.
+    const covering = reviews.find((r) => startedAfter(r, w));
+    if (covering) f.passes.add(covering);
+    else f.open = true;
+  }
+  return [...byFile.values()].filter((f) => f.open).map((f) => ({ rel: f.rel, passes: f.passes.size }));
+}
+
+function boundReachedAsk(ctx, ch) {
+  const files = unreviewedFiles(ctx, ch).slice(-MAX_BOUND_FILES).map((f) => f.rel).join(', ') || 'files';
+  return `The reviewer has already checked ${files} ${MAX_REVIEWS_PER_REQUEST} times in this request, the most one file ` +
+    'gets, and there are newer changes since. No further review is asked for, so those changes stay unchecked: ' +
+    'tell him so in plain words in your message, naming what changed.';
 }
 
 // ---------------------------------------------------------------- the duty
@@ -1182,19 +1304,29 @@ function satisfactionOf(ctx) {
     if (dispatchedLens(ctx)) return SATISFIED_BY.DISPATCHED_ORDER_UNKNOWN;
     return askedSince(ctx, DUTY_ID, null) ? SATISFIED_BY.ASKED : null;
   }
+  if (unaskedJobs(ctx).length) return null;
+  // Nothing of the window's own to cover: its finished jobs decide, reviewed or asked about.
+  if (ch.lastIndex < 0 && !ch.testsChanged) return unreviewedJobs(ctx).length ? SATISFIED_BY.ASKED : reviewedBy(ctx, goodReviews(ctx).pop());
   const review = coveringReview(ctx, ch);
+  if (review) return reviewedBy(ctx, review);
+  return askedSince(ctx, DUTY_ID, ch.lastAt) ? SATISFIED_BY.ASKED : null;
+}
+
+/** How a request whose work is reviewed stands: asked for by this duty, or started on its own. */
+function reviewedBy(ctx, review) {
   if (review) {
     // Asked BEFORE the review started (or the ledger cannot say when): its dispatcher had the ask.
     const askedAt = lastAskedAt(ctx);
     if (wasAsked(ctx) && (askedAt === null || review.startedAt === null || askedAt <= review.startedAt)) return SATISFIED_BY.REVIEWED_AFTER_ASK;
-    return SATISFIED_BY.REVIEWED_UNASKED;
   }
-  return askedSince(ctx, DUTY_ID, ch.lastAt) ? SATISFIED_BY.ASKED : null;
+  return SATISFIED_BY.REVIEWED_UNASKED;
 }
 
-/** True when this fire's ask is the one that starts a review (not the bound's "stays unchecked"). */
+/** True when this fire's ask starts a review: some unreviewed file is still under the bound. */
 function asksForReview(ctx, ch) {
-  return !(ch.ordered && reviewsInSpan(ctx).filter((r) => r.finished && !r.lost).length >= MAX_REVIEWS_PER_REQUEST);
+  if (!ch.ordered) return true;
+  const open = unreviewedFiles(ctx, ch);
+  return !open.length || open.some((f) => f.passes < MAX_REVIEWS_PER_REQUEST);
 }
 
 module.exports = {
@@ -1214,8 +1346,8 @@ module.exports = {
   },
 
   /*
-   * Nothing to ask while the work is still being produced by helpers, nothing to judge while the
-   * reviewer itself runs — its report decides — and no review while a check still runs in the
+   * While helpers work, a group of finished jobs is asked about once it is worth a review (H4); nothing is
+   * asked while the reviewer itself runs — jobs that finish meanwhile share the next one — and no review while a check still runs in the
    * background (the run record's `pending`): the reviewer would read "still running" where the
    * result belongs. The reason names the reviewer and who started it, so a review the session
    * launched on its own is on the record (the trace's `deferred`).
@@ -1223,7 +1355,10 @@ module.exports = {
   defer(ctx) {
     const running = agentsInFlight(ctx);
     if (running.length) {
-      if (!running.some((a) => typeof a.target === 'string' && AGENT_RX.test(a.target))) return whileAgentsRun(ctx);
+      if (!running.some((a) => typeof a.target === 'string' && AGENT_RX.test(a.target))) {
+        // Finished jobs are reviewed while the others work, a few at a time (REVIEW_BATCH).
+        return batchReady(ctx) ? null : whileAgentsRun(ctx);
+      }
       const who = wasAsked(ctx) ? 'asked for by this duty' : 'started by the session on its own';
       return `deferred: the reviewer is still running (${who}) — ${running.length} background agent(s) in flight; its report decides`;
     }
@@ -1244,8 +1379,13 @@ module.exports = {
 
   ask(ctx) {
     const ch = spanChanges(ctx);
-    if (!asksForReview(ctx, ch)) return boundReachedAsk(ctx, ch, reviewsInSpan(ctx));
+    if (!asksForReview(ctx, ch)) return boundReachedAsk(ctx, ch);
     return reviewAsk(ctx, ch);
+  },
+
+  /** What this ask was about, kept across his messages (lib/ledger.js keyedAsks): the waiting jobs. */
+  askKey(ctx) {
+    return unaskedJobs(ctx).map(jobKey);
   },
 
   /*

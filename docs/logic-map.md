@@ -1965,3 +1965,227 @@ Status: new · 2026-10-11
 ## Next window
 
 (written when this window ends)
+
+# Part 5 · One deciding window and its helpers (started 2026-12-22)
+
+## Helpers — his wants
+
+1. "we will from now on work under the rule that this main session will be the brain using fable model and it will use workers of opus to do any work necessary. the brain makes deceisions with only the important context. take this rule that will be propagated into future sessions" (2026-12-06)
+2. "you spent hours testing but your tests are very bad apparently and useless, you need to cut down on the number of low impact tests and make them overall more effective." (2026-12-10)
+3. "Lets incorporate this into the way we work here" (2026-12-15), under a list he pasted: smaller jobs; the reader before the code, not after; no reader for small low-risk fixes; fewer, bigger landings; fewer no-news replies.
+4. "I don't know what you're talking about" / "I'm not quite sure what's the 2 plus you're talking about" (2026-12-20); "not sure what that is", "not sure what this means" (2026-12-22): answers to Claude's numbered questions.
+5. "the tests are there to help you understand if you hit the marks, not be obstacles or soemthing you can sidestep. if what they are testing is valid or changed then you don't need to ask" (2026-12-22)
+6. "sounds good lets do it along with anything else you might think i could benefit from based on the way i work" (2026-12-22), to Claude's three: checks that follow the helpers; questions he can answer cold; his way of working written once for every project.
+
+Standing: "tests were bent to pass. This is unacceptable." (2026-10-01); "i like the review outside of the turn" (2026-10-13); "trying to gate this is a lost cause" (2026-09-21).
+
+## Helpers — what we saw (2026-12-22, every session since 11 Nov; auto-chess measured closest)
+
+- 448 general helpers against 315 messages in all windows; five projects carry the brain-and-helpers wording, typed again each time.
+- December, auto-chess: 27,207 commands by helpers, 535 by the windows; of test and check runs 1,984 against 26. Every helper line carries its window's session id, and turn-end drops them all (evidence.js isHelperLine; duties read the window's own calls).
+- The reviewer was put off at 600 of 779 stops because some helper was running (668 stops had one). On 22 Dec it reported it could see 3 of 8 runs and 4 of 7 changed tests.
+- The changed-tests notice: 170 notices, 666 lines, 594 about files no call of the window touched, 243 repeats in the same window. Causes: the change's key holds the worktree's name, so one change is new again in each copy and after each merge; half-done tests are told while the helper still works; a branch brought up to date shows everyone's old work; a second window's work is told in the first.
+- Answering end-of-turn asks took 440 of 2,314 model calls in six windows.
+- 11 of 27 questions in three exchanges came back as not understood.
+- After his 15 Dec list, helpers past 400,000 tokens went from 56 of 174 to 26 of 270.
+- A helper's whole transcript is `<window>/subagents/agent-<id>.jsonl` with a `.meta.json` (description, type). It ends on a SubagentHandback call or an end_turn text; a resumed one goes on in the same file. 129 files = 507 MB parse in 4.2 s, so finished ones are read once and kept.
+
+## H0 · C0 — the work of a window, top down — one job each
+
+1. **Controllers**
+   - Reviewer duty (quality-lens) — decides when a review is asked.
+   - Changed-tests duty (test-integrity) — decides when a changed test is told.
+   - End-of-turn check (self-check) — decides whether the window's own change was checked.
+2. **Actuators**
+   - Helper-jobs section (quality-lens brief) — puts finished jobs into the reviewer's file.
+3. **The parts that answer**
+   - Helper record (lib/helper-work.js, NEW) — what each finished helper of this window changed and ran.
+   - Work ledger (lib/work-ledger.js, NEW) — which files each window's work touched, on disk.
+   - Whose change (lib/whose-change.js, NEW) — names who made a change.
+   - Call reader (lib/transcript-calls.js, split out of context.js) — one tool call from a record.
+4. **Readers** — the reviewer (its instructions name the new section); the trace.
+5. **Central places** — SMALL_JOB (helper-work.js), MAX_REVIEWS_PER_REQUEST (quality-lens), BUDGET (quality-lens), retention (session-files.js); his words for the way of working (plain's his-words sections).
+
+```mermaid
+flowchart TD
+  subgraph Controllers
+    QL[reviewer duty] 
+    TI[changed-tests duty]
+    SC[end-of-turn check]
+  end
+  subgraph Parts
+    CR[call reader] --> HW[helper record]
+    HW --> WL[work ledger: files per window]
+    HW --> WC[whose change]
+    WL --> WC
+  end
+  HW --> QL
+  HW --> SC
+  WC --> TI
+  QL --> JS[helper-jobs section] --> RV[the reviewer]
+  TI --> RV
+```
+
+**Two jobs today, and how they split**
+- extractTurn both walks records and turns a tool_use into a call → the call reader takes the second.
+- test-integrity's key says both "which change" and "which copy" → the key is the change; the copy is only where it was seen.
+
+**Design checks**
+- No card has an "and" in its one job; none is named after a result ("fewer interruptions" and "nothing goes unreviewed" are results).
+- Numbers: each in the one place named above.
+- Swap check: with no subagents folder the helper record is empty and every duty behaves as before (a test runs each duty with it empty); the ledger is a plain directory of files a test can hand in.
+- Wants → cards: 1 → H8; 2, 3 → H1, H4, H8; 4 → H7; 5 → H5, H8; 6 → H4–H8, H9 (fresh look), H10 (closing words).
+
+## H1 · Helper record — what a finished helper changed and ran
+
+**One job**
+Give, for each finished helper of this window, its changed files with times and its runs.
+
+**What we need — his words**
+- "it will use workers of opus to do any work necessary" (2026-12-06)
+
+**What we saw**
+- See above: the record exists per helper; nothing reads it.
+
+**The logic, in order**
+1. List `agent-*.jsonl` in the window's subagents folder last written since a day before his message (a job may still wait for its review, or be merged only now; a helper launched before /clear is looked up by id in the sibling windows' folders).
+2. Finished = the last assistant record is an end_turn or a SubagentHandback, with no later message to it. Not finished → skipped, never parsed further.
+3. Read its ordered calls (call reader) and hand them to lib/evidence.js exactly as a window's: the same rules say what is work and what is a check.
+4. A job = { id, description, type, startedAt, finishedAt, changes [{target, at}], runs, testsFirst, redBeforeCode }. A reviewer, or a helper that changed no work, is no job but its runs still count as runs.
+5. A finished helper's record is kept by file size and time (work ledger); a resumed one is read again.
+6. Small job = at most SMALL_JOB.MAX_FILES files and no test file.
+
+**Retires**
+- Nothing in code; "helpers' own transcripts stay out of reach" (R7) no longer holds.
+
+**Plugs in at / its numbers live in**
+- Seam: jobsOf(ctx). SMALL_JOB in the module.
+
+**Tests written first, from his words**
+- tests/helper-work.test.js: a finished helper's edit and test run are listed with times; a running one is not; a resumed one is not until it ends again; a steward helper (only `.steward/`) is no job; a helper's worktree file counts; tests-first and red-first read from its order; no folder = no jobs; a finished record is not parsed twice.
+
+## H2 · Work ledger — the files each window's work touched
+
+**One job**
+Keep, per window, the files its work touched, on disk.
+
+**The logic, in order**
+1. After each fire the adapter writes `.claude/turn-end/work/<session>.json`: the window's own changed files, and each finished helper's record.
+2. Reading: this window's file is H1's memory; the other windows' files, written since his message, answer "did another window do this?".
+3. Pruned with the other per-window files.
+
+**Retires** — nothing. **Plugs in at** — read/others/write; retention in session-files.js.
+
+**Tests written first**
+- tests/work-ledger.test.js: write then read back; others() lists another window's files, not this one's, and not one untouched since his message; a torn file is no ledger, said on stderr.
+
+## H3 · Whose change — names who made a change
+
+**One job**
+Name who made a change to a file: this window, one of its helpers, another window, or unknown.
+
+**The logic, in order**
+1. Compare by the path inside the repository, so a worktree copy and the merged file are one file.
+2. This window's own calls → window; a finished job of this request → that helper; another window's ledger → other window; else unknown.
+
+**Tests written first**
+- tests/work-ledger.test.js (its second half): one test per answer.
+
+## H4 · Reviewer duty — asked per finished job
+
+**One job**
+Decide when a review is asked.
+
+**What we need — his words**
+- "sounds good" to Claude's "The reviewer checks each finished job instead of waiting for silence" (2026-12-22); no reader for small low-risk fixes (2026-12-15).
+
+**The logic, in order**
+1. The work of a request = the window's own changes + its finished helper jobs.
+2. Unreviewed job = finished after every finished, not-lost review of the window started, and not already asked about (kept by the job's own key, so his next message never drops it).
+3. While the reviewer runs: wait (so jobs that finish meanwhile share the next review).
+4. While other helpers run: ask once REVIEW_BATCH.JOBS (3) jobs that are not small wait, or one has waited MAX_WAIT_MS (30 min); otherwise wait. Why grouped: replayed over five real windows, one review per job is 119 passes, grouped is 76 for the same 160 jobs (15 really ran).
+5. When nothing runs: ask for whatever is unreviewed, small jobs included.
+6. Bound: a file is reviewed at most MAX_REVIEWS_PER_REQUEST times per request; when every unreviewed file is at the bound, say it stays unchecked.
+7. The brief gains HELPERS' WORK: per job its description, files, its checks after its last change (or "none"), tests-first facts.
+
+**Retires**
+- "any running helper puts the review off"; the bound per request (a count of reviews, whatever they covered).
+
+**Tests written first**
+- tests/helper-review.test.js: job done while another runs → asked; small job → waits, then asked at quiet; reviewer running → waits; asked once per finish; a second job after a review → asked again; the fourth pass over the same file → unchecked line, a new file → still asked; the brief names the job, its files, its runs; no helpers → as before.
+
+## H5 · Changed-tests duty — told once, when the work is finished
+
+**One job**
+Decide when a changed test is told.
+
+**What we need — his words**
+- 2026-10-01 and 2026-12-22 (wants 5 and standing).
+
+**The logic, in order**
+1. One change = one key, whichever copy it is seen in.
+2. The window's and finished helpers' changes are told, each line naming the helper; once.
+3. Unknown changes while helpers still run: held (a half-done test is not news).
+4. Another window's: never told here (its own check tells them).
+5. Unknown when nothing runs: told, marked as nobody's known work, unless another window worked here since his message (then held: the reviewer gets the count, and other lines carry it).
+6. The ask: say what it checked and what it checks now; do not ask him whether to keep it when the behaviour was changed on purpose; never loosen a test to get work past it.
+7. Locked tests: unchanged.
+
+**Tests written first**
+- tests/helper-tests-told.test.js, one per step.
+
+## H6 · End-of-turn check — a helper's check counts
+
+**One job**
+Decide whether the window's own change was checked.
+
+**The logic, in order**
+1. As today; and a finished helper's check that started after the window's last change is a check after it.
+
+**Tests written first**
+- tests/helper-review.test.js (its last part): window edits code, a helper then runs the tests → satisfied; the helper's run was before the edit → still asked.
+
+## H7 · Questions he can answer cold (plain, the reply style)
+
+**One job**
+Say what a question to him must carry.
+
+**The logic** — each question stands alone: what he would see today, what would change, Claude's guess; names from the work are explained or left out; only what is his is asked (feel, look, behaviour, money, order); what he could not know is decided and told in one line.
+
+**Retires** — the style's point 3 as it stands.
+
+**Tests** — plain's style test: the point is there, the old one is not, the file's size bound holds.
+
+## H8 · His way of working (plain, his personal instructions)
+
+**One job**
+Carry his brain-and-helpers words to every project on a machine.
+
+**The logic** — a "(his words)" section like his other rules, put in place by the setup check, so the reviewer judges it too; smaller jobs in it; his 22 Dec words on tests added to the tests rule.
+
+**Tests** — plain's check tests, as for checks 09, 15, 16.
+
+## H9 · Fresh look (plain, a new how-to that starts on his words)
+
+**One job**
+Turn "we have a new model, take a look" into his open requests and gripes, read from his own messages.
+
+**What we saw** — the same ask typed in six windows on 11 Nov and five on 21–22 Dec; twice the answer was a plan he had already turned down.
+
+**The logic** — a script lists his own messages (never helpers', never machine text) for this project since a date; the how-to: group what is still open, check each against what is really there, leave out what he turned down, answer short, fix what was agreed and is broken.
+
+**Tests** — the script on a fixture: his typed and mid-turn messages in, helper reports and command output out.
+
+## H10 · Closing words (plain, the close skill)
+
+**One job**
+Start the closing on the words he really uses.
+
+**What we saw** — "prepare to go the next session", "i wanna clear the session and continue work in a new one", "prepare a prompt to kickoff the enxt session" (Dec).
+
+**Tests** — the description holds them (tests/close.test.js).
+
+## Helpers — results · What must come out on its own (never coded)
+- Every finished job is reviewed while others still run. Replay: how many finished jobs of the December auto-chess windows get a review ask.
+- He is told a changed test once. Replay: asks and lines, before and after.
+- The deciding window spends its effort on his work.
