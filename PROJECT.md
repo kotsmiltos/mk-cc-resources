@@ -27,10 +27,16 @@ his own projects.
 - His three standing rules live in his personal instructions, each in his words: tests before code (09-10, 10-01), logic before code (10-07), everything is your job (10-25).
 - Tests (22 Dec): "the tests are there to help you understand if you hit the marks, not be obstacles or soemthing you can sidestep. if what they are testing is valid or changed then you don't need to ask"
 - One deciding window with helpers (6 Dec): "this main session will be the brain using fable model and it will use workers of opus to do any work necessary. the brain makes deceisions with only the important context." He runs it in every project he works in now.
+- Side by side (28 Dec): "it should be the work of the "brain" to handle this and maximize parallelization. And if we can bunch things up like reviews and tasks that are close by or affect the same thing again should be tasked correctly." Found faults still get fixed; he turned down making them wait.
 - Nothing personal in shipped files (his global rule; `repo-guard` checks it).
 
-## Where we are (2026-12-22)
+## Where we are (2026-12-28)
 
+- **28 Dec, side by side in every project.** His words: "What ideally would happen is more parallelization
+  so my requests don't stay back" and "the point is not to do it for this specific case but figure out how
+  to do it generalized". The note a window leaves and the project's task list told every project to work
+  one by one; now each job says what it touches and what it waits for, and all that waits for nothing
+  starts together. Pushed on his "do it". Not yet seen in a real window.
 - **22 Dec, the checks follow his helpers.** He asked for a review of what we have been doing "and
   specifically the parts that i am habitually using", then: "sounds good lets do it along with
   anything else you might think i could benefit from based on the way i work". What Claude measured:

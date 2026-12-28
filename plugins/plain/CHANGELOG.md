@@ -4,6 +4,14 @@ All notable changes to **plain** are recorded here, newest first, in the terms t
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-28
+
+### Added
+- **Your 28 Dec words on working side by side** go into your personal instructions with the main-window rule: "What ideally would happen is more parallelization so my requests don't stay back." The main window sorts everything waiting by what it touches and what it needs: the same place is one job, separate things start at once, and only a shared part waits. A numbered list is not an order to work in. One review per finished bunch. The 4-minute rule for helpers travels with it. A machine set up since 22 Dec is brought up to date by "check my setup".
+
+### Changed
+- **The note for the next window is no longer a list to work down.** Each job says what it touches and what it waits for, and the next window starts everything that waits for nothing. Before, every note ended with "go step by step".
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

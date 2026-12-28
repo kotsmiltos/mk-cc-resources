@@ -110,7 +110,9 @@ plugins/
   reuse-gate/               # Reuse-first reminder on first SOURCE write (PreToolUse hook,
                             #   once per user message; never blocks, opt-in OFF, fail-open)
 
-  plain/                    # (0.5.0: questions he can answer cold; check 17 = his main window and helpers;
+  plain/                    # (0.6.0: check 17 carries his 28 Dec side-by-side words; the next window's
+                            #   note says what each job touches and waits for. Logic: H11.)
+                            # (0.5.0: questions he can answer cold; check 17 = his main window and helpers;
                             #   his 22 Dec words in the tests rule; fresh-look skill + bin/his-messages.js.)
                             # (0.4.0: the close skill — on his own words ("wrap up"): kept + committed,
                             #   cleaned keeping what is useful, a running review reports into the next
@@ -130,7 +132,8 @@ plugins/
                             #   exact manual steps otherwise. No hook. Standalone, not in mk-cc-all.
                             #   See plugins/plain/CLAUDE.md.
 
-  steward/                  # (0.8.0: claim finder — every store kb serves, history annotated never
+  steward/                  # (0.9.0: the task list is sorted by what can run side by side, not a queue.)
+                            # (0.8.0: claim finder — every store kb serves, history annotated never
                             #   rewritten, 0 open hits is the check; captures silent; diffs name
                             #   notes in words, never paths.)
                             #   Living-model keeper — per-project .steward/ model the steward

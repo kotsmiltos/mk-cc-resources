@@ -144,4 +144,6 @@ tests/helpers/machine.js # shared fixture homes (not a suite); HOME/USERPROFILE 
   questions in three December exchanges came back as not understood; he had typed the
   main-window-and-helpers setup out in five projects. Every quote in checks 09 and 17 was checked
   word for word against the session records; never reword them.
+- 0.6.0 (2026-12-28): his words on working side by side (check 17, `added`), and a next-window note
+  that is sorted, not a queue. Logic in the repo's docs/logic-map.md, H11.
 - Not in the mk-cc-all bundle: the bundle carries skills only and would drop the output style.

@@ -195,7 +195,10 @@ check('the note goes into the notes folder, named from the clock, in the form', 
   check('the form bounds the note at the measured length', C ? f.includes(`${C.MAX_NOTE_WORDS.toLocaleString('en-US')} words`) : false);
   check('the form asks what the last review found that he has not been told', /review/i.test(f) && /not been told|not told/i.test(f));
   check('K3: the form\'s Done has a line for a review still running at close', /still running/i.test(f));
-  check('How to start: one line on which note, play back, never re-ask what is settled, step by step', /one line/i.test(f) && /play back/i.test(f) && /re-ask/i.test(f) && /step by step/i.test(f));
+  check('How to start: one line on which note, play back, never re-ask what is settled', /one line/i.test(f) && /play back/i.test(f) && /re-ask/i.test(f));
+  check('How to start: everything that waits for nothing starts side by side, never one by one down the list', /waits for nothing/i.test(f) && /side by side/i.test(f) && !/step by step/i.test(f));
+  check('each job under Next says what it touches and what it waits for', /touches:/i.test(f) && /waits for:/i.test(f));
+  check('jobs on the same place are written as one', /same place/i.test(f));
 }
 for (const [name, text] of [['close SKILL.md', SKILL], ['note-form.md', FORM]]) {
   check(`${name} carries no absolute path or user folder`, text.length > 0 && !/[A-Za-z]:[\\/]|\/Users\/|\/home\//.test(text));

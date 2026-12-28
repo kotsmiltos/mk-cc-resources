@@ -35,8 +35,8 @@ Everything below that is not inside quotes is the ending window's words, not his
 - Still running at close: <each review or helper still working — what it checks — "its findings arrive in this window; tell him what it found, in its list" — or "nothing">
 
 ## Next
-1. <the first step, and the check that proves it done>
-2. <the step after>
+- <a job, and the check that proves it done> — touches: <the files, screen or shared part, looked up> — waits for: <"nothing", or the job, the turn or his decision it needs>
+- <another job, his longest-waiting asks first> — touches: <…> — waits for: <…>
 
 ## Settled
 - <a decision already made, so the next window does not reopen it>
@@ -46,8 +46,9 @@ Everything below that is not inside quotes is the ending window's words, not his
 
 ## How to start
 Read this note whole. Tell him in one line which note this is; play back in one or two lines what you
-will do; never re-ask anything under Settled; go step by step, with no multi-agent workflow in the
-first turn unless his words above ask for one.
+will do; never re-ask anything under Settled. Next is not an order to work in: start every job that
+waits for nothing now, side by side, a helper each, and start the others as what they wait for
+arrives. No workflow script in the first turn unless his words above ask for one.
 ```
 
 Rules for filling it in:
@@ -55,4 +56,6 @@ Rules for filling it in:
   words for this work are not in the conversation, the first line says so and names where the ask
   came from.
 - Thinking out loud is background, not an ask: list as an ask only what he asked for.
+- Sort Next before writing it: jobs on the same place are written as one job; when two jobs share only
+  one busy file, only that part of the second waits. His asks still open and faults found both go in.
 - Keep what the repo already records out of the note; point to it under "Read only these" instead.

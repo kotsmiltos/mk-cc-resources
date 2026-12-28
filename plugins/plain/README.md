@@ -51,7 +51,8 @@ runs on and tells you, here, what is fine and what is not:
     messages): what should be working and is found broken gets fixed at its cause, within what
     you asked;
 17. your personal CLAUDE.md carries how the main window and its helpers work, in your December
-    words: one window decides and talks to you, helpers do the long work.
+    words: one window decides and talks to you, helpers do the long work, side by side wherever
+    they can.
 
 The helper-report and terminal lines never change anything. It changes nothing until you say yes, backs up every file before changing it (under
 `~/.claude/backups/plain-check-setup/`), and for what it cannot change gives you the exact step.

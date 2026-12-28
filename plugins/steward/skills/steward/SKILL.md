@@ -76,6 +76,8 @@ briefing / inbox). Writer rule: the `steward` agent is the ONLY writer of the mo
   never taught as prerequisites.
 
 ## Executor discipline (when work runs)
+- The task list is not a queue: start every task that waits for nothing, side by side, each in its own
+  copy; tasks on the same place go as one job with one review. Whenever one finishes, look again.
 - Small step → run the project's fast test suite → show result + the named check that proves it.
   Honor the per-task cost budget: one build pass + deterministic checks + at most ONE review pass;
   anything unresolved is parked into `questions.md`/`tasks.md` via the steward — never looped.

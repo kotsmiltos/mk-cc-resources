@@ -91,7 +91,7 @@ user terms). **B** marks what the `mk-cc-all` bundle carries; everything else in
 
 | Plugin | | Version | What it is for |
 |---|---|---|---|
-| [steward](plugins/steward/README.md) | | 0.8.0 | A living model per project — vision, state, parts, open questions, next tasks — recomputed on every input, with the diff shown |
+| [steward](plugins/steward/README.md) | | 0.9.0 | A living model per project — vision, state, parts, open questions, next tasks — recomputed on every input, with the diff shown |
 | [kb](plugins/kb/README.md) | B | 0.17.0 | The project's queryable knowledge base: decisions and their why, dead ends, conventions. Ask before re-deriving |
 | [session-lifecycle](plugins/session-lifecycle/README.md) | B | 1.3.2 | `/handoff`, `/resume`, `/claude-md-sync`, `/retro`, `/meta-review` — an append-only handoff history |
 
@@ -99,7 +99,7 @@ user terms). **B** marks what the `mk-cc-all` bundle carries; everything else in
 
 | Plugin | | Version | What it is for |
 |---|---|---|---|
-| [plain](plugins/plain/README.md) | | 0.5.0 | Short answers in plain words, the same on every machine; before costly work the first line says how your words were read and what it costs. Plus "check my setup", logic-first building (map the logic by component before any code), and closing a window with one line to copy for the next |
+| [plain](plugins/plain/README.md) | | 0.6.0 | Short answers in plain words, the same on every machine; before costly work the first line says how your words were read and what it costs. Plus "check my setup", logic-first building (map the logic by component before any code), and closing a window with one line to copy for the next |
 | [statusline](plugins/statusline/README.md) | | 0.3.0 | Model · task · directory · steward anchor · a normalized context-usage bar · a "reopen this window" hint when plugins updated |
 | [alert-sounds](plugins/alert-sounds/README.md) | | 1.1.1 | Sound, notification, taskbar flash when Claude finishes or needs permission |
 | [schema-scout](plugins/schema-scout/README.md) | B | 1.2.1 | Explore any XLSX / CSV / JSON file's real schema from the CLI |

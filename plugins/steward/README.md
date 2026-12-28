@@ -33,14 +33,14 @@ Design source of truth: `design/continuous-transformation.md` (v3) in this repo.
 | `/steward:seed` | Once per existing project: builds `.steward/` FOR you from docs/code/history + 3-7 quick questions |
 | `/steward:brief` | Want the briefing again mid-session |
 | `/steward:sync` | Force integration + diff right now |
-| `/steward:next` | Do the top task right now |
+| `/steward:next` | Start what can start right now, side by side |
 | `/steward:fleet` | All your steward projects in one glance — position, top task, inbox — for choosing where tonight's energy goes (projects register automatically when opened) |
 
 ## The model (`.steward/` at project root)
 
 `vision.md` (what+why+invariants+growth axes) · `state.md` (current truth) · `parts.md`
 (modules + promises) · `questions.md` (decisions waiting, each with a recommended default) ·
-`tasks.md` (ordered, executor-ready) · `log.md` (outcome ledger) · `briefing.md` (the ≤6-line
+`tasks.md` (what is waiting, sorted by what can run side by side) · `log.md` (outcome ledger) · `briefing.md` (the ≤6-line
 opener) · `inbox/` (your raw thoughts; consider gitignoring it — the rest SHOULD be committed).
 
 ## Hard rules

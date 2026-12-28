@@ -4,6 +4,12 @@ All notable changes to **steward** are recorded here, newest first, in the terms
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-28
+
+### Changed
+- **The task list is no longer a queue.** Each task says what it touches and what it waits for; tasks on the same place are one group; your longest-waiting request comes first among those that can start. The briefing says what can run side by side, and which of your requests waits and why. "Next" starts everything that waits for nothing instead of only the top task. Your words, 2026-12-28: "What ideally would happen is more parallelization so my requests don't stay back."
+- A list written before this release is sorted when it is next used.
+
 ## [0.8.0] - 2026-10-02
 
 Numbered 0.8.0, not 0.7.0: 0.7.0 and 0.7.1 shipped the nightly garden and were withdrawn by 0.6.2, so this release sits above both (Claude's choice).

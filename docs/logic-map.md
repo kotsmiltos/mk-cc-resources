@@ -267,8 +267,8 @@ Nothing he sees happen is a part: "the switch never goes wrong" comes out of the
      newest one: the ending window's own, refreshed at each of its turn ends). /clear keeps the
      same process, so the ending window's answer is the next window's answer.
 4. **Readers** — the new window: reads the note whole, plays back in one or two lines what it will
-   do, never re-asks a settled point, goes step by step (no multi-agent workflow in its first turn
-   unless his words in the note ask for one).
+   do, never re-asks a settled point, starts every job that waits for nothing side by side (H11; no
+   workflow script in its first turn unless his words in the note ask for one).
 5. **Central places** — NOTES_DIR, OPENED_FILE, MAX_NOTE_WORDS (1,500), the two end lines,
    RUNNING_DIR — each named once in lib/next/.
 
@@ -343,11 +343,12 @@ Give the ending window one short shape for the next window's note.
 4. His asks, one line each, each "checked against his words above".
 5. Done — what was finished and the check that showed it; what the last review found that he has
    not been told (the relay's open points), if any.
-6. Next — numbered; the first step with the check that proves it.
+6. Next — each job with its check, what it touches and what it waits for (H11).
 7. Settled — decisions not to reopen.
 8. Read only these — at most a handful of files, each with why.
 9. How to start: read this whole; play back in one or two lines; never re-ask anything under
-   Settled; step by step, no multi-agent workflow in the first turn unless his words ask for one.
+   Settled; every job that waits for nothing starts side by side; no workflow script in the first
+   turn unless his words ask for one.
 10. Under MAX_NOTE_WORDS; the file name carries the real date and time (the shell's clock).
 
 **Retires**
@@ -2184,6 +2185,23 @@ Start the closing on the words he really uses.
 **What we saw** — "prepare to go the next session", "i wanna clear the session and continue work in a new one", "prepare a prompt to kickoff the enxt session" (Dec).
 
 **Tests** — the description holds them (tests/close.test.js).
+
+## H11 · Side by side (his instructions, the next window's note, the project's task list)
+
+**One job**
+Let everything that can move, move at the same time, in any project.
+
+**His words** (2026-12-28) — "What ideally would happen is more parallelization so my requests don't stay back. ideally work that can happen in parallel would and it should be the work of the "brain" to handle this and maximize parallelization. And if we can bunch things up like reviews and tasks that are close by or affect the same thing again should be tasked correctly." And: "the point is not to do it for this specific case but figure out how to do it generalized".
+
+**What we saw** — his three sessions of 27 Dec mostly had one or two helpers going. The note each window leaves said "go step by step", and each task list was "Ordered next tasks", worked from "the top task": every project began as a queue.
+
+**The logic**
+1. For everything waiting: what it touches, what it needs first.
+2. Same place → one job, one review. Nothing shared → start now. One busy part shared → only that part waits. One thing only one job can use → taken in turns.
+3. The main window sorts (his personal instructions, plain's check 17); the closing note and the task list carry the two facts so the next window need not work them out again.
+4. Sort again when a helper finishes or he asks for something.
+
+**Tests** — plain's check 17 and close tests; steward's side-by-side test. They hold the words; only his next sessions show whether windows follow them.
 
 ## Helpers — results · What must come out on its own (never coded)
 - Every finished job is reviewed while others still run. Replay: how many finished jobs of the December auto-chess windows get a review ask.

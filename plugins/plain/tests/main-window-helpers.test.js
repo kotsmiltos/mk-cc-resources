@@ -48,11 +48,16 @@ const applyOne = (m, id = ID) => T.cli(h, m, ['--apply', id]).lines.find((l) => 
   const lines = SECTION.split('\n');
   const reading = lines.findIndex((l) => l.startsWith("- Claude's reading"));
   check("his words first, each dated, then Claude's reading marked as Claude's",
-    lines[0] === HEADING && reading === 5 && lines.slice(1, reading).every((l) => /^- 2026-12-\d\d[:,]/.test(l)) && lines.slice(reading + 1).every((l) => l.startsWith('  - ')));
+    lines[0] === HEADING && reading === 6 && lines.slice(1, reading).every((l) => /^- 2026-12-\d\d[:,]/.test(l)) && lines.slice(reading + 1).every((l) => l.startsWith('  - ')));
   check('the list he pasted is marked as Claude\'s, not his', /under a list of Claude's he pasted/.test(SECTION));
   const text = lines.slice(reading).join('\n');
   check('the reading is for the main window only', /for the main window/.test(text) && /does not apply this section to itself/.test(text));
   check('plain talk and small asks need no helper', /Plain talk, a question or a small edit needs no helper/.test(text));
+  check('the reading sorts all waiting work by what it touches and needs, in every project', /what it touches/.test(text) && /what it needs first/.test(text) && /in every project/.test(text));
+  check('only the shared part of a job waits; the rest starts', /only that part waits its turn, the rest starts now/.test(text));
+  check('a numbered list is not an order to work in', /numbered list[^\n]*is not an order to work in/.test(text));
+  check('nearby work is bunched, with one review per bunch', /Bunch by place/.test(text) && /One review per finished bunch/.test(text));
+  check('the rule names no project of his', !/chess|twin|tiles|report \d/i.test(text));
   check('no model version is fixed in the reading: the window keeps the model he picked', /the model he picked/.test(text) && !/fable|\d\.\d/i.test(text));
 }
 
@@ -96,8 +101,18 @@ const HIS_SHAPE = [
   check('exactly one section', after.split(HEADING).length === 2);
 }
 {
+  // A machine set up between 22 and 28 Dec: brought up to date where the section stands.
+  const m = T.makeMachine(h, 'hw-earlier');
+  const old = HIS_SHAPE.replace(`${T.SPEC_JOB_SECTION}\n`, `${T.SPEC_JOB_SECTION}\n\n${T.EARLIER_HELPERS_SECTION}\n`);
+  T.write(m.claudeMd, old);
+  const r = run(m);
+  check('as it shipped before 28 Dec: not fine, fixable, says what is missing', r.ok === false && r.canFix === true && /28 Dec/.test(r.found || ''), JSON.stringify(r));
+  const a = applyOne(m);
+  check('the earlier section is replaced where it stands, nothing else changed', a.nowOk === true && fs.readFileSync(m.claudeMd, 'utf8') === old.replace(T.EARLIER_HELPERS_SECTION, SECTION), JSON.stringify(a));
+}
+{
   const m = T.makeMachine(h, 'hw-wrapped');
-  T.write(m.claudeMd, '# Mine\n\n> The brain makes deceisions with only\n> the important context.\n');
+  T.write(m.claudeMd, '# Mine\n\n> The brain makes deceisions with only\n> the important context.\n\n- What ideally would happen is more\n  parallelization so my requests don\'t stay back.\n');
   check('his sentence quoted over two lines: recognised, so no second section', run(m).ok === true);
 }
 {

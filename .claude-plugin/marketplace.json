@@ -216,7 +216,7 @@
       "source": "./plugins/steward",
       "displayName": "Steward",
       "description": "A living model per project (.steward/: vision, state, parts, questions, tasks). Stray thoughts land in an inbox; the steward agent recomputes the whole model and shows you the diff.",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "author": {
         "name": "kotsmiltos"
       },
@@ -358,7 +358,7 @@
       "source": "./plugins/plain",
       "displayName": "Plain",
       "description": "Short answers in plain words; how your words were read before costly work. A setup check, logic-first building, and closing a window with one line to copy.",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "author": {
         "name": "kotsmiltos"
       },
