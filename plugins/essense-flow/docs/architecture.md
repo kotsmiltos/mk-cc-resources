@@ -44,7 +44,7 @@ plugins/essense-flow/
 ├── commands/                # 14 slash command wrappers
 ├── defaults/                # config.yaml + state.yaml templates
 ├── scripts/                 # self-test, validate-plugin, render-schema-docs
-├── test/                    # 49 suites — CLI ops + lib modules (node test/run-all.cjs)
+├── test/                    # 55 suites — CLI ops + lib modules (node test/run-all.cjs)
 └── tests/                   # audit + primitive suites (node scripts/self-test.js)
 ```
 
@@ -98,7 +98,7 @@ The substrate-citation rule is scoped to existing substrate only: prescribed pse
 
 Each skill is a directory with a single `SKILL.md` and (where the skill produces structured artifacts) a `templates/` subdirectory. SKILL.md is the contract content sub-agents read at dispatch. It carries:
 
-1. **Conduct + propagation cited by reference** — the canonical text lives once in `references/principles.md`; each SKILL.md cites it instead of duplicating it (audited by `tests/conduct-preamble.test.js`, which enforces cite-don't-copy).
+1. **Conduct cited by reference** — the canonical text lives once in `references/principles.md`; each SKILL.md cites it instead of duplicating it (audited by `tests/conduct-preamble.test.js`, which enforces cite-don't-copy).
 2. **Core Principle block** citing the load-bearing principle for that skill (architect cites "lowest amount of sprints necessary"; review cites evidence-bound findings; etc.).
 3. **An operating mechanism keyed to the CLI** — first call is `essense-flow-tools init <skill>`, which returns canonical paths, `ordered_steps`, registered sub-agents, and legal transitions as JSON. Skills use the returned strings verbatim; the step cursor (`step-advance`) rejects out-of-order advances.
 4. **Phase-producing skills carry a closing block** at the bottom — the legal phase targets and the exact `state-set-phase` invocation, placed last so recency bias works for the rule.
@@ -141,7 +141,7 @@ Both fail-soft on degraded state: emit a stderr warning and continue. No fail-cl
 
 ### `references/`
 
-- **`principles.md`** — the 5 governing principles: Graceful-Degradation, Front-Loaded-Design, Fail-Soft, Diligent-Conduct, No Resource Caps — plus the canonical Conduct and propagation blocks every SKILL.md cites by reference.
+- **`principles.md`** — the 5 governing principles: Graceful-Degradation, Front-Loaded-Design, Fail-Soft, Diligent-Conduct, No Resource Caps — plus the canonical Conduct every SKILL.md cites by reference.
 - **`librarian.md`** — the librarian protocol (above).
 - **`schemas/`** — the canonical artifact shapes; the single source everything else derives from.
 - **`transitions.yaml`** — the legal phase-transition graph. Schema per edge: `{from, to, requires: [<artifact-precondition>, ...]}` — concrete artifact preconditions only, never quotas or budgets. `state-set-phase` validates against it at run time; `tests/transitions.test.js` audits that every transition cited in any SKILL.md exists in the graph. The graph includes amendment edges — `sprint-complete → architecture` (amend a finished sprint) and `sprinting → triaging` (a sprint pauses for triage) — so mid-flight course corrections are legal moves, not heal-only recoveries.
@@ -155,7 +155,7 @@ Why a separate `references/` directory: shared truth that multiple skills cite n
 - **`scripts/self-test.js`** — runs the audit + primitive suites under `tests/`. Green is part of the audit-pass gate for any 0.x release.
 - **`scripts/validate-plugin.js`** — validates `.claude-plugin/plugin.json`, the SKILL.md citation audits, and the transitions graph.
 - **`scripts/render-schema-docs.cjs`** — renders schema shape blocks into their doc sites; `--check` mode backs the drift test.
-- **`test/`** — 49 suites covering the CLI ops and lib modules (`node test/run-all.cjs`): schema validation, phase inference, state reconcile, locking, completion-record gates, schema-docs drift.
+- **`test/`** — 55 suites covering the CLI ops and lib modules (`node test/run-all.cjs`): schema validation, phase inference, state reconcile, locking, completion-record gates, schema-docs drift.
 - **`tests/`** — the audits: conduct citation (cite-don't-copy), principle citations in load-bearing sections, transitions-graph alignment, the no-caps grep, plus the state/dispatch/brief/verify-disk primitive suites.
 
 `npm test` runs both. The audit tests are not "extra coverage"; they are the mechanism that prevents discipline drift between versions. A skill that copies the Conduct text instead of citing it breaks the build. A skill that cites a phase edge the graph does not have breaks the build. A hand-edited AUTOGEN shape block breaks the build. A hook that smuggles in a fail-closed cap breaks the build.
@@ -211,29 +211,19 @@ The autopilot plugin (`essense-autopilot`, separate install) drives this state m
 - **Unknowns ledger.** Every producer return carries `unknowns[]`; masters register and surface them at gates via `AskUserQuestion`. What cannot be verified is researched; what research cannot answer is asked — never assumed.
 - **Fail-soft hooks.** Hooks emit stderr warnings on degraded state; never block tool calls.
 - **Master/sub-agent split.** When substance volume would dilute master context, master dispatches sub-agents in parallel. Sub-agents do substance with their contract loud; master synthesizes with the discipline rule still in working memory because substance was elsewhere.
-- **Propagation block.** Every artifact carries (or cites) the "Read this before doing anything" block: limits-awareness, positive mindset, quality ownership, propagation requirement. Descendants inherit the discipline by content.
 - **Closing-block recency.** Phase-producing SKILL.md ends with the transition contract at the bottom — recency bias works for the rule instead of against it.
 - **Audit tests as drift guards.** Conduct citation, principle citations, transitions alignment, no-caps grep, schema-docs drift — all run on every `npm test`.
 - **Synthetic record on crash.** If a sub-agent crashes without returning, master persists a synthetic completion record (`synthetic: true`, `status: crashed`); the sprint pauses for triage. Missing signal becomes evidence, not silence.
 - **Wave-first sprint packing.** Sprint count = topological depth of the dependency graph. Waves within a sprint are parallel-safe; every extra sprint costs the user a re-invoke, so architect optimizes for minimum sprints first.
 - **No resource caps as fail-closed gates.** The plugin has no `MAX_CONCURRENT_AGENTS`, no "if N exceeded, reject" clauses. Quality-gate thresholds remain (e.g. `evidence.min_quote_length`); they police evidence policy, not throughput. Capacity belongs to the operator's session, not to hardcoded limits.
 
-## Propagation
+## Adding to the plugin
 
-This document, like every artifact produced by essense-flow or contributed to it, carries the four-instruction propagation block. Future doc edits and future skill additions inherit the discipline by content. The four:
-
-- **Limits-awareness** — Claude drifts, loses context, finishes prematurely, defers, takes shortcuts. Re-read when uncertain. Preserve specifics.
-- **Positive mindset** — every gap is solvable; find the way by working carefully.
-- **Quality ownership** — the work matters; output reflects that; take ownership.
-- **Propagation requirement** — every descendant artifact must carry these same four instructions.
-
-Pattern for new artifacts: place a `## Read this before doing anything` block as the final H2 of the document, with the four instructions as bullet points, after the substantive content so recency bias works for the rule.
-
-Pattern for new skills: cite the canonical Conduct and propagation blocks from `references/principles.md` (the conduct-preamble audit enforces cite-don't-copy), carry the closing transition block at the bottom, and register the skill in the CLI's `INIT_DISPATCH` table so `init <skill>` serves its canonical paths.
+Pattern for new skills: cite the canonical Conduct from `references/principles.md` (the conduct-preamble audit enforces cite-don't-copy), carry the closing transition block at the bottom, and register the skill in the CLI's `INIT_DISPATCH` table so `init <skill>` serves its canonical paths.
 
 Pattern for new artifact shapes: add the schema under `references/schemas/`, derive the validator through `lib/schema-validate.cjs`, add render targets to `scripts/render-schema-docs.cjs`, run `npm run render-schemas` — never hand-write a shape block into a template or agent definition; the drift test will catch it.
 
-Pattern for new lib modules: lib code does not carry the propagation block for the runtime's benefit, but the module's trust contract and failure modes must be documented in `TRUST.md` and reflected in the SKILL.md prose that depends on it.
+Pattern for new lib modules: the module's trust contract and failure modes must be documented in `TRUST.md` and reflected in the SKILL.md prose that depends on it.
 
 Pattern for new hooks: fail-soft only (stderr warning + continue; never block tool calls); the no-caps audit must remain green.
 
@@ -241,9 +231,3 @@ Pattern for new transitions: an edge added to `transitions.yaml` is not real unt
 
 The shape stays small because the discipline lives in content, not in mechanism. Future contributors who add a skill, a module, a hook, or a transition: keep that asymmetry. Content scales; mechanism does not need to.
 
-## Read this before doing anything
-
-- Limits-awareness: Claude drifts, loses context, finishes prematurely, defers, takes shortcuts. Re-read when uncertain. Preserve specifics.
-- Positive mindset: every gap solvable. Find the way by working carefully.
-- Quality ownership: this work matters. Take ownership.
-- Propagation requirement: every descendant artifact must carry these same four instructions.

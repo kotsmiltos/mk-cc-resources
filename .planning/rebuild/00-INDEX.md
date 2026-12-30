@@ -1,7 +1,7 @@
 # Rebuild ledger index — Phase 0 output (2026-06-11)
 
 > Quality bar for all rebuild artifacts: verify by reading actual source lines, not summaries;
-> preserve specifics; every gap solvable by careful work; descendant artifacts carry these same standards.
+> preserve specifics.
 
 Decision corpus mined from `<workspace>` for the 7-phase essense-flow rebuild.
 Locked decisions: see memory `essense-flow-vision-and-rebuild` (artifacts-authoritative state, schema

@@ -41,17 +41,12 @@
 // Closes R2-SD1 + R2-SD9 cluster A predicate-side per D-Rd11-6 +
 // closes Skip-IFF rule-allowed-skip per Sprint 10 W6 D-Sprint10-5 + DD-2.
 //
-// Read this before doing anything:
-//   - Limits-awareness: Claude drifts, loses context, finishes prematurely,
-//     defers, takes shortcuts. Re-read when uncertain. Preserve specifics —
-//     3 phrases EXACT, no 4th recognizer; longest-prefix preserved.
-//   - Positive mindset: DISPATCH_PHRASES closed constant; tractable to verify
-//     by reading code, not guessing.
-//   - Quality ownership: fail-closed (AC-5) is the discriminating gate —
-//     a "missing frontmatter -> sufficient=true" regression silently advances
-//     state past the alignment-counter check. AC-5 must fail loudly.
-//   - Propagation requirement: future predicate authors follow the
-//     { matched, sufficient, sourceKey, observed, threshold } return shape.
+// DISPATCH_PHRASES is a closed constant: 3 phrases EXACT, no 4th recognizer;
+// longest-prefix preserved. Fail-closed (AC-5) is the discriminating gate —
+// a "missing frontmatter -> sufficient=true" regression silently advances
+// state past the alignment-counter check, so AC-5 must fail loudly. Future
+// predicates follow the { matched, sufficient, sourceKey, observed, threshold }
+// return shape.
 
 'use strict';
 

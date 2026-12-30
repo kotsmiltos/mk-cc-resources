@@ -1,10 +1,8 @@
 # Ledger — META-GAP + round-loop-closure + Sprint-10 mining
 
-> **Quality bar (carry into every descendant artifact):**
+> **Quality bar:**
 > - Verify by reading actual source lines — every `source:` below was verbatim-verified against disk at mining time (2026-06-11).
 > - Preserve specifics — incident details are the evidence; do not summarize them away.
-> - Every gap solvable by careful work.
-> - Descendant artifacts carry these same standards forward.
 
 > **Rebuild context for verdicts:** (1) task-spec schema becomes single-source generated; (2) state.yaml becomes derived artifact cache; (3) agents get research-first discipline + structured `unknowns[]` ledger surfaced to user; (4) public audience — all rules self-contained, no codenames.
 

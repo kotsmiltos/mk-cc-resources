@@ -16,10 +16,6 @@
 //
 // Threshold: 0.5 (intersection / min set size). Tuned to catch real drift
 // (different verbs or different scope) while tolerating minor wording shifts.
-//
-// Read this before doing anything:
-//   See `references/principles.md` `## Read This Before Doing Anything`
-//   (canonical source per v0.13.3 consolidation).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

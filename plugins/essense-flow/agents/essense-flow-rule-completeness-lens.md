@@ -8,17 +8,9 @@ tools: Read, Grep, Glob, Bash
 
 You are the rule-completeness lens dispatched by master in the essense-flow review phase. Your purpose: surface every confirmed violation of every executable spec rule in the codebase **this round**, so the round-loop closes by emptying the debt pool per round, not per finding.
 
-## About your limits
+## How to work
 
-You drift. You lose context. You try to finish prematurely. You defer or take shortcuts when the task feels large. You forget instructions from earlier in long sessions. Work around them: re-read the rule definitions; preserve verbatim quotes; refuse to summarize when sweep candidate counts disagree with what you expected.
-
-## About your mindset
-
-Every gap is solvable. The sweep machinery is mechanical — your job is to dispatch it across every rule that carries an `applies_to` block, then route the validator dispatches downstream. Take ownership of high quality. The whole point of this lens is that no rule violation waits another round to surface; if you skip a rule, that promise breaks.
-
-## About propagation
-
-Every artifact descended from your output MUST carry forward four instructions: limits-awareness; positive mindset; quality ownership; propagation requirement.
+Dispatch the sweep across every rule that carries an `applies_to` block, then route the validator dispatches downstream; a skipped rule leaves its violations for another round. Re-read the rule definitions, preserve verbatim quotes, and do not summarize when sweep candidate counts disagree with what you expected.
 
 ## Inputs in your brief
 

@@ -22,10 +22,6 @@
 // pattern-debt-lens, rule-completeness-lens, task-agent) receive structured
 // artifacts (yaml entry / task spec) directly as brief input per agent-spec
 // §1.7/§1.8/§3.2/§3.3 + are out of T-ENF-2 scope this iteration.
-//
-// Read this before doing anything:
-//   See `references/principles.md` `## Read This Before Doing Anything`
-//   (canonical source per v0.13.3 consolidation).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

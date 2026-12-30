@@ -4,6 +4,15 @@ All notable changes to **essense-flow** are recorded here, newest first, in the 
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.0] - 2026-12-30
+
+### Removed
+- **The four-line reminder block is gone, and nothing asks for it any more.** The skills cited, and several agents, documents and source files carried, the same four general lines ("Read this before doing anything…"), and each copy told Claude to put them into whatever it wrote next. They said nothing about how the pipeline works. The Conduct section and the five principles are unchanged.
+- `task-spec-write-section` no longer accepts `--section propagation_block`, the section that had to contain those four lines. A task spec without it was already valid and still is; one written by an older version that has it is still accepted and can still be edited.
+
+### Changed
+- The twelve agents' "About your limits" and "About your mindset" sections, the same reminder in longer form, are now one short "How to work" section each (in the sub-recognizer, one line of its Role) that keeps only the instructions specific to that agent's job.
+
 ## [0.27.2] - 2026-10-26
 
 ### Fixed

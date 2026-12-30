@@ -15,6 +15,8 @@ his own projects.
 - How he wants to work (11-11): "The way that I like to work is, you know, think out loud, be challenged, given thoughtful ways to help me move my plans forward. And then I also want the work done properly. I don't want patches on patches everywhere. This has been a great issue for me. I want proper solutions, and I want things tested before given to me. I don't want things dropped."
 - Where he comes in (11-11): "what I need, is to be more involved in the parts that need me. But I don't always need to be involved. Ideally, I wouldn't be involved in how the code works. But when the code does not work, it creates frustration because I have not been involved and I don't know how to help fix it."
 - He is prototyping (11-11): "I want the code to be good and decoupled because I like changing things and I like being fluid. And this is a, you know, a prototyping thing. I don't have a final product in mind, so I need to reach that somehow, both conceptually, but also implementation wise."
+- What "dropped" means (12-30): "I don't want things being dropped doesn't mean not pushing on time, i push when i want to. Things not being dropped is having a list of things to do and then calling finished with things left hanging or minimal effort being put in or things that may be hard being defered."
+- What he wants from code (12-30): "better code archtecture that will promote code reusability and easier pivots" and "it's important to be able to produce high quality results but not be incapable of changing things after that."
 - "i don't want more work nor less stuff. I want results" (11-11)
 - "it is important that I see things, but they need to be presented well and concisely, because I don't have the capacity to read everything all the time. And if something is too long when I don't have time, I don't look into it. And that's where I lose traction." (11-03)
 - "keeping everything still sounds wrong. I think if we have contradictions we keep the latest input on them." (09-17)
@@ -32,6 +34,20 @@ his own projects.
 
 ## Where we are (2026-12-30)
 
+- **30 Dec, a new rule for code, and the pep talk gone.** His words: "do it and then check it's done
+  against a list that defines what needs to be done now". Not pushed yet, so the plugin parts are not in his windows.
+  - "Reuse first, easy to change" replaces the Generalize-First rule in his personal instructions (there
+    already) and in the setup check (plain 0.7.0). Four fresh sessions, two with none of his
+    instructions, had each said to replace it.
+  - The four "read this before doing anything" lines are out of every plugin here, his own how-tos,
+    Auto-chessed, twin-game, Whobe and the personal site; nothing tells Claude to copy them any more.
+    In the three games it is merged on this machine only. Old branches there still carry them; how to land
+    one is in each game's next-window note, with the small remover kept in his Claude folder. About 20
+    Auto-chessed branches and 7 in twin-game now clash in a few files.
+  - The end-of-turn check no longer tells Claude off for asking his yes, and the changed-tests check reads
+    46 copies of Auto-chessed in under 1 second, was 6 (turn-end 0.19.0).
+  - Shorter instructions: personal site 29,000 to 12,000 characters, Auto-chessed 20,000 to 15,600;
+    twin-game's now follow his 6 Dec words. The personal site's are not committed.
 - **30 Dec, what his sessions are fed.** He asked: "review the things my sessions get fed noramlly and from
   this marketplace in order to work effectively with opus 5.6". Six fixes, all on his "Clean up everything":
   - The session summary (kb 0.18.0) is no longer repeated: 395 full copies in 10 sessions since 22 Dec,
@@ -77,6 +93,8 @@ his own projects.
 
 0. **See kb 0.18.0 live** (Claude). His part: `/reload-plugins` in each window open since before 30 Dec.
    Check: in his next window with helpers, the summary goes in once, and again only after a compaction.
+0b. **See the 30 Dec work live** (Claude, after his push and update). Check: a reply that asks his yes gets no
+   second message; the changed-tests line in Auto-chessed names no unread copies.
 1. **`/reload-plugins` in each window that was open on 22 Dec** (his; one command per window). Other
    machines: update the plugins, then "check my setup".
 2. **See it live** (Claude, in his next window with helpers). Check: a finished job gets its review while
@@ -86,11 +104,12 @@ his own projects.
    Claude's guess: yes for how it is built, never for behaviour he has already seen working unless it
    tells him first.
 4. **In the ant game, put back the tests loosened without asking** (Claude). Not re-checked since 11 Nov.
-5. **twin-game push** (his, one command, given 1 Oct). Not re-checked since.
-6. **Rotate the three keys pasted on 28 Sep** (his; only he can).
-7. **"Check my setup" on his other machines** (his).
-8. **Whobe's payment code still says VAT-exempt** (Claude, there, before any real charge; his
+5. **Rotate the three keys pasted on 28 Sep** (his; only he can).
+6. **"Check my setup" on his other machines** (his).
+7. **Whobe's payment code still says VAT-exempt** (Claude, there, before any real charge; his
    certificate settled 24% on 29 Sep).
+
+Items 4, 5 and 7 wait on his word (12-30): "not imporatnt to me at this point". Do not raise them unasked.
 
 ## Open decisions
 

@@ -1,13 +1,7 @@
 ---
 name: check-setup
-description: Check whether this machine has the owner's plain setup (the plain reply style on, plugins up to date, caveman/patterns/reuse-gate off, no commit trailer, no generalize-first hook, the verification hook quiet on ++, helper reports and other sessions, personal CLAUDE.md clean and carrying his tests-before-code, logic-before-code, everything-is-your-job and main-window-and-helpers rules, the second-opinion reviewer on for him and in this project, helper reports reaching Claude without hook text, Windows Terminal), fix what it can after one yes, and give the exact steps for the rest. Use only when he asks — "check my setup", "is my setup right", "set this machine up".
+description: Check whether this machine has the owner's plain setup (the plain reply style on, plugins up to date, caveman/patterns/reuse-gate off, no commit trailer, no generalize-first hook, the verification hook quiet on ++, helper reports and other sessions, personal CLAUDE.md clean and carrying his tests-before-code, logic-before-code, everything-is-your-job, main-window-and-helpers and reuse-first rules, the second-opinion reviewer on for him and in this project, helper reports reaching Claude without hook text, Windows Terminal), fix what it can after one yes, and give the exact steps for the rest. Use only when he asks — "check my setup", "is my setup right", "set this machine up".
 ---
-
-> Read this before doing anything:
-> - Limits-awareness: Claude drifts, loses context, finishes prematurely, defers, takes shortcuts. Re-read when uncertain. Preserve specifics.
-> - Positive mindset: every gap solvable. Find the way by working carefully.
-> - Quality ownership: this work matters. Take ownership.
-> - Propagation requirement: every descendant artifact must carry these same four instructions.
 
 <objective>
 Tell him, in plain words and in this conversation, whether the setup he wants is in place on the

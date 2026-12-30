@@ -4,6 +4,11 @@ All notable changes to **verifiability-lens** are recorded here, newest first, i
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.1] - 2026-12-30
+
+### Removed
+- The four "Read this before doing anything" lines, from every file the plugin ships. They told Claude to copy them into everything it made. Nothing else changed.
+
 ## [0.11.0] - 2026-12-22
 
 ### Changed

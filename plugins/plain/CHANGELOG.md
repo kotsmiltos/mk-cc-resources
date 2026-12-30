@@ -4,6 +4,17 @@ All notable changes to **plain** are recorded here, newest first, in the terms t
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-30
+
+### Added
+- **Reuse first, easy to change**: your 30 Dec words on what you want from code go into your personal instructions, with a short reading: look for an existing part before writing one, build what was asked plainly, reshape when a second case or a change of direction arrives, keep repeated steps in one place, delete what is replaced, and run `/simplify` before a bigger feature is called finished. "Check my setup" puts it on your other machines.
+
+### Changed
+- **The Generalize-First section is retired.** It asked for the general design before the first case and never asked to look for what already exists. "Check my setup" now offers to delete it. It used to accept that section as long as it said it was for code only.
+
+### Removed
+- The four "Read this before doing anything" lines, from every how-to and file the plugin ships. They told Claude to copy them into everything it made, and it did.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added

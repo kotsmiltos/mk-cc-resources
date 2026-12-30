@@ -5,24 +5,20 @@
 // Runner: node plugins/essense-flow/test/class-pattern-ack.test.cjs
 // (must exit 0). Built-in node assert; no external test framework.
 //
-// Read this before doing anything
-//   - Limits-awareness: Claude drifts. Per-finding-id acks already worked
-//     pre-0.13.4 (verify skill's `acknowledged` subtractKey path is the
-//     prior art at L2250). This extension adds the SECOND subtractKey
-//     'class_acknowledged' on the review path so master can class-ack a
-//     pattern (not a finding_id) and the next sprint's CLI gate honors it.
-//     Without these tests, a one-character typo in the cucMatch branch could
-//     silently revert L1 to legacy semantics — every sprint manufactures
-//     fresh finding_ids; per-id acks never carry forward; loop reignites.
-//   - Positive mindset: pure-function evalCountPredicate is tractable to
-//     exhaustively unit-test without spawning the CLI. Fixtures are tiny.
-//   - Quality ownership: AC-1 (raw 5 - class 5 = effective 0 → predicate
-//     `== 0` passes) is the load-bearing gate; AC-3 (no class_acknowledged
-//     field → default 0 → back-compat preserved for pre-0.13.4 frontmatter)
-//     is the back-compat gate. Both must hold.
-//   - Propagation requirement: future predicate authors follow the
-//     {ok, kind, observed} return shape; subtractKey extensions on other
-//     predicate paths follow the verify/review precedent.
+// Why: per-finding-id acks already worked pre-0.13.4 (the verify skill's
+// `acknowledged` subtractKey path is the prior art at L2250). This extension
+// adds the SECOND subtractKey 'class_acknowledged' on the review path so master
+// can class-ack a pattern (not a finding_id) and the next sprint's CLI gate
+// honors it. Without these tests, a one-character typo in the cucMatch branch
+// could silently revert L1 to legacy semantics — every sprint manufactures
+// fresh finding_ids; per-id acks never carry forward; loop reignites.
+//
+// AC-1 (raw 5 - class 5 = effective 0 → predicate `== 0` passes) is the
+// load-bearing gate; AC-3 (no class_acknowledged field → default 0 →
+// back-compat preserved for pre-0.13.4 frontmatter) is the back-compat gate.
+// Both must hold. Future predicates follow the {ok, kind, observed} return
+// shape; subtractKey extensions on other predicate paths follow the
+// verify/review precedent.
 //
 // Coverage:
 //   AC-1: confirmed_unacknowledged_criticals=5 + class_acknowledged=5

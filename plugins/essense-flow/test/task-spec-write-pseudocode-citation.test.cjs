@@ -21,17 +21,10 @@
 //   test-5: uncited trigger naming a NOT-YET-EXISTING file (new code) → passes
 //   test-6: uncited trigger with library claim, no path token → passes
 //
-// Read this before doing anything:
-//   1. Limits-awareness: Claude drifts, loses context, finishes prematurely,
-//      defers, takes shortcuts. Re-read when uncertain. Preserve specifics —
-//      the 4 triggers are CLOSED; the 5-line window is CLOSED; agency_level
-//      scope is CLOSED to prescribed; the existing-substrate gate is the
-//      2026-06-11 narrowing.
-//   2. Positive mindset: every gap solvable. Find the way by working carefully.
-//   3. Quality ownership: this is the anti-fabrication firewall — test-5 and
-//      test-6 are what keep it from INCENTIVIZING fabricated citations.
-//   4. Propagation requirement: every descendant test fixture preserves
-//      these four instructions.
+// The 4 triggers are CLOSED; the 5-line window is CLOSED; agency_level scope is
+// CLOSED to prescribed; the existing-substrate gate is the 2026-06-11
+// narrowing. This is the anti-fabrication firewall — test-5 and test-6 are what
+// keep it from INCENTIVIZING fabricated citations.
 
 'use strict';
 

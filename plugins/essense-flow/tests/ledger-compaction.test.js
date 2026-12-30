@@ -15,10 +15,6 @@
 // V1 iteration: test FAILS with archive-list; auto-archive script is
 // future-increment. Fail-Soft: if redesign workspace is absent, test
 // skips with stderr note (other consumers don't need redesign/).
-//
-// Read this before doing anything:
-//   See `references/principles.md` `## Read This Before Doing Anything`
-//   (canonical source per v0.13.3 consolidation).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

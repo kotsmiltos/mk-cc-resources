@@ -21,16 +21,10 @@
 //
 // Closes R2-C2 cluster A reader-side per D-Rd11-6.
 //
-// Read this before doing anything:
-//   - Limits-awareness: Claude drifts, loses context, finishes prematurely,
-//     defers, takes shortcuts. Re-read when uncertain. Preserve specifics.
-//     5 ACs each get one binary check; do NOT collapse.
-//   - Positive mindset: every parity/shortfall edge has a defined kind; the
-//     reader covers them all.
-//   - Quality ownership: round-close discipline gate — drift hides if this
-//     test is shy. Be specific.
-//   - Propagation requirement: future readers / sources MUST preserve the
-//     { kind, severity, sources/observed/threshold, reason } finding shape.
+// 5 ACs, each its own binary check; do NOT collapse. This is the round-close
+// discipline gate: drift hides if the test is vague. Future readers / sources
+// MUST preserve the { kind, severity, sources/observed/threshold, reason }
+// finding shape.
 
 'use strict';
 

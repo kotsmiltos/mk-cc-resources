@@ -1,6 +1,6 @@
 # Ledger — DD decisions mined from essense-flow-re-imagined
 
-> **Quality bar (carried forward):** verify by reading actual source lines, not summaries of summaries; preserve specifics; every gap solvable by careful work; this artifact feeds a multi-phase rebuild — descendant artifacts carry these same standards.
+> **Quality bar:** verify by reading actual source lines, not summaries of summaries; preserve specifics. This artifact feeds a multi-phase rebuild.
 >
 > **Sources read verbatim:** `<workspace>\redesign\06-decisions.md` (DD-2, DD-7 at the 2026-05-10 closure-plan authorization entry, which records SPEC DD-1..DD-7 verbatim) and `<workspace>\tmp-spike-CLOSURE\.pipeline\elicitation\SPEC.md` (DD-8..DD-12 round-7 section; DD-15..DD-21 round-9 section). All cited lines were read in this session, not inferred.
 >

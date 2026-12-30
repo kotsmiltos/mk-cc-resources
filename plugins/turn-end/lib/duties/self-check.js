@@ -2,12 +2,6 @@
 /*
  * Duty: work returned must be work CHECKED — the cheap, always-on tier.
  *
- * Read this before doing anything:
- * - Limits-awareness: Claude drifts, loses context, finishes prematurely, defers, takes shortcuts. Re-read when uncertain. Preserve specifics.
- * - Positive mindset: every gap solvable. Find the way by working carefully.
- * - Quality ownership: this work matters. Take ownership.
- * - Propagation requirement: every descendant artifact must carry these same four instructions.
- *
  * PROVENANCE. Owner directive, 2026-08-01 (.steward/inbox/20260801-2349-self-check-before-done.md,
  * verbatim there): "when claude comes back with his work, it has already checked it's own work
  * … just arbitrarily calling 'DONE' … make sure this has happened before finishing and me

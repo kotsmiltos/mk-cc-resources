@@ -6266,7 +6266,6 @@ const TASK_SPEC_SECTION_NAMES = [
   'behavioral_pseudocode',
   'acceptance_criteria',
   'cli_op_evaluation',
-  'propagation_block',
 ];
 
 const REQ_ID_PREFIX_PATTERN_T903 = /^(FR-|NFR-|DD-|D-Rd|AC-|CMC-)/;
@@ -6344,7 +6343,7 @@ async function taskSpecWriteSection({ taskId, section, body, projectRoot }) {
     );
   }
   const SCALAR_STRING_SECTIONS_T903 = new Set([
-    'goal', 'agency_rationale', 'behavioral_pseudocode', 'propagation_block', 'agency_level',
+    'goal', 'agency_rationale', 'behavioral_pseudocode', 'agency_level',
   ]);
   let parsedBody;
   if (SCALAR_STRING_SECTIONS_T903.has(section)) {
@@ -6523,21 +6522,6 @@ function validateTaskSpecSectionBody(section, body) {
           ok: false,
           reason: `cli_op_evaluation.rejection_check must be non-empty string (per DD-12-a), got ${JSON.stringify(body.rejection_check)}`,
         };
-      }
-      return { ok: true };
-    }
-    case 'propagation_block': {
-      if (typeof body !== 'string' || body.trim() === '') {
-        return { ok: false, reason: `propagation_block must be non-empty string, got ${JSON.stringify(body)}` };
-      }
-      const tokens = ['Limits-awareness', 'Positive mindset', 'Quality ownership', 'Propagation'];
-      for (const tok of tokens) {
-        if (!body.includes(tok)) {
-          return {
-            ok: false,
-            reason: `propagation_block missing required token '${tok}' (4 tokens required: ${tokens.join(', ')})`,
-          };
-        }
       }
       return { ok: true };
     }

@@ -163,7 +163,9 @@ the session as a new prompt, but it never re-arms a duty and is never read as th
 `quality-lens` hands the reviewer the owner's own words from the transcript — newest first, with
 pasted secrets redacted — plus the plan items, what changed, what ran after the last change and
 only this message's test changes. `test-integrity` shows each test change in plain lines (worst
-first) to the owner directly and asks Claude to say whether it made each one.
+first) to the owner directly and asks Claude to say whether it made each one. It reads the project and
+every git worktree side by side within one 15 s limit; a worktree it could not read is named to Claude
+and to the reviewer (0.19.0).
 
 `quality-lens` is `advise`, not `block`, on purpose: in the session that prompted this work,
 passes 1–3 found real defects and passes 4–8 were the reviewer repairing its own earlier
@@ -174,7 +176,8 @@ continues the turn without raising an error. Set `severity: "block"` in config t
 as many of the things on its own and leaving the least amount of clicks to me"* — into the one
 place that reads the finished answer. Two properties make it safe to leave on: it prints **zero
 bytes** unless a tell is actually present, and it is permanently `advise`, because every tell is
-a regex over prose and a false positive must never trap the session. Its shape (the tell list,
+a regex over prose and a false positive must never trap the session. Since 0.19.0 a reply that
+asks for the owner's yes ("Want me to …?") is never a tell: only the session knows why it asks. Its shape (the tell list,
 the excuse list, the 200-char floor, priority 50) was chosen by Claude; the ruling that it should
 exist at all, alongside the on-demand `@fc` keyword rather than instead of it, is the owner's.
 

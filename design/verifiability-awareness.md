@@ -241,8 +241,7 @@ new mechanism required for v1.
 
 The marketplace **already has an always-on "Verification Discipline" instruction that
 propagates by existing means**:
-- global `~/.claude/CLAUDE.md` "Verification Discipline (always-on)" (`:45-49`) — and that
-  file's own "Propagation requirement: every descendant artifact must carry these instructions."
+- global `~/.claude/CLAUDE.md` "Verification Discipline (always-on)" (`:45-49`).
 - project `mk-cc-resources/CLAUDE.md` (conventions / verify-don't-claim).
 - `references/principles.md:82-89` (Verification discipline, always-on) + `code-conventions.md:15-22`.
 - the `[verification-rules]` UserPromptSubmit hook + thorough-mode hook — **already inject the
@@ -326,7 +325,7 @@ cross-plugin consistency is enforced by `/docs-audit` + `/version-bump`, not by 
 
 | scope | canon home | action |
 |-------|-----------|--------|
-| global (all projects) | `~/.claude/CLAUDE.md` Verification Discipline (always-on) `:45-49` | append the §7.2 clause; the file's own "propagation requirement" carries it to descendants |
+| global (all projects) | `~/.claude/CLAUDE.md` Verification Discipline (always-on) `:45-49` | append the §7.2 clause |
 | project (this repo) | `mk-cc-resources/CLAUDE.md` conventions | add a "Verifiability split" convention bullet |
 | essense-flow | `references/principles.md:82-89` (Verification discipline) + `code-conventions.md:15-22` | extend both; skills/agents already cite principles.md — applications point here |
 | thorough-mode | always-on prompt-injection layer | OPTIONAL on-demand `@`-modifier deferred; the always-on global rule already covers it |

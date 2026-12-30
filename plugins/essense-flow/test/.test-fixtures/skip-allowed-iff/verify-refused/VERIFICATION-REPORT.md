@@ -12,13 +12,6 @@ rule_allowed_skip: null
 
 # VERIFICATION-REPORT — refused fixture (verify-refused)
 
-## Read this before doing anything
-
-- Limits-awareness: Claude drifts, loses context, finishes prematurely, defers, takes shortcuts. Re-read when uncertain. Preserve specifics.
-- Positive mindset: every gap solvable. Find the way by working carefully.
-- Quality ownership: this work matters. Take ownership.
-- Propagation requirement: every descendant artifact must carry these same four instructions.
-
 ## Substance
 
 Minimal VERIFICATION-REPORT stand-in for predicate evaluation under

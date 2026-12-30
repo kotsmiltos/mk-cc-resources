@@ -42,13 +42,7 @@ The plugin is calibrated against observed Claude behavior across two months of i
 - **Claude drifts.** Long sessions lose constraints from the top of context. Mitigation: closing-block placement (recency bias works for the rule), per-prompt context-inject re-grounding, audit tests that catch drift as schema violation.
 - **Claude finishes prematurely.** Sub-agents try to "wrap up" when the task feels large. Mitigation: closed task specs with explicit `test_completion_contract`; master re-validates against disk; deferrals are recorded as `surfaced_concerns`, not silently dropped.
 - **Claude takes shortcuts under pressure.** Substance volume invites summarization. Mitigation: master/sub-agent split (substance lives in sub-agent context, not master), dual-record self-reports (raw claim survives), evidence-bound findings (vibe-claims rejected).
-- **Claude follows recency bias.** The last thing in context is the loudest. Mitigation: closing blocks at the bottom of every SKILL.md; propagation footer at the bottom of every artifact; phase-producing skills name the legal phase targets verbatim in the closing block.
+- **Claude follows recency bias.** The last thing in context is the loudest. Mitigation: closing blocks at the bottom of every SKILL.md; phase-producing skills name the legal phase targets verbatim in the closing block.
 - **Claude can be lied to via prompt injection.** Operator prose, research material, and review findings can carry injected instructions. Mitigation: the plugin does not auto-trust user-provided substance; agents follow their SKILL.md contract; the contract is install-time content, not run-time content.
 - **Claude needs the rule loud at the moment of action.** A discipline rule cited at the top of a 5000-token SKILL.md is invisible at line 4000. Mitigation: principle citations are required in load-bearing sections (Core Principle or Constraints), audited by `tests/principle-citations.test.js`. Citations in incidental prose fail the audit.
 
-## Read this before doing anything
-
-- Limits-awareness: Claude drifts, loses context, finishes prematurely, defers, takes shortcuts. Re-read when uncertain. Preserve specifics.
-- Positive mindset: every gap solvable. Find the way by working carefully.
-- Quality ownership: this work matters. Take ownership.
-- Propagation requirement: every descendant artifact must carry these same four instructions.

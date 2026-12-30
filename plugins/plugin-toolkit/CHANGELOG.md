@@ -5,6 +5,11 @@ matter to someone who installs it. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.24.2] - 2026-12-30
+
+### Removed
+- The four "Read this before doing anything" lines, from every file the plugin ships. They told Claude to copy them into everything it made. Nothing else changed.
+
 ## [1.24.1] - 2026-11-02
 
 ### Fixed

@@ -4,6 +4,17 @@ All notable changes to **turn-end** are recorded here, newest first, in the term
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0] - 2026-12-30
+
+### Changed
+- **Asking for your yes is no longer told off.** A reply that ended "Want me to …?" was flagged as work held back, and Claude then wrote a second message on top of a good answer. On 30 Dec that happened to a reply that asked before changing your own standing instructions. All 14 such nudges since 3 Nov were read back: 2 led to work you had asked for; in 10 the question stood, because the yes really was yours (your instructions, a push, a run your permission settings had refused, your game being open). Keeping the check with exceptions was tried on the real replies and did worse, so it is gone. The others stay: telling you to run something, pointing at a file, leaving a check or a to-do list to you, writing a file without showing it. Work held back is still the reviewer's to find.
+- **The changed-tests check reads every worktree, and quickly.** It asked git three or four questions per worktree, one after another. In a project with up to 53 worktrees a typical read took 15.9 s, and 498 of 810 stopped at the 15 s limit with worktrees unread. It now asks all of them side by side and reads each distinct text once: about 1 s there, with the same findings as the old way given unlimited time. A request in which thousands of files changed takes longer (3 to 7 s measured, where the old way took 8 to 37 s), because every changed test is still read.
+
+### Fixed
+- **A part that was not read is named.** When time runs out or a git call fails, Claude and the reviewer are told which worktrees were not read; it used to look the same as "nothing changed there".
+- A test whose old version could not be fetched in time was compared with an empty text. It is now left out and its worktree named.
+- The measurement line for changed tests now carries the changes held back and the ones left to another window (`held`, `other_window`), counted since 0.18.0 but never written, and `unread`.
+
 ## [0.18.0] - 2026-12-22
 
 Your "sounds good lets do it" (22 Dec) to checks that follow the helpers. In one project's December windows helpers ran 27,207 commands and the windows themselves 535, and the end-of-turn checks only read the windows' own.

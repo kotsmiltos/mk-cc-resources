@@ -4,6 +4,11 @@ All notable changes to **kb** are recorded here, newest first, in the terms that
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.1] - 2026-12-30
+
+### Removed
+- The skills no longer open with the four-line "Read this before doing anything" block, so notes written while following them no longer copy it. Notes that already have it are read as before: the block is still left out of what kb indexes and injects.
+
 ## [0.18.0] - 2026-12-30
 
 ### Changed

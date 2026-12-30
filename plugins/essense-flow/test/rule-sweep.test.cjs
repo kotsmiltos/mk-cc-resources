@@ -9,9 +9,6 @@
 //   T4: unchecked-rule kind — skipped, returns sweep_skipped: true
 //   T5: invalid kind rejected
 //
-// Read this before doing anything:
-//   Limits-awareness; positive mindset; quality ownership; propagation requirement.
-
 'use strict';
 
 const assert = require('node:assert');

@@ -4,6 +4,11 @@ All notable changes to **patterns** are recorded here, newest first, in the term
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-30
+
+### Removed
+- The four-line "Read this before doing anything" block is gone from the catalog file and the plugin's other files. The patterns, the menu and the checks are unchanged.
+
 ## [0.1.2] - 2026-10-02
 
 ### Fixed

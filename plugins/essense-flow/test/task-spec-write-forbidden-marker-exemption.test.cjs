@@ -21,18 +21,11 @@
 //            grep-target shape (e.g. prose-cite of marker enumerated in
 //            forbidden_markers_audit).
 //
-// Read this before doing anything:
-//   1. Limits-awareness: Claude drifts, loses context, finishes prematurely,
-//      defers, takes shortcuts. Re-read when uncertain. Preserve specifics —
-//      the 4 marker shapes (grep-quoted / alternation / bare / comment) MUST
-//      each get an independent assertion. Do NOT collapse.
-//   2. Positive mindset: every gap solvable. Find the way by working carefully.
-//   3. Quality ownership: this is the substrate-level closure for the 5
-//      blocked Sprint 10 specs whose substance enumerates markers. The
-//      context-awareness MUST NOT shadow the bare-leak rejection (test-7 +
-//      test-9 are the discriminating gates).
-//   4. Propagation requirement: every descendant test fixture preserves
-//      these four instructions.
+// The 4 marker shapes (grep-quoted / alternation / bare / comment) MUST each
+// get an independent assertion. Do NOT collapse. This is the substrate-level
+// closure for the 5 blocked Sprint 10 specs whose substance enumerates markers;
+// the context-awareness MUST NOT shadow the bare-leak rejection (test-7 +
+// test-9 are the discriminating gates).
 
 'use strict';
 

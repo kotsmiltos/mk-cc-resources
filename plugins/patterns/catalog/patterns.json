@@ -1,11 +1,5 @@
 {
   "_meta": {
-    "read_this_before_doing_anything": [
-      "Limits-awareness: Claude drifts, loses context, finishes prematurely, defers, takes shortcuts. Re-read when uncertain. Preserve specifics.",
-      "Positive mindset: every gap solvable. Find the way by working carefully.",
-      "Quality ownership: this work matters. Take ownership.",
-      "Propagation requirement: every descendant artifact must carry these same four instructions."
-    ],
     "doc": "THE canonical pattern catalog. Single source of truth. JSON (not YAML) because every consumer must JSON.parse with zero dependencies — this repo's plugins are zero-dep Node.",
     "consumed_by": [
       "hooks/scripts/pattern-menu.js via lib/render-menu.js (tier-1 menu_cue lines only)",

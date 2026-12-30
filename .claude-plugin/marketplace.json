@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Custom Claude Code plugins — multi-phase AI development pipeline (essense-flow + autopilot), a living-model steward loop, /elicit for brainstorming a vision to completion, a queryable project knowledge base (kb), one blocking turn-end hook the others hang duties on, design-pattern and reuse gates, data exploration, prompt modifiers, question tracking, and cross-platform alerts.",
-    "version": "2.54.0"
+    "version": "2.55.0"
   },
   "plugins": [
     {
@@ -13,7 +13,7 @@
       "source": "./plugins/essense-flow",
       "displayName": "Essense Flow",
       "description": "Multi-phase development pipeline: elicit, research, triage, architect, build, review, verify. Closed task specs, evidence-bound review, and every agent self-report re-checked against disk.",
-      "version": "0.27.2",
+      "version": "0.28.0",
       "author": {
         "name": "kotsmiltos"
       },
@@ -75,7 +75,7 @@
       "source": "./plugins/thorough-mode",
       "displayName": "Thorough Mode",
       "description": "Keyword prompt modifiers: @ship, @present, @debug, @verify, @fresh, @prompt, @build, @fc. Hooks only. Also checks that kickoffs this sitting saves carry the @prompt header lines.",
-      "version": "1.17.0",
+      "version": "1.17.1",
       "author": {
         "name": "kotsmiltos"
       },
@@ -155,7 +155,7 @@
       "source": "./plugins/plugin-toolkit",
       "displayName": "Plugin Toolkit",
       "description": "Build and maintain Claude Code plugins: skill-heal, plugin-scaffold, version-bump, docs-audit, code-glossary, dry-refactor, plus repo-guard, test-all, registry-check and harness-stats gates.",
-      "version": "1.24.1",
+      "version": "1.24.2",
       "author": {
         "name": "kotsmiltos"
       },
@@ -176,7 +176,7 @@
       "source": "./plugins/verifiability-lens",
       "displayName": "Verifiability Lens",
       "description": "A strict work-quality guardian: sorts every claim into verified, unverifiable or cannot-tell, reads the code and docs to confirm or refute it, and presses unfinished work to continue.",
-      "version": "0.11.0",
+      "version": "0.11.1",
       "author": {
         "name": "kotsmiltos"
       },
@@ -196,7 +196,7 @@
       "source": "./plugins/reuse-gate",
       "displayName": "Reuse Gate",
       "description": "Reuse-first reminder at the moment code is written: one nudge per message on the first source write — is this already implemented here, or served by a library you already have?",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": {
         "name": "kotsmiltos"
       },
@@ -216,7 +216,7 @@
       "source": "./plugins/steward",
       "displayName": "Steward",
       "description": "A living model per project (.steward/: vision, state, parts, questions, tasks). Stray thoughts land in an inbox; the steward agent recomputes the whole model and shows you the diff.",
-      "version": "0.9.0",
+      "version": "0.9.1",
       "author": {
         "name": "kotsmiltos"
       },
@@ -236,7 +236,7 @@
       "source": "./plugins/statusline",
       "displayName": "Statusline",
       "description": "Segment-based statusline: a reopen-the-window hint when plugins updated, model, task, directory, steward anchor, a normalized context bar. Each segment fails soft; extend it with one function.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "author": {
         "name": "kotsmiltos"
       },
@@ -256,7 +256,7 @@
       "source": "./plugins/kb",
       "displayName": "Knowledge Base",
       "description": "The project's queryable knowledge base — decisions and their why, dead ends, conventions — indexed by kind (episodic/semantic/procedural) and scope. Ask it before re-deriving.",
-      "version": "0.18.0",
+      "version": "0.18.1",
       "author": {
         "name": "kotsmiltos"
       },
@@ -277,7 +277,7 @@
       "source": "./plugins/turn-end",
       "displayName": "Turn End",
       "description": "The single blocking Stop hook, so no other plugin needs one. Plugins ship duties; one runner checks each against real state and emits ONE consolidated tail per request.",
-      "version": "0.18.0",
+      "version": "0.19.0",
       "author": {
         "name": "kotsmiltos"
       },
@@ -297,7 +297,7 @@
       "source": "./plugins/patterns",
       "displayName": "Patterns",
       "description": "The named-pattern menu at the design moment, plus a pre-code check: 41 patterns from GoF, Fowler, POSA, Nystrom and Head First, each with its trigger, seam and drop-in test.",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "author": {
         "name": "kotsmiltos"
       },
@@ -317,7 +317,7 @@
       "source": "./plugins/prism",
       "displayName": "Prism",
       "description": "Panel a question across sole-focus agents — one lens each (simple, decoupled, performant, extendable, sustainable, or any lens you name) — then compile the best points into one plan.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "kotsmiltos"
       },
@@ -337,7 +337,7 @@
       "source": "./plugins/elicit",
       "displayName": "Elicit",
       "description": "Brainstorm a vision to completion: it questions the gaps you leave, teaches the processes you have not worked with, panels genuine forks, and lands the conclusions in your project model.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": {
         "name": "kotsmiltos"
       },
@@ -358,7 +358,7 @@
       "source": "./plugins/plain",
       "displayName": "Plain",
       "description": "Short answers in plain words; how your words were read before costly work. A setup check, logic-first building, and closing a window with one line to copy.",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "author": {
         "name": "kotsmiltos"
       },
@@ -377,7 +377,7 @@
       "source": "./",
       "displayName": "mk-cc-resources (bundle)",
       "description": "Every skills-only plugin here in one install: essense-flow, elicit, prism, kb, schema-scout, project-note-tracker, session-lifecycle, plugin-toolkit. Hook-carrying plugins install separately.",
-      "version": "2.29.0",
+      "version": "2.30.0",
       "author": {
         "name": "kotsmiltos"
       },

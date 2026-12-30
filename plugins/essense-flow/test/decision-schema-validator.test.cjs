@@ -12,9 +12,6 @@
 //   T7: xref kind missing target_b rejected
 //   T8: list validator returns per-decision verdicts
 //
-// Read this before doing anything:
-//   Limits-awareness; positive mindset; quality ownership; propagation requirement.
-
 'use strict';
 
 const assert = require('node:assert');

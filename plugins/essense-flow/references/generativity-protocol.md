@@ -2,8 +2,7 @@
 
 Canonical source. Skills cite this file at the moment a design fork is decided
 (architect decide-step, elicit growth-axes declaration, build mid-flight fork routing) —
-never duplicate the protocol text. Per `references/principles.md`
-`## Read This Before Doing Anything` (propagation requirement: descendants cite, don't copy).
+never duplicate the protocol text.
 
 ## Why this exists
 

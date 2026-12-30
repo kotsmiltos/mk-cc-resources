@@ -1,7 +1,7 @@
 # Ledger — Round/Sprint Decision Mining (D-Rd9..D-Rd12, D-Sprint10, T-9xx/T-10xx)
 
 > **Quality bar (carried from caller):** verify by reading actual source lines, not by existence;
-> preserve specifics; every gap solvable by careful work; descendant artifacts carry these same standards.
+> preserve specifics.
 
 **Canonical source** (`DEC` below): `<workspace>\tmp-spike-CLOSURE\.pipeline\architecture\decisions.yaml`
 (5599 lines; the dogfood pipeline's decision corpus — the redesign/ docs cite these IDs but do not define them).
