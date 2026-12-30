@@ -35,7 +35,8 @@ his own projects.
 - **30 Dec, what his sessions are fed.** He asked: "review the things my sessions get fed noramlly and from
   this marketplace in order to work effectively with opus 5.6". Six fixes, all on his "Clean up everything":
   - The session summary (kb 0.18.0) is no longer repeated: 395 full copies in 10 sessions since 22 Dec,
-    377 of them on helper reports. Built and tested, **not pushed, so not in his sessions yet**.
+    377 of them on helper reports. Pushed and installed on this machine
+    the same day, on his "yes". Not yet seen in a real window.
   - Serena's reminder is gone. It had blocked helpers' reads and searches 992 times since 10 Dec.
   - This project's instructions lost their version history; his personal ones lost the opening pep talk,
     the plan-mode line and a tool that is not installed. None of his quoted words changed.
@@ -74,8 +75,8 @@ his own projects.
 
 ## Next (whose each is)
 
-0. **Push kb 0.18.0** (his yes; then Claude updates the plugin here). Check: in his next window with
-   helpers, the summary goes in once, and again only after a compaction.
+0. **See kb 0.18.0 live** (Claude). His part: `/reload-plugins` in each window open since before 30 Dec.
+   Check: in his next window with helpers, the summary goes in once, and again only after a compaction.
 1. **`/reload-plugins` in each window that was open on 22 Dec** (his; one command per window). Other
    machines: update the plugins, then "check my setup".
 2. **See it live** (Claude, in his next window with helpers). Check: a finished job gets its review while
