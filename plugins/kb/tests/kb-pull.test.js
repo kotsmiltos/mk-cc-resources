@@ -438,7 +438,8 @@ check('a child session (turn-end judge) is detected from the env', hook.isChildS
   check('state lives in the suite-private dir, never the real home', fs.readdirSync(STATE_DIR).some((f) => f.endsWith('.json')));
 }
 
-// ---- 0.13.0 (task #27): change-aware digest — full when it changed, a pointer when not ----
+// ---- digest delivery through this suite's fixture (0.18.0): whole once, one line on a change, else nothing.
+// The full rule is tested in kb-digest-delivery.test.js. ----
 
 {
   const root = fixture();
@@ -448,14 +449,14 @@ check('a child session (turn-end judge) is detected from the env', hook.isChildS
   const a = runHook(root, JSON.stringify({ prompt: quiet, session_id: 'sess-D', prompt_id: 'd1' }));
   check('digest: first injection of a session is the full text', a.stdout.includes('porter caste stays rejected'));
   const b = runHook(root, JSON.stringify({ prompt: quiet, session_id: 'sess-D', prompt_id: 'd2' }));
-  check('digest: unchanged since last injection → one pointer line, under 300 B',
-    b.stdout.includes('<session-digest>(unchanged since its last injection this session') && !b.stdout.includes('porter caste stays rejected') && Buffer.byteLength(b.stdout) < 300);
-  check('digest: the pointer still says where to write', b.stdout.includes('session-digest.md'));
+  check('digest: unchanged since it was shown → nothing at all', b.stdout === '');
   fs.writeFileSync(digestPath, '## Session so far\n- decided: porter caste stays rejected\n- open: grid size\n- NEW: bound is 8 KB');
   const c = runHook(root, JSON.stringify({ prompt: quiet, session_id: 'sess-D', prompt_id: 'd3' }));
-  check('digest: a changed digest is injected in full again', c.stdout.includes('NEW: bound is 8 KB'));
+  check('digest: a changed digest → one line under 300 B, not the text again',
+    c.stdout.includes('<session-digest>(changed since ') && !c.stdout.includes('NEW: bound is 8 KB') && Buffer.byteLength(c.stdout) < 300);
+  check('digest: that line says where to read and write it', c.stdout.includes('session-digest.md'));
   const d = runHook(root, JSON.stringify({ prompt: quiet, session_id: 'sess-E', prompt_id: 'e1' }));
-  check('digest: a different session gets the full text (pointer is per sitting)', d.stdout.includes('NEW: bound is 8 KB'));
+  check('digest: a different session gets the full text (what was shown is per sitting)', d.stdout.includes('NEW: bound is 8 KB'));
   const e = runHook(root, JSON.stringify({ prompt: quiet, prompt_id: 'x1' }));
   check('digest: without a session_id the full text always injects', e.stdout.includes('NEW: bound is 8 KB'));
   // SessionStart clears the remembered hash: a compaction threw the transcript copy away.
@@ -465,7 +466,7 @@ check('a child session (turn-end judge) is detected from the env', hook.isChildS
   check('digest: after the hash is cleared (SessionStart) the full text injects again', cleared === true && f.stdout.includes('NEW: bound is 8 KB'));
   const trace = fs.readFileSync(path.join(root, '.claude', 'kb', 'trace.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   const modes = ['d1', 'd2', 'd3'].map((p) => (trace.find((t) => t.prompt_id === p) || {}).digest);
-  check('trace names the digest mode per fire (full / pointer / full)', modes.join(',') === 'full,pointer,full');
+  check('trace names the digest mode per fire that said something (full / silent, no line / changed)', modes.join(',') === 'full,,changed');
 }
 
 // ---- 0.13.0 (task #27): a malformed kb.json costs the hints, never the digest ----

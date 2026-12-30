@@ -24,7 +24,7 @@ Everything is filed on two axes that never collapse into one another.
 - **procedural** — how things are done here: conventions, instructions.
 - **working** — what is in play right now. Since 0.5.0 the session digest lives here
   (`.claude/kb/session-digest.md`): the current sitting's rolling distillation, written by the
-  session and injected into every prompt, archived to the `episodic` catalog when the next
+  session and given back to it whole at its start and after a compaction, archived to the `episodic` catalog when the next
   sitting begins.
 
 Kinds follow the [CoALA taxonomy](https://arxiv.org/abs/2309.02427), the vocabulary Letta,
@@ -169,7 +169,7 @@ exist is simply empty — no configuration needed to run in a project that lacks
 | `steward-inbox` | episodic / project | `.steward/inbox/**` |
 | `handoffs` | episodic / session | `.claude/handoffs/` |
 | `kickoff-prompts` | episodic / session | `.claude/prompts/` |
-| `session-digest` | **working** / session | `.claude/kb/session-digest.md` — the live sitting's rolling distillation, injected into every prompt |
+| `session-digest` | **working** / session | `.claude/kb/session-digest.md` — the live sitting's rolling distillation, given back whole at the start and after a compaction |
 | `session-digests` | episodic / session | `.claude/kb/digests/**` — previous sittings, archived at session start and still queryable |
 | `project-instructions` | procedural / project | `CLAUDE.md`, per `##` section |
 

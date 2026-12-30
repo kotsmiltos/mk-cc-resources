@@ -4,6 +4,13 @@ All notable changes to **kb** are recorded here, newest first, in the terms that
 someone who installs it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-12-30
+
+### Changed
+- **The session digest is no longer repeated.** A session gets it whole once when it starts and once after each compaction, including when the first thing to arrive is a helper's report. In between, your own message carries one line if the digest changed, and a helper's report carries nothing. Before, every change sent the whole text again, though the session had just written it: measured 22–30 Dec 2026 in two projects, 395 full copies in 10 sessions, 377 of them on helper reports.
+- The "unchanged" line on every other prompt is gone.
+- Trace lines: `digest` is now `full`, `cut` or `changed`; a prompt that carried nothing writes no line (it used to be `pointer`).
+
 ## [0.17.0] - 2026-10-02
 
 ### Added

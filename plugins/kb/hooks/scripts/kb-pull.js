@@ -20,8 +20,9 @@
  *
  * 2. SESSION DIGEST — a rolling, model-maintained context file
  *    (.claude/kb/session-digest.md): the session's own distillation of what has
- *    been decided/learned so far, injected every prompt so the important parts
- *    live next to NOW instead of a million tokens back. The hook only delivers
+ *    been decided/learned so far. Delivered whole once per start and once per
+ *    compaction, when the conversation does not hold it; in between, one line to the
+ *    owner when it changed (lib/digest-delivery.js decides). The hook only delivers
  *    it (capped, truncation LOUD); writing it is the session's discipline.
  *
  * Fail-open everywhere: no corpus, no config, broken disk — silence + exit 0.
@@ -34,6 +35,7 @@ const fs = require('fs');
 const path = require('path');
 const { capBlock } = require('../../lib/cap-block');
 const pullState = require('../../lib/pull-state');
+const { decide: decideDigest, DELIVERY } = require('../../lib/digest-delivery');
 
 // Hints fire only when an entry REALLY matches the prompt: a floor of 6 needs
 // roughly a title-level hit with decent coverage — body-only brushes stay quiet.
@@ -131,10 +133,9 @@ const ORIGINS = Object.freeze({ OWNER: 'owner', PEER: 'peer', MACHINE: 'machine'
  *    question; hinting it is the 24 Sep miss in another form. Owner only.
  *  - The DIGEST is the session's own memory. In an unattended run (helpers working, the owner
  *    away) hand-backs and peer messages are the ONLY prompts the session sees, and after a
- *    compaction the digest is the only copy of what the sitting decided — so it keeps riding
- *    them, exactly as it did before the guard learned to recognise them (measured in two
- *    projects' transcripts: 13 and 26 full-digest fires landed on helper reports). Platform
- *    event text still gets nothing.
+ *    compaction the digest is the only copy of what the sitting decided — so they may carry it.
+ *    HOW MUCH they carry is lib/digest-delivery.js: whole once, then nothing. Platform event
+ *    text still gets nothing.
  * A registry, not a switch: a new speaker or payload is one row.
  */
 const CHANNEL_ADMITS = Object.freeze({
@@ -313,15 +314,10 @@ function digestBlock(root, settings) {
   return raw ? digestBlockWithin(raw, settings, null).block : null;
 }
 
-/**
- * One pointer line instead of the whole digest when it has not changed since its last
- * injection THIS session — the full copy already sits in the transcript. kb-session-start
- * clears the remembered hash on every SessionStart fire (compaction included), so the first
- * prompt after a summary gets the full text again.
- */
-function digestPointer(raw) {
-  const lines = raw.split('\n').length;
-  return `<session-digest>(unchanged since its last injection this session — ${lines} lines / ${Buffer.byteLength(raw)} B, standing earlier in this transcript; update ${DIGEST_REL} when decisions/outcomes land)</session-digest>`;
+/** The one line the owner's prompt carries when the digest changed after this session was shown it. */
+function digestChangedLine() {
+  const file = DIGEST_REL.split(path.sep).join('/');
+  return `<session-digest>(changed since this session was last told; read ${file} if another window may have written it, and keep it current when decisions land)</session-digest>`;
 }
 
 /**
@@ -448,17 +444,20 @@ async function main() {
     else if (cue) out.push(`<kb-hints>${cue}</kb-hints>`);
   }
 
-  // The digest: full when it changed since this session last saw it (or was never shown),
-  // one pointer line when it did not, and never past the platform bound either way.
+  // The digest: digest-delivery decides how much; whatever goes out stays within the platform
+  // bound. The remembered hash moves only when something was said, so a change that arrived on a
+  // helper's report is still told to the owner.
   const raw = wantDigest ? readDigest(root) : null;
   let digestMode = false;
   let digestHash = state.digestHash;
   if (raw) {
-    digestHash = pullState.digestHashOf(raw);
-    if (sessionId && state.digestHash === digestHash) {
-      out.push(digestPointer(raw));
-      digestMode = 'pointer';
-    } else {
+    const currentHash = pullState.digestHashOf(raw);
+    const delivery = decideDigest({ hasSession: Boolean(sessionId), shownHash: state.digestHash, currentHash, origin });
+    if (delivery !== DELIVERY.NONE) digestHash = currentHash;
+    if (delivery === DELIVERY.CHANGED) {
+      out.push(digestChangedLine());
+      digestMode = DELIVERY.CHANGED;
+    } else if (delivery === DELIVERY.FULL) {
       const otherBytes = Buffer.byteLength(out.length ? `${out.join('\n')}\n` : '');
       const budget = PLATFORM_INLINE_BOUND_BYTES - otherBytes;
       const { block, cut } = digestBlockWithin(raw, cfg, budget);
@@ -474,7 +473,7 @@ async function main() {
     // Gated on presence: a digest is itself a memory marker, so nudging an UNSEEDED
     // project to create one would switch the blocking scribe on without a seed —
     // exactly the "seeding is the on-switch" rule this plugin promises.
-    out.push(`(no session digest yet — create ${DIGEST_REL} at the first significant decision; it becomes this session's rolling short-term memory, injected every prompt)`);
+    out.push(`(no session digest yet — create ${DIGEST_REL} at the first significant decision; it becomes this session's rolling short-term memory, given back whole after a compaction)`);
   }
 
   if (out.length) {
@@ -484,7 +483,7 @@ async function main() {
       pullState.writeState(stateFile, {
         sessionId,
         hinted: state.hinted.concat(shown.map((h) => h.entry.id).filter((id) => !state.hinted.includes(id))),
-        digestHash: raw ? digestHash : state.digestHash,
+        digestHash,
       });
       // Housekeeping rides the one moment a NEW file appears (once per session per channel),
       // so the dir stays bounded without a scan on every prompt.
@@ -514,7 +513,7 @@ main().catch((err) => {
 module.exports = {
   pullConfig, isMachineText, isPeerMessage, promptOrigin, channelAdmits, isChildSession,
   hintLines, digestBlock, digestBlockWithin,
-  digestPointer, selectHints, cueLine, cueTerms,
+  digestChangedLine, selectHints, cueLine, cueTerms,
   DEFAULT_MIN_SCORE, DEFAULT_MAX_HINTS, DEFAULT_HINTS_ENABLED, MIN_PROMPT_CHARS,
   DEFAULT_DIGEST_MAX_CHARS, DEFAULT_DIGEST_MAX_LINES, DIGEST_REL,
   PLATFORM_INLINE_BOUND_BYTES, CUT_NOTE_RESERVE_BYTES, SCAN_LIMIT_MULTIPLIER, CUE_TERMS,

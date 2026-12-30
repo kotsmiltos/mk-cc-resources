@@ -56,7 +56,7 @@ function project({ hints = false } = {}) {
 const QUIET = 'ok lets continue with the next task on the list';
 const STRONG = 'should we add a porter ferry caste for transfers, or was that rejected already?';
 const isFull = (out) => out.includes('DIGEST_BODY_SENTINEL');
-const isPointer = (out) => out.includes('<session-digest>(unchanged since its last injection this session');
+const isSilent = (out) => out === '';
 
 // ---- e2e: two windows on ONE project no longer reset each other ----
 
@@ -68,8 +68,8 @@ const isPointer = (out) => out.includes('<session-digest>(unchanged since its la
   const b2 = run(root, { prompt: QUIET, session_id: 'win-B', prompt_id: 'b2' }, 'digest').stdout;
   check('window A, first prompt: full digest', isFull(a1));
   check('window B, first prompt: full digest (its own sitting)', isFull(b1));
-  check('window A again after B spoke: POINTER — B did not reset A', isPointer(a2) && !isFull(a2));
-  check('window B again after A spoke: POINTER — A did not reset B', isPointer(b2) && !isFull(b2));
+  check('window A again after B spoke: nothing — B did not reset A', isSilent(a2));
+  check('window B again after A spoke: nothing — A did not reset B', isSilent(b2));
 }
 
 {
@@ -165,7 +165,7 @@ const isPointer = (out) => out.includes('<session-digest>(unchanged since its la
   check('…and never another project\'s', pullState.readState(other, 'A').digestHash === 'h-A');
 }
 
-// ---- e2e: a compaction in window A re-sends A's digest, leaves B's pointer alone ----
+// ---- e2e: a compaction in window A re-sends A's digest, leaves B alone ----
 
 {
   const root = project();
@@ -177,7 +177,7 @@ const isPointer = (out) => out.includes('<session-digest>(unchanged since its la
   const a2 = run(root, { prompt: QUIET, session_id: 'cmp-A', prompt_id: 'a2' }, 'digest').stdout;
   const b2 = run(root, { prompt: QUIET, session_id: 'cmp-B', prompt_id: 'b2' }, 'digest').stdout;
   check('after A compacts, A gets its full digest back (the transcript copy is gone)', isFull(a2));
-  check('B, which did not compact, keeps the one-line pointer', isPointer(b2));
+  check('B, which did not compact, is not sent it again', isSilent(b2));
 }
 
 console.log(`\n${total - failures}/${total} checks passed`);

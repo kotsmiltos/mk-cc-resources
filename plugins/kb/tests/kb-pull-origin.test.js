@@ -18,9 +18,10 @@
  *
  * The two channels answer differently ON PURPOSE (Claude's decision, 1 Oct investigation):
  *   - hints  — a pointer offered to the OWNER's question; stands down on every non-owner prompt.
- *   - digest — the session's own memory; still injected on a helper/peer message, because in an
+ *   - digest — the session's own memory; a helper/peer message may still carry it, because in an
  *     unattended run those are the ONLY prompts a session sees, and after a compaction the digest
- *     is the only copy of what the sitting decided. Every other machine text still silences it.
+ *     is the only copy of what the sitting decided. HOW MUCH it carries, and that it carries it
+ *     once, is tests/kb-digest-delivery.test.js. Every other machine text still silences it.
  */
 
 const fs = require('fs');

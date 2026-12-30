@@ -30,7 +30,17 @@ his own projects.
 - Side by side (28 Dec): "it should be the work of the "brain" to handle this and maximize parallelization. And if we can bunch things up like reviews and tasks that are close by or affect the same thing again should be tasked correctly." Found faults still get fixed; he turned down making them wait.
 - Nothing personal in shipped files (his global rule; `repo-guard` checks it).
 
-## Where we are (2026-12-28)
+## Where we are (2026-12-30)
+
+- **30 Dec, what his sessions are fed.** He asked: "review the things my sessions get fed noramlly and from
+  this marketplace in order to work effectively with opus 5.6". Six fixes, all on his "Clean up everything":
+  - The session summary (kb 0.18.0) is no longer repeated: 395 full copies in 10 sessions since 22 Dec,
+    377 of them on helper reports. Built and tested, **not pushed, so not in his sessions yet**.
+  - Serena's reminder is gone. It had blocked helpers' reads and searches 992 times since 10 Dec.
+  - This project's instructions lost their version history; his personal ones lost the opening pep talk,
+    the plan-mode line and a tool that is not installed. None of his quoted words changed.
+  - Eight unused claude.ai skills are off; plugin-toolkit and prism are on only here.
+  - His settings files have copies from before, ending `.bak-2026-12-30-doctor`.
 
 - **28 Dec, side by side in every project.** His words: "What ideally would happen is more parallelization
   so my requests don't stay back" and "the point is not to do it for this specific case but figure out how
@@ -64,6 +74,8 @@ his own projects.
 
 ## Next (whose each is)
 
+0. **Push kb 0.18.0** (his yes; then Claude updates the plugin here). Check: in his next window with
+   helpers, the summary goes in once, and again only after a compaction.
 1. **`/reload-plugins` in each window that was open on 22 Dec** (his; one command per window). Other
    machines: update the plugins, then "check my setup".
 2. **See it live** (Claude, in his next window with helpers). Check: a finished job gets its review while
@@ -82,4 +94,3 @@ his own projects.
 ## Open decisions
 
 - Who owns the code (Next 3).
-- Claude's proposed removal of the Serena "too many reads" guard. Needs his yes.

@@ -37,8 +37,8 @@
  * Real lines: tests/fixtures/quiet/real-shapes.js (DIGEST_AFTERMATH).
  *
  * WHY NOT IN THE DIGEST (review, 2026-10-02). The first quiet version wrote the marker into the
- * digest itself, as an HTML comment. kb reads that file: kb-pull injects the whole digest into the
- * next prompt whenever its bytes change (one "unchanged" line otherwise — the real digest in project
+ * digest itself, as an HTML comment. kb reads that file: kb-pull used to inject the whole digest into
+ * the next prompt whenever its bytes changed (until kb 0.18.0; one "unchanged" line otherwise — the real digest in project
  * A is 4,052 B), and kb-session-start archives any non-blank digest into an indexed folder, so a
  * request with nothing to keep would have cost a full re-send, and a session whose only content was
  * the marker would have left an archive holding nothing but a comment. A no-op now leaves the digest

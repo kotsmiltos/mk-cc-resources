@@ -92,7 +92,7 @@ user terms). **B** marks what the `mk-cc-all` bundle carries; everything else in
 | Plugin | | Version | What it is for |
 |---|---|---|---|
 | [steward](plugins/steward/README.md) | | 0.9.0 | A living model per project — vision, state, parts, open questions, next tasks — recomputed on every input, with the diff shown |
-| [kb](plugins/kb/README.md) | B | 0.17.0 | The project's queryable knowledge base: decisions and their why, dead ends, conventions. Ask before re-deriving |
+| [kb](plugins/kb/README.md) | B | 0.18.0 | The project's queryable knowledge base: decisions and their why, dead ends, conventions. Ask before re-deriving |
 | [session-lifecycle](plugins/session-lifecycle/README.md) | B | 1.3.2 | `/handoff`, `/resume`, `/claude-md-sync`, `/retro`, `/meta-review` — an append-only handoff history |
 
 ### Everyday
@@ -111,7 +111,7 @@ user terms). **B** marks what the `mk-cc-all` bundle carries; everything else in
 |---|---|---|---|
 | [plugin-toolkit](plugins/plugin-toolkit/README.md) | B | 1.24.1 | Build and maintain plugins — scaffold, version-bump, docs-audit, skill-heal, code-glossary, dry-refactor — plus five repository gates: `repo-guard`, `test-all`, `registry-check`, `harness-stats`, `plugin-eval` (with a behaviour probe per case) |
 
-Bundle: **mk-cc-all 2.28.0**.
+Bundle: **mk-cc-all 2.29.0**.
 
 ## Benched plugins
 

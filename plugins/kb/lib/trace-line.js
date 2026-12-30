@@ -128,7 +128,7 @@ function examples() {
   const now = new Date('2026-09-09T00:00:00.000Z');
   return [
     pullLine({ now, version: EXAMPLE_VERSION, sessionId: 'sess-1', promptId: 'prompt-1', origin: 'owner', ms: 41, hints: ['kb-captures::.claude/kb/captures/a.md'], held: 2, scores: [{ id: 'kb-captures::.claude/kb/captures/a.md', score: 9.5 }], digest: 'cut', bytes: 8100 }),
-    pullLine({ now, version: EXAMPLE_VERSION, sessionId: null, promptId: 'prompt-2', ms: 12, hints: [], held: 0, scores: [], digest: 'pointer', bytes: 190, configError: true }),
+    pullLine({ now, version: EXAMPLE_VERSION, sessionId: null, promptId: 'prompt-2', ms: 12, hints: [], held: 0, scores: [], digest: 'changed', bytes: 190, configError: true }),
     sessionLine({ now, version: EXAMPLE_VERSION, sessionId: 'sess-1', ms: 7, source: 'startup', rotated: true, bytes: 120 }),
     toolLine({ now, version: EXAMPLE_VERSION, ms: 30, tool: 'kb_query', args: { text: 'porter ferry', kind: 'semantic' }, payload: { matched: 3, hits: [{ id: 'kb::a' }, { id: 'kb::b' }] }, bytes: 1400 }),
     toolLine({ now, version: EXAMPLE_VERSION, ms: 4, tool: 'kb_read', args: { id: 'kb::a' }, payload: { isError: true, message: 'unknown id' }, bytes: 60 }),

@@ -13,7 +13,7 @@ needs it.
 ## Layout
 
 ```
-.claude-plugin/plugin.json   # metadata (v0.17.0)
+.claude-plugin/plugin.json   # metadata (v0.18.0)
 .mcp.json                    # wires mcp/kb-mcp-server.js, alwaysLoad:true (schemas never defer)
 defaults/config.json         # shipped axes + the source set for this ecosystem
 lib/
@@ -31,6 +31,9 @@ lib/
                              #   copy away). 0.17.0: one file per project + channel + SESSION;
                              #   pruneStale drops files unused for PULL_STATE_MAX_AGE_MS (7 days,
                              #   Claude's choice), an ENOENT from a sibling hook's prune = removed
+  digest-delivery.js         # 0.18.0: PURE — how much of the digest a prompt carries: whole when
+                             #   never shown (start, compaction), one line to the owner on a
+                             #   change, nothing on a hand-back. WHEN_CHANGED is the seam
   withdrawal.js              # 0.17.0: PURE reader of the dated "Withdrawn/Corrected YYYY-MM-DD:"
                              #   note — a CONTRACT with steward's lib/claim-finder.js; each plugin
                              #   keeps its own copy (standalone installs) and steward's tests check
@@ -94,8 +97,8 @@ hooks/scripts/kb-pull.js     # the awareness surface (0.16.0: HINTS OFF BY DEFAU
                              #   .steward/inbox/20260917-1830-…; the digest channel + MCP pull
                              #   are unchanged) (0.13.0: whole output within the MEASURED
                              #   platform bound of 8 KiB — past ~10 KB the platform stubs it
-                             #   unread; digest cut loud, pointer line when unchanged this
-                             #   session, hinted ids never repeated + a "+N more — kb_query" cue,
+                             #   unread; digest cut loud, how much of it goes out is
+                             #   lib/digest-delivery.js, hinted ids never repeated + a "+N more — kb_query" cue,
                              #   malformed kb.json never costs the digest, trace carries
                              #   session_id/prompt_id/scores/digest mode/bytes):
                              #   deterministic ranker over the prompt ->
@@ -126,6 +129,8 @@ tests/kb-pull.test.js        # 108 checks — guards, floor, digest + platform b
                              #   subdir root-anchoring + orphan-dir silence (0.10.3)
 tests/kb-pull-origin.test.js # 28 checks — CHANNEL_ADMITS: hints silent on every non-owner prompt,
                              #   digest on hand-backs / peer messages, real envelope fixtures
+tests/kb-digest-delivery.test.js # 19 checks — whole once per start / compaction, one line to the
+                             #   owner on a change, nothing on helper reports
 tests/kb-pull-session-state.test.js # 29 checks — per-session pull state, stale prune
 tests/kb-prune-race.test.js  # 10 checks — two hooks pruning one folder (ENOENT is not a failure)
 tests/kb-withdrawn.test.js   # 16 checks — the withdrawal marker, kb_query `withdrawn`, CLI `!`
@@ -185,6 +190,9 @@ helper-report and peer-message openers included), drift-tested by plugin-toolkit
 0.17.0 CHANNEL_ADMITS: hints speak only for the owner; the digest also rides a helper's
 hand-back or another session's message (Claude's decision, 1 Oct 2026 — an unattended run sees
 no other prompts, and the digest is its memory after a compaction); other machine text: neither.
+0.18.0: it rides them ONCE — whole after a start or a compaction, then silence. Measured 22–30 Dec
+2026 in two projects: 395 full copies in 10 sessions, 377 on helper reports, about 727,000 tokens
+(est.), all of text the session had written itself. The owner approved the fix on 2026-12-30.
 Both live hooks are PRESENCE-gated: a project keeping no curated memory is never blocked and
 never written into. A standalone install is required for the hooks + MCP server; the bundle
 ships only the skills. **Hooks register at install time**, so an older install keeps its old

@@ -10,7 +10,7 @@
  * Two jobs, both about self-maintenance:
  *
  * 1. ROTATE the session digest. The digest is the CURRENT sitting's short-term
- *    memory, injected into every prompt — carrying yesterday's bullets into today
+ *    memory, given back whole at its start — carrying yesterday's bullets into today
  *    silently mislabels stale context as "now". On a fresh session it is archived
  *    to .claude/kb/digests/ (still indexed, still queryable, now honestly dated as
  *    a past session) and the new session starts clean. A RESUME or COMPACT is the
@@ -283,7 +283,7 @@ async function main() {
   if (sessionId && sessionId !== knownSessionId) writeDigestSession(root, sessionId);
 
   // Every SessionStart (startup / clear / resume / compact / fork) may have thrown away the
-  // transcript copy kb-pull's "digest unchanged" pointer relies on — a compaction certainly
+  // transcript copy that lets kb-pull stay quiet about the digest — a compaction certainly
   // did. Forget the remembered hash so the next prompt re-injects the digest in full. Pull
   // state is per session since 2026-10-01, so only THIS session's hash is forgotten (another window
   // on the project kept its transcript); without a session id, every session's is.
