@@ -35,7 +35,8 @@ his own projects.
 ## Where we are (2026-12-30)
 
 - **30 Dec, a new rule for code, and the pep talk gone.** His words: "do it and then check it's done
-  against a list that defines what needs to be done now". Not pushed yet, so the plugin parts are not in his windows.
+  against a list that defines what needs to be done now". Pushed and installed on this machine the same
+  day, on his "yes". Not yet seen in a real window.
   - "Reuse first, easy to change" replaces the Generalize-First rule in his personal instructions (there
     already) and in the setup check (plain 0.7.0). Four fresh sessions, two with none of his
     instructions, had each said to replace it.
@@ -93,7 +94,7 @@ his own projects.
 
 0. **See kb 0.18.0 live** (Claude). His part: `/reload-plugins` in each window open since before 30 Dec.
    Check: in his next window with helpers, the summary goes in once, and again only after a compaction.
-0b. **See the 30 Dec work live** (Claude, after his push and update). Check: a reply that asks his yes gets no
+0b. **See the 30 Dec work live** (Claude; his part: `/reload-plugins` in each window that was open). Check: a reply that asks his yes gets no
    second message; the changed-tests line in Auto-chessed names no unread copies.
 1. **`/reload-plugins` in each window that was open on 22 Dec** (his; one command per window). Other
    machines: update the plugins, then "check my setup".
